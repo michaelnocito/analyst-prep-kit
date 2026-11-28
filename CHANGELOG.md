@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [3.23.0] — 2026-11-28 — Guides page redesign
+
+`guides/index.html` rebuilt in the Candy design: search first, collapsed topic
+sections with implementation work listed first, color picker and dark mode.
+Adds the three folder setup guides that were not listed (159 guides). Removes
+the app links and the first-person picks list.
+
+---
+
 ## [3.22.0] — 2026-11-28 — Color picker open by default
 
 On the home page and the 18 guides in the Candy design, the color strip (9
