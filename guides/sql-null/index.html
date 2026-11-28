@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- guides/sql-null/index.html · v2.0 (2026-11-28): Candy design, 7 steps, practice tables, tested queries, accuracy fixes. -->
+<!-- guides/sql-null/index.html · v2.0 (2026-11-28): Candy design, 7 steps, practice tables, tested queries, accuracy fixes. -->
 <!-- GA owner opt-out: load any page with ?ga=off to stop being counted, ?ga=on to undo. -->
 <script>
   (function () {
@@ -30,9 +32,9 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7244244607936879"
      crossorigin="anonymous"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NULL in SQL: Why = NULL Finds Nothing and What to Write Instead — Analyst Prep Kit</title>
-<meta name="description" content="WHERE assignee = NULL returns 0 of 10 rows, every time. What NULL actually means, IS NULL, the NOT IN trap, COALESCE, and how NULLs quietly move your averages.">
+<meta name="description" content="Why WHERE assignee = NULL returns 0 rows, and what to write instead: IS NULL, the NOT IN trap, COALESCE, and how NULLs change counts, averages, groups, joins and sort order.">
 <link rel="canonical" href="https://michaelnocito.github.io/analyst-prep-kit/guides/sql-null/">
 <meta property="og:title" content="NULL in SQL: Why = NULL Finds Nothing and What to Write Instead">
 <meta property="og:description" content="NULL means unknown, not zero and not blank. That one definition explains why = NULL matches nothing, why a single NULL empties a NOT IN, and why your average just moved.">
@@ -41,49 +43,17 @@
 <meta property="og:url" content="https://michaelnocito.github.io/analyst-prep-kit/guides/sql-null/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-null.png">
-<style>
-  :root{--bg:#F5F7F8;--ink:#09090B;--muted:#52525B;--accent:#0E7490;--line:#E4E7EA;--card:#FFFFFF;--warn:#B45309}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
-  main{max-width:760px;margin:0 auto;padding:40px 22px 80px}
-  a{color:var(--accent)}
-  h1{font-size:32px;line-height:1.25;margin:10px 0 6px}
-  h2{font-size:21px;margin:40px 0 10px}
-  h3{font-size:17px;margin:26px 0 6px}
-  .meta{color:var(--muted);font-size:14px;margin-bottom:20px}
-  .crumb{font-size:14px}
-  .note{background:#E0F2F7;border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:15px;margin:18px 0}
-  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0}
-  .step h2{margin:0 0 8px;font-size:19px}
-  code{background:#F1F3F5;border-radius:5px;padding:1px 6px;font-size:14.5px}
-  pre{background:#18181B;color:#F5F7F8;border-radius:12px;padding:16px 18px;overflow-x:auto;font-size:14.5px;line-height:1.6}
-  pre code{background:none;color:inherit;padding:0}
-  table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
-  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-  th{background:#E0F2F7}
-  .cta{background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:18px 20px;margin:34px 0}
-  .cta a.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:10px;padding:10px 18px;font-weight:600;margin-top:8px}
-  footer{border-top:1px solid var(--line);margin-top:48px;padding-top:18px;font-size:14px;color:var(--muted)}
-  .book{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:16px 20px;margin:26px 0;font-size:15px;line-height:1.6}
-  .book strong{display:block;margin-bottom:8px}
-  .book p{margin:0;font-size:14px;color:var(--muted)}
-  .book a.booklink{display:inline-block;margin-top:12px;font-weight:600;color:var(--accent);text-decoration:none}
-  .book a.booklink:hover{text-decoration:underline}
-  .toc{font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 20px}
-  .toc ol{margin:6px 0 4px;padding-left:22px}
-  .refs{font-size:14.5px;color:var(--muted);padding-left:20px}
-  .refs li{margin:6px 0}
-  .figure{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:18px 0;overflow-x:auto}
-  .figure svg{display:block;width:100%;height:auto;min-width:640px}
-  .figure figcaption{color:var(--muted);font-size:14px;margin-top:10px}
-</style>
+
+
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Nunito:wght@600;700;800&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
+
 <!-- SEO:JSONLD:START -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "NULL in SQL: Why = NULL Finds Nothing and What to Write Instead",
-  "description": "WHERE assignee = NULL returns 0 of 10 rows, every time. What NULL actually means, IS NULL, the NOT IN trap, COALESCE, and how NULLs quietly move your averages.",
+  "description": "Why WHERE assignee = NULL returns 0 rows, and what to write instead: IS NULL, the NOT IN trap, COALESCE, and how NULLs change counts, averages, groups, joins and sort order.",
   "url": "https://michaelnocito.github.io/analyst-prep-kit/guides/sql-null/",
   "mainEntityOfPage": {
     "@type": "WebPage",
@@ -100,7 +70,7 @@
   },
   "inLanguage": "en",
   "datePublished": "2026-08-07",
-  "dateModified": "2026-08-07",
+  "dateModified": "2026-11-28",
   "image": "https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-null.png"
 }
 </script>
@@ -131,339 +101,208 @@
 }
 </script>
 <!-- SEO:JSONLD:END -->
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Nunito:wght@600;700;800&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--fa:#94b8f5;--fb:#3f7be0;--fc:#2a5fc0;--fink:#fff;--fsoft:#e3ecfc;--fdeep:#1d4590;--bg:#fff;--card:#fff;--ink:#203040;--muted:#5a6b7a;--line:#d7e3ea;--sep:#eef3f6;--chipbg:#eef5f8;--tile:var(--fsoft);--tdeep:var(--fdeep);--warm:#fff3dc;--warm-ink:#8a5a00;--code:#f3f8fb;--shadow:0 2px 8px rgba(20,50,80,.08);--round:"Varela Round","Nunito",system-ui,sans-serif;--sans:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Cousine",ui-monospace,Consolas,monospace;color-scheme:light}
+html[data-theme="dark"]{--bg:#16182a;--card:#222540;--ink:#f1f3fb;--muted:#aab0c8;--line:#353a5e;--sep:#2d3152;--chipbg:#2b2f50;--tile:color-mix(in srgb,var(--fb) 22%,#222540);--tdeep:var(--fa);--warm:#3a3020;--warm-ink:#ffd27a;--code:#1b1e36;--shadow:0 2px 8px rgba(0,0,0,.3);color-scheme:dark}
+html[data-theme="dark"][data-flavor="black"]{--tdeep:#e4e4e8;--tile:#2c2c33}html[data-theme="dark"][data-flavor="slate"]{--tdeep:#c9d4df}
+html[data-flavor="matrix"]{--bg:#020a04;--card:#07140b;--ink:#b8ffcc;--muted:#5fd98a;--line:#14542a;--sep:#0c2e17;--chipbg:#0b2414;--tile:#0b2414;--tdeep:#4dff88;--warm:#0b2414;--warm-ink:#7dffa6;--code:#03100a;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--bg);scroll-padding:12px 0 110px}body{margin:0;color:var(--ink);font:600 16px/1.55 var(--sans);background:linear-gradient(var(--tile),var(--bg) 260px) no-repeat;background-color:var(--bg);-webkit-text-size-adjust:100%}
+a{color:var(--tdeep)}button{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--fb);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}.brand{flex:1;font:20px var(--round);color:var(--tdeep)}
+.pill{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 2px 6px rgba(20,50,80,.1)}
+.xbtn{width:36px;height:36px;border:0;border-radius:50%;background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(20,50,80,.1);cursor:pointer}
+.palette{display:flex;align-items:center;flex-wrap:wrap;margin:0 16px 4px;padding:6px 10px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.dot{width:26px;height:32px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}.dot span{width:16px;height:16px;border-radius:50%}.dot[aria-pressed="true"] span{outline:2px solid var(--tdeep);outline-offset:2px}.fname{flex:1;margin-left:6px;font-size:13px;color:var(--muted)}
+main{flex:1;padding:6px 16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--round);font-weight:400;line-height:1.2}h1{font-size:28px;margin:0}h2{font-size:20px;margin:8px 0 0}h3{font-size:17px;margin:6px 0 0}p{margin:0}ul,ol{margin:0;padding-left:20px}li{margin:3px 0}
+.intro{display:flex;gap:12px;align-items:flex-start}.intro>div:first-child{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.spot{width:64px;height:64px;flex:none;border-radius:18px;background:var(--tile);display:flex;align-items:center;justify-content:center}
+.eyebrow{font-size:12px;font-weight:800;color:var(--tdeep)}.meta{font-size:13px;color:var(--muted)}.label{font-size:12px;font-weight:800;color:var(--muted)}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow)}.pad{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.raised{box-shadow:0 4px 0 color-mix(in srgb,var(--fb) 28%,var(--line)),0 3px 12px rgba(20,50,80,.1)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--tile);border-radius:14px;padding:10px}.stat b{display:block;font:400 21px var(--round);color:var(--tdeep)}.stat span{font-size:11px;font-weight:800;color:var(--muted)}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+.rowbtn{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 14px;border-radius:18px}.press:active{transform:translateY(3px)}
+.rowicon{width:38px;height:38px;flex:none;border-radius:12px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);display:flex;align-items:center;justify-content:center;font:18px var(--round)}
+.rowtext{flex:1;display:flex;flex-direction:column;min-width:0;font-weight:800;font-size:15px}.rowtext small{font-size:12px;color:var(--muted);font-weight:700}
+.chev{font-size:24px;color:var(--muted)}details[open]>summary .chev{transform:rotate(90deg)}
+.rowbody{padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+code{font-family:var(--mono);font-size:.9em;background:var(--code);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+.codebox{background:var(--code);border-radius:12px;min-width:0}.copy{float:right;margin:6px;border:0;border-radius:999px;background:var(--card);font-size:12px;font-weight:800;padding:5px 12px;cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;clear:both}pre code{padding:0;background:none;font-size:13px;overflow-wrap:normal}
+.warmnote{padding:10px 12px;border-radius:12px;background:var(--warm);color:var(--warm-ink);font-size:14px}
+.check{border-top:2px solid var(--sep);padding-top:10px;display:flex;flex-direction:column;gap:8px}.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:11px 14px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;font-weight:700}
+.opt.right{border-color:#7cc242;background:#e4f5d3;color:#203040}.opt.wrong{border-color:#e44a6c;background:#fde6ec;color:#203040}.why{font-size:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--sep);vertical-align:top}th{font-size:12px;color:var(--muted)}
+footer{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:8px;text-align:center}
+.dock{position:sticky;bottom:0;z-index:5;display:flex;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 18px rgba(20,50,80,.1);padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+.go{flex:1;min-height:54px;border:0;border-radius:999px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);font-weight:800;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 18px;text-align:center}
+/* candy color tip v1: first-visit callout under the open palette strip */
+.palhint{position:relative;display:flex;align-items:center;gap:10px;margin:8px 16px 6px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--warm);color:var(--warm-ink);font-size:13px;font-weight:700;line-height:1.35}
+.palhint::before{content:"";position:absolute;top:-5px;left:24px;width:12px;height:12px;background:var(--warm);transform:rotate(45deg);border-radius:2px}
+.palhint>span{flex:1;min-width:0;position:relative}
+.palhint button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,80,.12);position:relative}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}.peek{margin-top:8px;border-radius:12px;background:var(--tile)}.peek>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-weight:800;font-size:14px;cursor:pointer;list-style:none}.peek>summary::-webkit-details-marker{display:none}.peek[open]>summary .chev{transform:rotate(90deg)}.peek .scroll{padding:0 8px 8px}
+[hidden]{display:none!important}
+:root{--accent:var(--tdeep)}.top{padding-top:calc(14px + env(safe-area-inset-top))}
+td code{white-space:nowrap;overflow-wrap:normal;font-size:12.5px;padding:0;background:none}
+html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fb)"]{fill:#8a8a95}html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fa)"]{fill:#c4c4cc}
+pre code{white-space:pre}
+</style>
 </head>
-<body>
+<body><div class="app">
+<header class="top"><a class="pill" href="../">‹ Guides</a><span class="brand">Prep Kit</span><button class="xbtn" id="pal" aria-label="Colors" aria-expanded="true" aria-controls="palette"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.200 0 1.800-.8 1.800-1.700 0-1.200-1-1.600-1-2.600 0-1 .800-1.700 1.900-1.700H17a4 4 0 0 0 4-4C21 6.600 17 3 12 3z"/><circle cx="7.500" cy="11" r="1.200"/><circle cx="10.500" cy="7" r="1.200"/><circle cx="15" cy="7.500" r="1.200"/></svg></button></header>
+<div class="palette" id="palette" role="group" aria-label="Colors and light mode"></div>
+<div class="palhint" id="palhint" data-for="palette" role="note" hidden><span><b>New here?</b> Tap a color to make it yours. It follows you to every page.</span><button type="button" aria-label="Got it, hide the color tip">Got it</button></div>
 <main>
-  <p class="crumb"><a href="../../">← All Kits</a> · <a href="../../sql/">SQL Kit</a> · <a href="../">All guides</a></p>
-  <h1>NULL in SQL: Why = NULL Finds Nothing and What to Write Instead</h1>
-  <p class="meta">NULL means unknown, and unknown breaks every yes-or-no question · Written to be listened to · Part of the <a href="../../">Analyst Prep Kit</a></p>
-  <p class="byline" style="color:#52525B;font-size:14px;margin:-2px 0 18px">By <a href="../../about.html" rel="author" style="color:#0E7490">Michael Nocito</a>, implementation analyst · Published <time datetime="2026-08-07">August 7, 2026</time></p>
-
-  <p>By the end of this page you can predict what any query does when it meets a missing value, which is the skill that separates "my query returned nothing and I don't know why" from a two-second fix. You will know why <code>= NULL</code> matches zero rows, why one NULL can empty an entire <code>NOT IN</code>, and how NULLs quietly move averages, counts, groups, and sort orders. It is about twenty minutes.</p>
-
-  <p>Here is what to actually do with it. Next time a filter returns fewer rows than you expected, ask one question first: does the column I am comparing have NULLs in it? Run <code>WHERE the_column IS NULL</code> and look. That one check explains most mystery row counts before any real debugging starts.</p>
-
-  <p>The short version: NULL means unknown, not zero and not empty text. A comparison with unknown answers "unknown", and <code>WHERE</code> only keeps rows that answer "yes". So every NULL comparison silently drops rows.</p>
-
-  <p>That yes-only gate is the one idea under everything on this page, so it gets the picture.</p>
-
-  <figure class="figure">
-    <svg viewBox="0 0 760 300" role="img" aria-labelledby="nullTitle nullDesc" xmlns="http://www.w3.org/2000/svg">
-      <title id="nullTitle">WHERE keeps only yes</title>
-      <desc id="nullDesc">A left-to-right picture of six rows approaching a gate labelled WHERE. Each row carries the answer its comparison produced: two rows answer yes, two rows answer no, and two rows carry a question mark meaning unknown, because their compared value was NULL. Beyond the gate there are three paths. The yes path continues through to the result, holding two rows. The no path is stopped at the gate. The unknown path is drawn separately in a warning color, and it is also stopped at the gate, landing in the same discard area as the no rows. The picture shows that a comparison in SQL can answer yes, no, or unknown, and that the WHERE gate lets only yes rows pass, so unknown rows disappear from the result exactly as if they had answered no.</desc>
-      <g font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
-        <text x="24" y="22" font-size="13" font-weight="700" fill="#09090B">rows</text>
-        <text x="330" y="22" font-size="13" font-weight="700" fill="#0E7490">WHERE</text>
-        <text x="600" y="22" font-size="13" font-weight="700" fill="#09090B">result</text>
-
-        <rect x="24" y="44" width="150" height="26" rx="7" fill="#FFFFFF" stroke="#E4E7EA"/>
-        <circle cx="44" cy="57" r="9" fill="#0E7490"/>
-        <text x="40" y="61" font-size="11" font-weight="700" fill="#FFFFFF">✓</text>
-        <rect x="24" y="80" width="150" height="26" rx="7" fill="#FFFFFF" stroke="#E4E7EA"/>
-        <circle cx="44" cy="93" r="9" fill="#0E7490"/>
-        <text x="40" y="97" font-size="11" font-weight="700" fill="#FFFFFF">✓</text>
-
-        <rect x="24" y="124" width="150" height="26" rx="7" fill="#FFFFFF" stroke="#E4E7EA"/>
-        <circle cx="44" cy="137" r="9" fill="#52525B"/>
-        <text x="40" y="141" font-size="11" font-weight="700" fill="#FFFFFF">✕</text>
-        <rect x="24" y="160" width="150" height="26" rx="7" fill="#FFFFFF" stroke="#E4E7EA"/>
-        <circle cx="44" cy="173" r="9" fill="#52525B"/>
-        <text x="40" y="177" font-size="11" font-weight="700" fill="#FFFFFF">✕</text>
-
-        <rect x="24" y="204" width="150" height="26" rx="7" fill="#FFFFFF" stroke="#B45309" stroke-dasharray="5 4"/>
-        <circle cx="44" cy="217" r="9" fill="#B45309"/>
-        <text x="41" y="221" font-size="11" font-weight="700" fill="#FFFFFF">?</text>
-        <rect x="24" y="240" width="150" height="26" rx="7" fill="#FFFFFF" stroke="#B45309" stroke-dasharray="5 4"/>
-        <circle cx="44" cy="253" r="9" fill="#B45309"/>
-        <text x="41" y="257" font-size="11" font-weight="700" fill="#FFFFFF">?</text>
-
-        <path d="M368 36 L368 270" stroke="#0E7490" stroke-width="2" fill="none"/>
-
-        <path d="M174 57 L560 90 M174 93 L560 118" stroke="#A1A1AA" stroke-width="1.4" fill="none"/>
-        <path d="M174 137 L352 150 M174 173 L352 172" stroke="#A1A1AA" stroke-width="1.4" fill="none"/>
-        <text x="346" y="155" font-size="14" font-weight="700" fill="#52525B">✕</text>
-        <text x="346" y="177" font-size="14" font-weight="700" fill="#52525B">✕</text>
-        <path d="M174 217 L352 217 M174 253 L352 245" stroke="#B45309" stroke-width="1.4" stroke-dasharray="5 4" fill="none"/>
-        <text x="346" y="222" font-size="14" font-weight="700" fill="#B45309">✕</text>
-        <text x="346" y="250" font-size="14" font-weight="700" fill="#B45309">✕</text>
-
-        <rect x="560" y="76" width="176" height="26" rx="7" fill="#FFFFFF" stroke="#0E7490" stroke-width="2"/>
-        <rect x="560" y="110" width="176" height="26" rx="7" fill="#FFFFFF" stroke="#0E7490" stroke-width="2"/>
-
-        <rect x="404" y="196" width="220" height="76" rx="10" fill="#F1F3F5" stroke="#E4E7EA"/>
-        <text x="420" y="226" font-size="13" fill="#52525B">no</text>
-        <text x="420" y="252" font-size="13" font-weight="700" fill="#B45309">unknown</text>
-      </g>
-    </svg>
-    <figcaption>A comparison can answer yes, no, or unknown. WHERE keeps only the yes rows, so a row whose comparison met a NULL is dropped exactly as if it had answered no.</figcaption>
-  </figure>
-
-  <div class="toc">
-    <strong>What you'll learn</strong>
-    <ol>
-      <li>What NULL actually means, and why = NULL finds nothing</li>
-      <li>Three-valued logic in everyday words</li>
-      <li>The NOT IN trap: one NULL, zero rows</li>
-      <li>COALESCE for defaults, and when not to use it</li>
-      <li>How NULLs move your counts and averages</li>
-      <li>The full before and after</li>
-      <li>Edge cases: groups, joins, and sort order</li>
-      <li>Why this works</li>
-      <li>Using this on your own project</li>
-      <li>The whole thing on one screen</li>
-    </ol>
-  </div>
-
-  <div class="note"><strong>The worked example is real.</strong> Every number on this page comes from a 10-row support-tickets table with NULLs seeded on purpose, and every query was run against it in SQLite before its output was pasted here. The table is small enough to check by eye. If <code>SELECT</code> and <code>WHERE</code> are new, start with <a href="../sql-foundations/">SQL foundations</a> and come back.</div>
-
-  <p>Here is the table. Ten tickets. Three are missing their close time, two are missing their region, and two have no assignee.</p>
-
-  <table>
-    <tr><th>ticket_id</th><th>region</th><th>minutes_to_close</th><th>assignee</th></tr>
-    <tr><td>1</td><td>East</td><td>45</td><td>Priya</td></tr>
-    <tr><td>2</td><td>East</td><td>NULL</td><td>Priya</td></tr>
-    <tr><td>3</td><td>West</td><td>30</td><td>Marcus</td></tr>
-    <tr><td>4</td><td>West</td><td>90</td><td>NULL</td></tr>
-    <tr><td>5</td><td>NULL</td><td>60</td><td>Marcus</td></tr>
-    <tr><td>6</td><td>East</td><td>15</td><td>Dana</td></tr>
-    <tr><td>7</td><td>West</td><td>NULL</td><td>NULL</td></tr>
-    <tr><td>8</td><td>NULL</td><td>120</td><td>Dana</td></tr>
-    <tr><td>9</td><td>East</td><td>75</td><td>Priya</td></tr>
-    <tr><td>10</td><td>West</td><td>NULL</td><td>Marcus</td></tr>
-  </table>
-
-  <div class="step">
-    <h2>1. What NULL actually means, and why = NULL finds nothing</h2>
-
-    <p>Before the explanation: two tickets in that table have no assignee. What do you expect this query to return?</p>
-
-    <pre><code>SELECT * FROM tickets WHERE assignee = NULL;</code></pre>
-
-    <p>Zero rows. Not the two unassigned tickets. Zero, out of ten, every time, on every database. I ran it and got an empty result, and the reason is the definition of NULL itself.</p>
-
-    <p>NULL does not mean zero, and it does not mean empty text. NULL means unknown: this row has an assignee slot, and nobody has said what goes in it. So <code>assignee = NULL</code> asks "does this ticket's assignee equal an unknown value?", and the only honest answer is "I don't know". Even for ticket 4, where the assignee is itself NULL, the question is "does one unknown equal another unknown?", and the answer is still unknown. I ran <code>SELECT NULL = NULL</code> and the database returns NULL, not true.</p>
-
-    <p>SQL therefore gives you a separate verb for the question you actually meant. <code>IS NULL</code> asks "is this value missing?", which is a question about the slot, not the value, so it has a real yes-or-no answer.</p>
-
-    <pre><code>SELECT * FROM tickets WHERE assignee IS NULL;</code></pre>
-
-    <table>
-      <tr><th>ticket_id</th><th>region</th><th>minutes_to_close</th><th>assignee</th></tr>
-      <tr><td>4</td><td>West</td><td>90</td><td>NULL</td></tr>
-      <tr><td>7</td><td>West</td><td>NULL</td><td>NULL</td></tr>
-    </table>
-
-    <p>There are the two unassigned tickets. <code>IS NOT NULL</code> is the mirror, and it returns the other 8 rows. The rule to keep: <code>=</code> and <code>&lt;&gt;</code> compare values, <code>IS NULL</code> and <code>IS NOT NULL</code> check for missing ones, and they are not interchangeable.</p>
-  </div>
-
-  <div class="step">
-    <h2>2. Three-valued logic in everyday words</h2>
-
-    <p>Before the explanation: the table has 10 tickets and 3 of them are assigned to Priya. How many rows does <code>WHERE assignee &lt;&gt; 'Priya'</code> return?</p>
-
-    <p>Most people say seven. The database says five. I ran it: 5 rows.</p>
-
-    <p>Here is the machinery, in everyday words. In most of life a question has two answers, yes or no. In SQL a comparison has three: yes, no, and unknown, where unknown is what you get whenever a NULL is involved. This is called three-valued logic, and the name matters less than the consequence: <code>WHERE</code> keeps only the rows that answer "yes". Rows that answer "no" are dropped, and rows that answer "unknown" are dropped too, silently, with no error and no warning.</p>
-
-    <p>So for <code>assignee &lt;&gt; 'Priya'</code>: five tickets answer yes (Marcus and Dana's), three answer no (Priya's), and tickets 4 and 7 answer unknown, because comparing NULL to 'Priya' has no honest answer. The unknowns vanish. Ten in, five out, and the two unassigned tickets are in neither the Priya pile nor the not-Priya pile.</p>
-
-    <p>Say out loud where tickets 4 and 7 went before reading on, because that sentence is the whole trick. They were not excluded for being Priya's. They were excluded for being unanswerable. When you truly mean "everyone except Priya, including unassigned", you have to say so.</p>
-
-    <pre><code>SELECT COUNT(*) AS n
+<div class="intro"><div><span class="eyebrow">Guide · SQL basics</span><h1>NULL in SQL</h1><p class="meta">By <a href="../../about.html" rel="author">Michael Nocito</a>, implementation analyst · Updated <time datetime="2026-11-28">November 28, 2026</time></p></div><span class="spot" aria-hidden="true"><svg width="52" height="52" viewBox="0 0 64 64"><rect x="6" y="8" width="52" height="48" rx="8" fill="var(--card)"/><rect x="6" y="8" width="52" height="12" rx="6" fill="var(--fb)"/><path d="M6 34h52M32 20v36" stroke="var(--line)" stroke-width="2"/><rect x="36" y="38" width="18" height="14" rx="3" fill="none" stroke="var(--fb)" stroke-width="2.5" stroke-dasharray="4 3"/><path d="M42 42.5a3 3 0 1 1 3.5 3c-.7.3-1 .8-1 1.5" stroke="var(--fc)" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="44.5" cy="50" r="1.2" fill="var(--fc)"/></svg></span></div>
+<p>NULL means the value is unknown. It is not zero and not empty text. Any comparison with NULL gives "unknown", and <code>WHERE</code> keeps only rows that give "yes". So NULL rows drop out without an error.</p>
+<div class="card pad"><span class="eyebrow">Quick answer</span><div class="scroll"><table><tr><th>You want to</th><th>Write</th></tr><tr><td>Find missing values</td><td><code>col IS NULL</code></td></tr><tr><td>Find filled values</td><td><code>col IS NOT NULL</code></td></tr><tr><td>Show a label instead</td><td><code>COALESCE(col, 'None')</code></td></tr><tr><td>Count missing values</td><td><code>COUNT(*) - COUNT(col)</code></td></tr><tr><td>Exclude a list safely</td><td><a href="#not-in-trap"><code>NOT EXISTS</code></a></td></tr></table></div></div>
+<div class="card pad" id="practice-data"><span class="eyebrow">Practice tables</span><p><b>Run this once in an empty practice database.</b> The code on this page uses these three tables. It runs in SQLite, PostgreSQL, MySQL and DuckDB.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>CREATE TABLE tickets (
+  ticket_id INT, region VARCHAR(10),
+  minutes_to_close INT, assignee VARCHAR(10)
+);
+INSERT INTO tickets VALUES
+  (1,'East',45,'Priya'),
+  (2,'East',NULL,'Priya'),
+  (3,'West',30,'Marcus'),
+  (4,'West',90,NULL),
+  (5,NULL,60,'Marcus'),
+  (6,'East',15,'Dana'),
+  (7,'West',NULL,NULL),
+  (8,NULL,120,'Dana'),
+  (9,'East',75,'Priya'),
+  (10,'West',NULL,'Marcus');
+CREATE TABLE closers (name VARCHAR(10));
+INSERT INTO closers VALUES ('Priya'), ('Marcus'), (NULL);
+CREATE TABLE region_managers (
+  region VARCHAR(10), manager VARCHAR(10)
+);
+INSERT INTO region_managers VALUES
+  ('East','Lee'), ('South','Rao');</code></pre></div><details class="peek"><summary class="sumrow">See the tickets table<span class="chev" aria-hidden="true">›</span></summary><div class="scroll"><table><tr><th>ticket_id</th><th>region</th><th>minutes_<wbr>to_close</th><th>assignee</th></tr><tr><td>1</td><td>East</td><td>45</td><td>Priya</td></tr><tr><td>2</td><td>East</td><td>NULL</td><td>Priya</td></tr><tr><td>3</td><td>West</td><td>30</td><td>Marcus</td></tr><tr><td>4</td><td>West</td><td>90</td><td>NULL</td></tr><tr><td>5</td><td>NULL</td><td>60</td><td>Marcus</td></tr><tr><td>6</td><td>East</td><td>15</td><td>Dana</td></tr><tr><td>7</td><td>West</td><td>NULL</td><td>NULL</td></tr><tr><td>8</td><td>NULL</td><td>120</td><td>Dana</td></tr><tr><td>9</td><td>East</td><td>75</td><td>Priya</td></tr><tr><td>10</td><td>West</td><td>NULL</td><td>Marcus</td></tr></table></div></details><p class="meta">No database yet? <a href="../set-up-a-sql-database/">Set one up</a>.</p></div>
+<h2>The steps</h2>
+<details class="card step raised" id="null-means-unknown"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">1</span><span class="rowtext"><span>Why = NULL finds nothing</span><small>IS NULL is the test</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Two tickets have no assignee. This query looks like it should find them. It returns <b>0 rows</b>.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT * FROM tickets
+WHERE assignee = NULL;</code></pre></div><p><code>assignee = NULL</code> asks "does the assignee equal an unknown value?" The answer is unknown, even when the assignee is also NULL. This returns NULL, not true:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT NULL = NULL AS result;</code></pre></div><p><code>IS NULL</code> asks a different question: is the value missing? That has a yes or no answer.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT * FROM tickets
+WHERE assignee IS NULL;</code></pre></div><div class="scroll"><table><tr><th>ticket_id</th><th>region</th><th>minutes_<wbr>to_close</th><th>assignee</th></tr><tr><td>4</td><td>West</td><td>90</td><td>NULL</td></tr><tr><td>7</td><td>West</td><td>NULL</td><td>NULL</td></tr></table></div><p><code>IS NOT NULL</code> returns the other 8 rows.</p><div class="warmnote">Tested in SQLite, PostgreSQL, MySQL and DuckDB. Old SQL Server code may run <code>SET ANSI_NULLS OFF</code>, which makes <code>= NULL</code> match NULLs. Microsoft has deprecated that setting, so use <code>IS NULL</code> everywhere.</div><div class="check"><span class="eyebrow">Quick check</span><p><b>Which filter finds the tickets with no assignee?</b></p><div class="opts"><button type="button" class="opt" data-ok="1"><code>IS NULL</code></button><button type="button" class="opt" data-ok="0"><code>= NULL</code></button><button type="button" class="opt" data-ok="0"><code>= 'NULL'</code></button></div><p class="why" role="status" hidden data-why="IS NULL checks whether the value is missing. = NULL gives unknown, so no row passes."></p></div></div></details>
+<details class="card step raised" id="three-valued-logic"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">2</span><span class="rowtext"><span>Yes, no and unknown</span><small>Why &lt;&gt; drops NULL rows</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Priya has 3 of the 10 tickets. Guess how many rows this counts before you run it.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) AS n
 FROM tickets
-WHERE assignee &lt;&gt; 'Priya' OR assignee IS NULL;
--- n = 7</code></pre>
-  </div>
-
-  <div class="step">
-    <h2>3. The NOT IN trap: one NULL, zero rows</h2>
-
-    <p>Before the explanation: you have a list of staff who close tickets, and you want tickets handled by anyone not on the list. The list has three entries: Priya, Marcus, and one NULL from a bad import. How many rows do you think come back?</p>
-
-    <pre><code>SELECT * FROM tickets
-WHERE assignee NOT IN (SELECT name FROM closers);</code></pre>
-
-    <p>Zero rows. Not "the Dana tickets", not "everything but Priya and Marcus". Zero, and I ran it to confirm. This is the single nastiest NULL surprise in SQL, because the query looks completely reasonable and returns an empty set with no error.</p>
-
-    <p>The reason follows from step two. <code>NOT IN</code> unrolls into a chain of comparisons: <code>assignee &lt;&gt; 'Priya' AND assignee &lt;&gt; 'Marcus' AND assignee &lt;&gt; NULL</code>. That last comparison answers unknown for every row in the table. And a chain of ANDs can only answer yes if every link answers yes, so the best any row can do is unknown. No row answers yes, <code>WHERE</code> keeps only yes, and the result is empty. One NULL in the list poisons all ten rows.</p>
-
-    <p>Two fixes, both of which I ran. Screen the NULL out of the subquery, which returns the 2 Dana tickets:</p>
-
-    <pre><code>SELECT ticket_id, assignee
+WHERE assignee &lt;&gt; 'Priya';</code></pre></div><p>The answer is <b>5</b>, not 7. A comparison in SQL can answer yes, no or unknown. <code>WHERE</code> keeps only yes.</p><div class="scroll"><table><tr><th>Tickets</th><th>Assignee</th><th><code>&lt;&gt; 'Priya'</code></th><th>Kept?</th></tr><tr><td>3, 5, 6, 8, 10</td><td>Marcus or Dana</td><td>Yes</td><td>Yes</td></tr><tr><td>1, 2, 9</td><td>Priya</td><td>No</td><td>No</td></tr><tr><td>4, 7</td><td>NULL</td><td>Unknown</td><td>No</td></tr></table></div><p>If unassigned tickets belong in the answer, say so:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) AS n
+FROM tickets
+WHERE assignee &lt;&gt; 'Priya'
+   OR assignee IS NULL;</code></pre></div><div class="scroll"><table><tr><th>n</th></tr><tr><td>7</td></tr></table></div><h3>A shorter way</h3><p>Some databases have a compare that treats NULL as a value. Each line below returns the same 7 tickets.</p><p class="label">SQLite 3.39+, PostgreSQL, DuckDB, SQL Server 2022+</p><p><code>WHERE assignee IS DISTINCT FROM 'Priya'</code></p><p class="label">MySQL</p><p><code>WHERE NOT (assignee &lt;=&gt; 'Priya')</code></p><p class="meta">SQL Server checked against Microsoft docs only.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>What does WHERE do with a row whose test answers unknown?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Drops it</button><button type="button" class="opt" data-ok="0">Keeps it</button><button type="button" class="opt" data-ok="0">Raises an error</button></div><p class="why" role="status" hidden data-why="WHERE keeps only yes. Unknown is dropped the same way as no, with no warning."></p></div></div></details>
+<details class="card step raised" id="not-in-trap"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">3</span><span class="rowtext"><span>The NOT IN trap</span><small>One NULL, zero rows</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>The <code>closers</code> table lists Priya, Marcus and one NULL from a bad import. You want tickets handled by anyone not on the list. This returns <b>0 rows</b>, with no error.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT * FROM tickets
+WHERE assignee NOT IN (SELECT name FROM closers);</code></pre></div><p><code>NOT IN</code> works like a chain: <code>assignee &lt;&gt; 'Priya' AND assignee &lt;&gt; 'Marcus' AND assignee &lt;&gt; NULL</code>. The last test is unknown for every row. An <code>AND</code> chain with an unknown link can't answer yes, so no row is kept.</p><p><b>Fix 1:</b> remove the NULL from the list.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT ticket_id, assignee
 FROM tickets
 WHERE assignee NOT IN (
-    SELECT name FROM closers WHERE name IS NOT NULL
-);
--- tickets 6 and 8, both Dana</code></pre>
-
-    <p>Or use <code>NOT EXISTS</code>, which checks "no matching row exists" one row at a time and is immune to the trap. It returned 4 rows on the same data: Dana's two tickets plus the two unassigned ones, because an unassigned ticket genuinely has no match in the list. The two fixes disagree about tickets 4 and 7, and neither is wrong. They answer different questions, so the fork is: should unassigned tickets count as "not on the list"? If yes, <code>NOT EXISTS</code> says what you mean. If no, the screened <code>NOT IN</code> does. What decides is the sentence you would say to a stakeholder, and it is worth writing that sentence into the query as a comment.</p>
-  </div>
-
-  <div class="step">
-    <h2>4. COALESCE for defaults, and when not to use it</h2>
-
-    <p>Before the explanation: your ticket report goes to a manager who keeps asking what the blank assignee cells mean. What would you like those cells to say instead?</p>
-
-    <p><code>COALESCE</code> is the tool. It takes a list of values and returns the first one that is not NULL, which makes it a fill-in-the-blank function: <code>COALESCE(assignee, 'Unassigned')</code> means "the assignee, or the word Unassigned when there is none".</p>
-
-    <pre><code>SELECT ticket_id,
+  SELECT name FROM closers
+  WHERE name IS NOT NULL
+)
+ORDER BY ticket_id;</code></pre></div><div class="scroll"><table><tr><th>ticket_id</th><th>assignee</th></tr><tr><td>6</td><td>Dana</td></tr><tr><td>8</td><td>Dana</td></tr></table></div><p><b>Fix 2:</b> use <code>NOT EXISTS</code>. It looks for a matching row, one ticket at a time, so a NULL in the list doesn't empty the result.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT ticket_id, assignee
+FROM tickets t
+WHERE NOT EXISTS (
+  SELECT 1 FROM closers c
+  WHERE c.name = t.assignee
+)
+ORDER BY ticket_id;</code></pre></div><div class="scroll"><table><tr><th>ticket_id</th><th>assignee</th></tr><tr><td>4</td><td>NULL</td></tr><tr><td>6</td><td>Dana</td></tr><tr><td>7</td><td>NULL</td></tr><tr><td>8</td><td>Dana</td></tr></table></div><p>The fixes differ on tickets 4 and 7. An unassigned ticket has no match in the list, so <code>NOT EXISTS</code> keeps it. Pick the one that matches the question, and write the choice in a comment.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>A NOT IN list contains one NULL. How many rows can the query return?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">None</button><button type="button" class="opt" data-ok="0">All rows except the NULL one</button><button type="button" class="opt" data-ok="0">All rows</button></div><p class="why" role="status" hidden data-why="Every row meets an unknown test against the NULL, so none answers yes."></p></div></div></details>
+<details class="card step raised" id="coalesce"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">4</span><span class="rowtext"><span>Fill blanks with COALESCE</span><small>Label them, don't invent numbers</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p><code>COALESCE</code> returns the first value in its list that is not NULL. Use it to show a label where a value is missing.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT ticket_id,
        COALESCE(assignee, 'Unassigned') AS assignee_display
 FROM tickets
-ORDER BY ticket_id;</code></pre>
-
-    <p>I ran it: tickets 4 and 7 now read "Unassigned" and the other eight show their names unchanged. That is the honest use of <code>COALESCE</code>: labeling missingness so a reader can see it.</p>
-
-    <p>The dishonest use is papering over it. <code>COALESCE(minutes_to_close, 0)</code> makes the NULLs disappear into zeros, and a zero-minute close time is a claim, not a label: it says the ticket closed instantly, when the truth is nobody recorded it. Three of the ten tickets here have no close time. That is a 30% hole in the column, and a hole that size is a finding your reader deserves to hear about, not a formatting problem to smooth away. When you fill a value for display, say so in the report, and when the missingness is large, report it as its own line. <a href="../documenting-data-limitations/">Documenting data limitations</a> covers how to write that up without burying the analysis.</p>
-  </div>
-
-  <div class="step">
-    <h2>5. How NULLs move your counts and averages</h2>
-
-    <p>Before the explanation: <code>minutes_to_close</code> has seven real values and three NULLs. When you take <code>AVG(minutes_to_close)</code>, what number does the database divide by, ten or seven?</p>
-
-    <p>Seven. Aggregate functions skip NULLs entirely: <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>, and <code>COUNT(column)</code> all act only on the rows where the value exists. I ran the numbers on the worked table.</p>
-
-    <pre><code>SELECT COUNT(*)                    AS all_rows,
-       COUNT(minutes_to_close)     AS with_minutes,
-       AVG(minutes_to_close)       AS avg_minutes
-FROM tickets;</code></pre>
-
-    <table>
-      <tr><th>all_rows</th><th>with_minutes</th><th>avg_minutes</th></tr>
-      <tr><td>10</td><td>7</td><td>62.1</td></tr>
-    </table>
-
-    <p>The average is 435 divided by 7, which is 62.1 minutes. Force the NULLs to zero with <code>COALESCE</code> and the same column averages 43.5, because now it is 435 divided by 10. That is a 30% swing in a headline number from one decision about missing data, and neither number is automatically right. 62.1 is the average of the tickets whose close time was recorded. 43.5 pretends unrecorded means instant. The honest report states the first number and the hole: "62.1 minutes average, across the 7 of 10 tickets with a recorded close time".</p>
-
-    <p><code>COUNT(*)</code> against <code>COUNT(column)</code> is the same skip in count form. <code>COUNT(*)</code> counts rows, 10 here. <code>COUNT(minutes_to_close)</code> counts non-NULL values, 7 here, and <code>COUNT(assignee)</code> gives 8. The gap between the two counts is your missing-data count, which makes this pair the fastest completeness check in SQL. The whole COUNT family, including <code>DISTINCT</code>, is in <a href="../sql-count-function/">COUNT in SQL</a>.</p>
-
-    <p>Now picture running <code>COUNT(*)</code> next to <code>COUNT(the_column)</code> on the most important numeric column in your own data. Do you know, right now, what the gap would be? Most people find out later than they wanted to.</p>
-  </div>
-
-  <div class="step">
-    <h2>6. The full before and after</h2>
-
-    <p>Same table, same question: how fast does each region close tickets?</p>
-
-    <h3>Before</h3>
-    <pre><code>SELECT region, AVG(minutes_to_close) AS avg_minutes
+ORDER BY ticket_id;</code></pre></div><p>Tickets 4 and 7 now read <b>Unassigned</b>. The other 8 keep their names.</p><div class="scroll"><table><tr><th>ticket_id</th><th>assignee_display</th></tr><tr><td>3</td><td>Marcus</td></tr><tr><td>4</td><td>Unassigned</td></tr><tr><td>5</td><td>Marcus</td></tr><tr><td>…</td><td>…</td></tr></table></div><div class="warmnote">Be careful filling numbers. <code>COALESCE(minutes_to_close, 0)</code> says those tickets closed in 0 minutes. Nobody recorded that. Step 5 shows how it changes the average.</div><p>When 3 of 10 values are missing, report the gap. <a href="../documenting-data-limitations/">Documenting data limitations</a> shows how to write it up.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>What does <code>COALESCE(NULL, 'East', 'West')</code> return?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">East</button><button type="button" class="opt" data-ok="0">West</button><button type="button" class="opt" data-ok="0">NULL</button></div><p class="why" role="status" hidden data-why="COALESCE returns the first value in the list that is not NULL."></p></div></div></details>
+<details class="card step raised" id="counts-and-averages"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">5</span><span class="rowtext"><span>Counts and averages</span><small>What the database divides by</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Seven tickets have a close time and three are NULL. <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code> and <code>COUNT(column)</code> skip the NULLs. <code>COUNT(*)</code> counts rows.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*)                        AS all_rows,
+       COUNT(minutes_to_close)         AS with_minutes,
+       ROUND(AVG(minutes_to_close), 1) AS avg_minutes
+FROM tickets;</code></pre></div><div class="scroll"><table><tr><th>all_rows</th><th>with_minutes</th><th>avg_minutes</th></tr><tr><td>10</td><td>7</td><td>62.1</td></tr></table></div><p>The average is 435 ÷ 7 = 62.1. Fill the NULLs with 0 and it becomes 435 ÷ 10:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT ROUND(AVG(COALESCE(minutes_to_close, 0)), 1) AS avg_as_zero
+FROM tickets;</code></pre></div><div class="scroll"><table><tr><th>avg_as_zero</th></tr><tr><td>43.5</td></tr></table></div><p>62.1 is the average of the recorded tickets. 43.5 treats unrecorded as instant. A fair report says "62.1 minutes, from 7 of 10 tickets".</p><h3>The gap is your missing count</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*)                AS all_rows,
+       COUNT(region)           AS with_region,
+       COUNT(minutes_to_close) AS with_minutes
+FROM tickets;</code></pre></div><div class="scroll"><table><tr><th>all_rows</th><th>with_region</th><th>with_minutes</th></tr><tr><td>10</td><td>8</td><td>7</td></tr></table></div><p>2 regions and 3 close times are missing.</p><h3>When every value is NULL</h3><p>Tickets 2, 7 and 10 have no close time. <code>COUNT</code> gives 0, but <code>SUM</code> gives NULL, not 0.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(minutes_to_close) AS n,
+       SUM(minutes_to_close)   AS total
 FROM tickets
-GROUP BY region;</code></pre>
-
-    <p>Three quiet problems, no errors. The average silently skips the three unrecorded close times, so nobody can see how much data is behind each number. The two tickets with no region form their own blank-looking group with no explanation. And the reader has no way to tell any of this from the output.</p>
-
-    <h3>After</h3>
-    <pre><code>-- ============================================================
--- STEP 4: How fast does each region close tickets?
--- WHY: minutes_to_close is missing on 3 of 10 tickets, and
---      region is missing on 2. Averages skip the NULLs, so
---      each average is shown WITH how many tickets back it.
--- NOTE: 'No region' is real missing data, reported as its
---      own line rather than dropped or blank.
--- ============================================================
---SELECT the region (labelled when missing), tickets in the
---   group, how many have a recorded close time, and their avg
-SELECT COALESCE(region, 'No region')  AS region_display,
+WHERE ticket_id IN (2, 7, 10);</code></pre></div><div class="scroll"><table><tr><th>n</th><th>total</th></tr><tr><td>0</td><td>NULL</td></tr></table></div><p>More on counting: <a href="../sql-count-function/">COUNT in SQL</a>.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>A column has 10 rows and 3 NULLs. What does AVG divide its total by?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">7</button><button type="button" class="opt" data-ok="0">10</button><button type="button" class="opt" data-ok="0">3</button></div><p class="why" role="status" hidden data-why="AVG skips NULLs, so it divides by the 7 values it used."></p></div></div></details>
+<details class="card step raised" id="before-and-after"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">6</span><span class="rowtext"><span>A report that shows its gaps</span><small>Before and after</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Question: how fast does each region close tickets?</p><p class="label">Before</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT region, ROUND(AVG(minutes_to_close), 1) AS avg_minutes
+FROM tickets
+GROUP BY region;</code></pre></div><div class="scroll"><table><tr><th>region</th><th>avg_minutes</th></tr><tr><td>NULL</td><td>90.0</td></tr><tr><td>East</td><td>45.0</td></tr><tr><td>West</td><td>60.0</td></tr></table></div><p class="meta">SQLite order. Without <code>ORDER BY</code>, the row order can differ by database.</p><p>It runs, but it hides two things. The averages skip 3 missing close times. The blank region row has no label.</p><p class="label">After</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>-- Average close time by region.
+-- Averages skip missing close times, so has_time
+-- shows how many tickets each average uses.
+-- Missing regions get their own labeled row.
+SELECT COALESCE(region, 'No region')  AS region_label,
        COUNT(*)                        AS tickets,
-       COUNT(minutes_to_close)         AS with_close_time,
+       COUNT(minutes_to_close)         AS has_time,
        ROUND(AVG(minutes_to_close), 1) AS avg_minutes
 FROM tickets
-GROUP BY region;</code></pre>
-
-    <p>The blank group now has a name, every average sits beside the count of values that produced it, and the missingness is visible instead of ambient. The comment format is the one from <a href="../sql-teaching-comments/">how to comment SQL so it teaches</a>. To get this shape into your fingers, <a href="../../drill/">type the query yourself</a> in the SQL Drill rather than pasting it.</p>
-  </div>
-
-  <div class="step">
-    <h2>7. Edge cases: groups, joins, and sort order</h2>
-
-    <p>Before the explanation: NULL never equals NULL, yet the two no-region tickets just landed in one group together. How can both of those be true?</p>
-
-    <p>Because different parts of SQL treat NULL differently, on purpose, and the seams are where surprises live. Four to know.</p>
-
-    <p><strong>GROUP BY puts all NULLs in one group.</strong> Grouping asks "which rows belong together?", and the standard answers that all missing values belong together, even though no two of them are equal. On the worked table, grouping by region returns West 4, East 4, and a NULL group of 2, which I ran to confirm. That blank-looking row is not a glitch. It is your missing-region count, and it is worth reading every time.</p>
-
-    <p><strong>LEFT JOIN manufactures NULLs.</strong> A LEFT JOIN keeps every row from the left table, and when a row finds no match on the right, the right-hand columns arrive as NULL. Joining tickets to a two-row regions lookup that only lists East, I ran it: the four East tickets get their manager, and the other six rows show NULL, covering both real West tickets with no lookup entry and tickets whose region was already missing. So a NULL after a join means "no match or missing key", and telling those apart takes an <code>IS NULL</code> check on the join key. <a href="../sql-joins/">SQL joins</a> walks the whole family.</p>
-
-    <p><strong>ORDER BY has to put NULLs somewhere, and databases disagree.</strong> Sorting the worked table by <code>minutes_to_close</code> ascending in SQLite puts the three NULL rows first, before 15; descending puts them last. SQLite and SQL Server treat NULLs as smallest, PostgreSQL and Oracle treat them as largest, and PostgreSQL and Oracle accept an explicit <code>NULLS FIRST</code> or <code>NULLS LAST</code> to say what you mean. The portable habit: when a sorted report matters, state the placement, either with that clause or by sorting on <code>the_column IS NULL</code> first.</p>
-
-    <p><strong>Empty text is not NULL, except where it is.</strong> An empty string is a known value: someone said "nothing", rather than nobody saying anything. Filters and counts treat the two differently on most databases, so a column can look blank while <code>IS NULL</code> finds nothing. Oracle is the famous exception, storing empty strings as NULL. When blanks behave strangely, check both: <code>WHERE col IS NULL OR col = ''</code>.</p>
-  </div>
-
-  <h2>Why this works</h2>
-
-  <p>None of this is trivia to memorize item by item. It all falls out of one design decision: a relational database must represent "value not known" without inventing a fake value, and every operator must then answer honestly when it meets one. Codd's relational model introduced exactly that idea, missing information as a first-class state rather than a magic number like 0 or 999 (Codd, 1970, <em>Communications of the ACM</em>, 13(6), 377–387). Once "unknown" exists, three-valued logic is forced: a comparison with an unknown cannot honestly answer yes or no, so a third answer must exist, and every behavior on this page follows. <code>= NULL</code> is unknown, a chain of ANDs with one unknown link is at best unknown, and an aggregate over unknowns can only use the values it actually has.</p>
-
-  <p>The page also keeps asking you to commit to a row count before showing one, and that is deliberate. Generating an answer before seeing the correct one reliably improves retention, even when the guess is wrong (Bisra, Liu, Nesbit, Salimi, &amp; Winne, 2018, <em>Educational Psychology Review</em>, 30(3), 703–725), and retrieving beats rereading for keeping it (Roediger &amp; Karpicke, 2006, <em>Psychological Science</em>, 17(3), 249–255). Guessing seven and getting five is why <code>&lt;&gt;</code> dropping the unknowns will still be with you next month.</p>
-
-  <h2>Using this on your own project</h2>
-
-  <p>Auditing every query you own for NULL handling in one pass is miserable, and nobody finishes it. Do this instead, in order.</p>
-
-  <ol>
-    <li><strong>Profile one table: run <code>COUNT(*)</code> next to <code>COUNT(col)</code> for each column that matters.</strong> The gaps are your missing-data map, and most tables only have two or three columns worth worrying about.</li>
-    <li><strong>Search your saved queries for <code>NOT IN</code> with a subquery.</strong> Each one is either already screened with <code>IS NOT NULL</code> or is a zero-rows surprise waiting for the first NULL to arrive. Fix or convert to <code>NOT EXISTS</code>.</li>
-    <li><strong>Find every <code>&lt;&gt;</code> in a WHERE clause and ask whether the NULL rows belong in the answer.</strong> If they do, add <code>OR col IS NULL</code>. If they do not, leave it and move on.</li>
-    <li><strong>Put the count of values next to every average you publish.</strong> "62.1 across 7 of 10" is a different claim from "62.1", and the reader deserves to know which one you are making.</li>
-    <li><strong>Label displayed NULLs with <code>COALESCE</code>, and log filled ones.</strong> A default that changes arithmetic belongs in the limitations note, not just the query.</li>
-  </ol>
-
-  <p>If you have paper nearby and five minutes, one optional drawing earns its space. Draw six rows heading toward a gate, mark two yes, two no, and two with question marks, and draw only the yes rows coming out the far side. Redrawing that from memory next week is a fair test of whether the yes-only gate is yours now.</p>
-
-  <div class="note"><strong>More detail on this, and more like it.</strong> Every how-to sits in one place on the <a href="../">guides index</a>: SQL, Tableau, data migration, and the working habits around them.</div>
-
-  <h2>The whole thing on one screen</h2>
-
-  <p>This is the retrieval sheet. Cover the right column, work down the left, and say each answer out loud before you check it.</p>
-
-  <table>
-    <tr><th>Concept</th><th>What it does</th></tr>
-    <tr><td>NULL</td><td>Unknown. Not zero, not empty text. A slot nobody has filled.</td></tr>
-    <tr><td><code>= NULL</code></td><td>Answers unknown for every row, so it matches nothing. Ever.</td></tr>
-    <tr><td><code>IS NULL</code> / <code>IS NOT NULL</code></td><td>The real test for missing values. Asks about the slot, not the value.</td></tr>
-    <tr><td>Three-valued logic</td><td>Comparisons answer yes, no, or unknown. NULL always produces unknown.</td></tr>
-    <tr><td><code>WHERE</code></td><td>Keeps only yes rows. Unknown rows drop silently, same as no.</td></tr>
-    <tr><td><code>&lt;&gt; 'x'</code></td><td>Drops the NULL rows too. Add <code>OR col IS NULL</code> if they belong.</td></tr>
-    <tr><td><code>NOT IN</code> with a NULL in the list</td><td>Returns zero rows, no error. Screen the subquery or use <code>NOT EXISTS</code>.</td></tr>
-    <tr><td><code>NOT EXISTS</code></td><td>Immune to the trap, and counts NULL rows as non-matches. Decide if that is what you mean.</td></tr>
-    <tr><td><code>COALESCE(col, default)</code></td><td>First non-NULL value. Label missingness with it; do not silently rewrite numbers.</td></tr>
-    <tr><td><code>COUNT(*)</code> vs <code>COUNT(col)</code></td><td>Rows vs non-NULL values. The gap is your missing-data count.</td></tr>
-    <tr><td>Aggregates</td><td><code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code> skip NULLs. <code>AVG</code> divides by the values it kept.</td></tr>
-    <tr><td><code>NULL = NULL</code></td><td>Unknown, not true. No NULL ever equals another.</td></tr>
-    <tr><td><code>GROUP BY</code></td><td>Still puts all NULLs in one group. That group is your missing count.</td></tr>
-    <tr><td>LEFT JOIN</td><td>Unmatched rows arrive with NULLs in the right-hand columns.</td></tr>
-    <tr><td><code>ORDER BY</code></td><td>NULLs sort first or last depending on the database. Say <code>NULLS FIRST</code>/<code>LAST</code> where supported.</td></tr>
-    <tr><td>Empty string</td><td>A known value, distinct from NULL almost everywhere. Oracle stores it as NULL.</td></tr>
-  </table>
-
-  <div class="note"><strong>The one habit to keep.</strong> If you take nothing else from this page, run <code>COUNT(*)</code> next to <code>COUNT(the_column)</code> before you trust any filter, join, or average on that column. The NULL failures on this page share one trait: no error message, just a wrong row count that looks like a result. If a query misbehaves in a way this page does not cover, there is a general <a href="../technical-tenacity/">diagnosis loop for being stuck</a>.</div>
-
-  <p>One last thought, and I would genuinely like other people's answers. My worst NULL bug was a NOT IN that returned zero rows for a week, and the report it fed just said "no exceptions found", which everyone was happy to believe. What is the longest a NULL has quietly lied to you, and what finally gave it away?</p>
-
-  <h2>References</h2>
-  <ul class="refs">
-    <li>Codd, E. F. (1970). A relational model of data for large shared data banks. <em>Communications of the ACM</em>, 13(6), 377–387.</li>
-    <li>Bisra, K., Liu, Q., Nesbit, J. C., Salimi, F., &amp; Winne, P. H. (2018). Inducing self-explanation: A meta-analysis. <em>Educational Psychology Review</em>, 30(3), 703–725.</li>
-    <li>Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. <em>Psychological Science</em>, 17(3), 249–255.</li>
-  </ul>
-
-  <div class="book">
-    <strong>The query nearly works, and the rows that vanished were the ones with nothing in that column.</strong>
-    <p><em>SQL for Analysts</em> is 458 pages, NULL taken apart case by case, because it is an absence of a value and not a value.</p>
-    <a class="booklink" href="https://michaelnocito.gumroad.com/l/sql-for-analysts?utm_source=analyst-prep-kit&utm_medium=guide&utm_campaign=sql-for-analysts" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','guide_book_click',{kit:'guide-sql-null'})">Download the free guide here &rarr;</a>
-    <p class="tipline" style="font-size:13px;color:var(--muted,#52525B);margin:10px 0 0;line-height:1.6">Always free. Help keep the lights on: <a href="https://michaelnocito.gumroad.com/" target="_blank" rel="noopener">tip the author on Gumroad</a> if it helped.</p>
-  </div>
-
-  <div class="cta">
-    <strong>Practice NULL handling with live queries in front of you.</strong>
-    <p style="margin:6px 0 0">The <a href="../../sql/">SQL Kit</a> runs SQLite in the browser, so you can seed a table with NULLs, run the trap queries, and watch the row counts change as you fix them. Worked examples, flash cards, and a mock exam sit alongside it. Nothing to install, no account needed.</p>
-    <a class="btn" href="../../sql/">Open the SQL Kit →</a>
-  </div>
-
-  <footer>
-    <a href="../../">← Analyst Prep Kit</a> · <a href="../sql-find-duplicates/">Find Duplicate Rows</a> · <a href="../sql-count-function/">COUNT in SQL</a> · <a href="../sql-joins/">SQL JOINs</a> · <a href="../sql-group-by-having/">GROUP BY and HAVING</a> · <a href="../sql-case-expression/">The CASE Expression</a> · <a href="../sql-month-over-month/">Month-over-Month in SQL</a> · <a href="../sql-foundations/">SQL Foundations</a> · <a href="../sql-ctes/">SQL CTEs</a> · <a href="../sql-window-functions/">Window Functions</a> · <a href="../sql-aliasing/">SQL Aliases</a> · <a href="../sql-teaching-comments/">Comment SQL So It Teaches</a> · <a href="../../drill/">SQL Drill</a> · <a href="../set-up-a-sql-database/">Set Up a SQL Database</a> · <a href="../handle-large-datasets/">Handle Large Datasets</a> · <a href="../sql-and-python/">SQL + Python</a> · <a href="../exploratory-data-analysis/">Exploratory Data Analysis</a> · <a href="../documenting-data-limitations/">Documenting Limitations</a> · <a href="../migration-profiling/">Migration Profiling</a> · <a href="../entity-resolution/">Entity Resolution</a> · <a href="../technical-tenacity/">Technical Tenacity</a> · <a href="../what-is-data-analysis/">What Is Data Analysis?</a> · <a href="../../sql/">SQL Kit</a> · <a href="../../projects/">Portfolio Projects</a>
-  
-    <p class="trust" style="margin:14px 0 0;font-size:14px"><a href="../../about.html">About the author</a> · <a href="../../contact.html">Contact</a> · <a href="../../privacy.html">Privacy</a> · <a href="../../terms.html">Terms</a></p>
-  </footer>
+GROUP BY region
+ORDER BY region_label;</code></pre></div><div class="scroll"><table><tr><th>region_label</th><th>tickets</th><th>has_time</th><th>avg_minutes</th></tr><tr><td>East</td><td>4</td><td>3</td><td>45.0</td></tr><tr><td>No region</td><td>2</td><td>2</td><td>90.0</td></tr><tr><td>West</td><td>4</td><td>2</td><td>60.0</td></tr></table></div><p>Now each average shows how many tickets it came from. West's 60.0 rests on 2 of 4 tickets. The comment style is from <a href="../sql-teaching-comments/">commenting SQL so it teaches</a>. Type it yourself in the <a href="../../drill/">SQL Drill</a>.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>Why add has_time next to the average?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Shows how many values it used</button><button type="button" class="opt" data-ok="0">It changes the average's result</button><button type="button" class="opt" data-ok="0">ROUND needs a count to work</button></div><p class="why" role="status" hidden data-why="The reader can see that West's average comes from only 2 of its 4 tickets."></p></div></div></details>
+<details class="card step raised" id="groups-joins-sorting"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">7</span><span class="rowtext"><span>Groups, joins and sorting</span><small>Where NULL acts differently</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><h3>GROUP BY puts NULLs together</h3><p>NULL never equals NULL, but <code>GROUP BY</code> puts all NULLs in one group. That row is your missing count.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT region, COUNT(*) AS tickets
+FROM tickets
+GROUP BY region
+ORDER BY region;</code></pre></div><div class="scroll"><table><tr><th>region</th><th>tickets</th></tr><tr><td>NULL</td><td>2</td></tr><tr><td>East</td><td>4</td></tr><tr><td>West</td><td>4</td></tr></table></div><p class="meta">SQLite and MySQL put the NULL row first. PostgreSQL and DuckDB put it last.</p><h3>LEFT JOIN adds NULLs</h3><p><code>region_managers</code> lists East and South only. A <code>LEFT JOIN</code> keeps every ticket. Tickets with no match get NULL for <code>manager</code>.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT t.ticket_id, t.region, m.manager
+FROM tickets t
+LEFT JOIN region_managers m
+  ON m.region = t.region
+ORDER BY t.ticket_id;</code></pre></div><p>The 4 East tickets get Lee. The other 6 get NULL for two reasons: 4 are West, which has no row, and 2 have no region at all. A NULL key never matches. To find only the West case, check the key on both sides:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT t.ticket_id, t.region
+FROM tickets t
+LEFT JOIN region_managers m
+  ON m.region = t.region
+WHERE m.region IS NULL
+  AND t.region IS NOT NULL
+ORDER BY t.ticket_id;</code></pre></div><div class="scroll"><table><tr><th>ticket_id</th><th>region</th></tr><tr><td>3</td><td>West</td></tr><tr><td>4</td><td>West</td></tr><tr><td>7</td><td>West</td></tr><tr><td>10</td><td>West</td></tr></table></div><p>A matched row can also hold a NULL of its own, so check the key, not the other columns. More: <a href="../sql-joins/">SQL joins</a>.</p><h3>Sorting: databases disagree</h3><div class="scroll"><table><tr><th>Database</th><th>NULLs in ascending order</th></tr><tr><td>SQLite, MySQL, SQL Server</td><td>First</td></tr><tr><td>PostgreSQL, Oracle</td><td>Last</td></tr><tr><td>DuckDB</td><td>Last (also in descending order)</td></tr></table></div><p><code>NULLS FIRST</code> and <code>NULLS LAST</code> work in SQLite 3.30+, PostgreSQL, DuckDB and Oracle. MySQL and SQL Server don't have them. This works in all of them:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT ticket_id, minutes_to_close
+FROM tickets
+ORDER BY CASE WHEN minutes_to_close IS NULL THEN 1 ELSE 0 END,
+         minutes_to_close,
+         ticket_id;</code></pre></div><div class="scroll"><table><tr><th>ticket_id</th><th>minutes_<wbr>to_close</th></tr><tr><td>6</td><td>15</td></tr><tr><td>3</td><td>30</td></tr><tr><td>…</td><td>…</td></tr><tr><td>8</td><td>120</td></tr><tr><td>2</td><td>NULL</td></tr><tr><td>7</td><td>NULL</td></tr><tr><td>10</td><td>NULL</td></tr></table></div><p class="meta">SQL Server and Oracle checked against vendor docs only.</p><h3>Empty text is not NULL</h3><p><code>''</code> is a known value: someone entered nothing. <code>IS NULL</code> does not find it. Oracle is the exception: it stores <code>''</code> in a text column as NULL. When blanks act strangely, check both:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) AS n
+FROM tickets
+WHERE assignee IS NULL OR assignee = '';</code></pre></div><div class="scroll"><table><tr><th>n</th></tr><tr><td>2</td></tr></table></div><div class="check"><span class="eyebrow">Quick check</span><p><b>You GROUP BY a column with 2 NULLs. What happens to those rows?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">They form one group</button><button type="button" class="opt" data-ok="0">They are left out</button><button type="button" class="opt" data-ok="0">Each one forms its own group</button></div><p class="why" role="status" hidden data-why="GROUP BY treats all NULLs as one group, even though NULL = NULL is unknown."></p></div></div></details>
+<details class="card raised" id="cheat-sheet"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">✓</span><span class="rowtext"><span>Cheat sheet</span><small>One table</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><div class="scroll"><table><tr><th>Task</th><th>Do this</th></tr><tr><td>Find missing values</td><td><code>col IS NULL</code></td></tr><tr><td>Never</td><td><code>col = NULL</code></td></tr><tr><td>Keep NULLs in a "not" filter</td><td>Add <code>OR col IS NULL</code></td></tr><tr><td>Exclude a list</td><td><code>NOT EXISTS</code></td></tr><tr><td>Show a label</td><td><code>COALESCE(col, 'None')</code></td></tr><tr><td>Count missing values</td><td><code>COUNT(*)-COUNT(col)</code></td></tr><tr><td>Report an average</td><td>Show <code>COUNT(col)</code> next to it</td></tr><tr><td>Sum of only NULLs</td><td>NULL, not 0</td></tr><tr><td>NULLs in GROUP BY</td><td>One group</td></tr><tr><td>Sort NULLs last anywhere</td><td><a href="#groups-joins-sorting">CASE in ORDER BY</a></td></tr><tr><td>Blank-looking values</td><td><code>col IS NULL OR col = ''</code></td></tr></table></div></div></details>
+<div class="card pad"><h3>Try this next</h3><p>Pick one table you use often. Run <code>COUNT(*)</code> next to <code>COUNT(col)</code> for its main columns. Then search your saved queries for <code>NOT IN (SELECT</code>.</p></div>
+<div class="card pad"><span class="eyebrow">Practice</span><h3>SQL Kit</h3><p>Practice <code>SELECT</code>, <code>WHERE</code> and <code>GROUP BY</code> in your browser. Nothing to install.</p><p><a id="kit" href="../../sql/">Open the SQL Kit</a> · <a href="../../drill/">SQL Drill</a></p></div>
+<div class="card pad"><span class="eyebrow">Free guide</span><h3>SQL for Analysts</h3><p>Reads queries line by line in plain words.</p><p><a href="https://michaelnocito.gumroad.com/l/sql-for-analysts?utm_source=analyst-prep-kit&amp;utm_medium=guide&amp;utm_campaign=sql-for-analysts" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','guide_book_click',{kit:'guide-sql-null'})">Download the free guide</a> · <a href="https://michaelnocito.gumroad.com/" target="_blank" rel="noopener">Tip the author</a></p></div>
+<details class="card raised"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">+</span><span class="rowtext"><span>Related guides</span><small>SQL basics, joins and data quality</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><ul><li><a href="../../">Analyst Prep Kit</a></li><li><a href="../sql-find-duplicates/">Find Duplicate Rows</a></li><li><a href="../sql-count-function/">COUNT in SQL</a></li><li><a href="../sql-joins/">SQL JOINs</a></li><li><a href="../sql-group-by-having/">GROUP BY and HAVING</a></li><li><a href="../sql-case-expression/">The CASE Expression</a></li><li><a href="../sql-month-over-month/">Month-over-Month in SQL</a></li><li><a href="../sql-foundations/">SQL Foundations</a></li><li><a href="../sql-ctes/">SQL CTEs</a></li><li><a href="../sql-window-functions/">Window Functions</a></li><li><a href="../sql-aliasing/">SQL Aliases</a></li><li><a href="../sql-teaching-comments/">Comment SQL So It Teaches</a></li><li><a href="../../drill/">SQL Drill</a></li><li><a href="../set-up-a-sql-database/">Set Up a SQL Database</a></li><li><a href="../handle-large-datasets/">Handle Large Datasets</a></li><li><a href="../sql-and-python/">SQL + Python</a></li><li><a href="../exploratory-data-analysis/">Exploratory Data Analysis</a></li><li><a href="../documenting-data-limitations/">Documenting Limitations</a></li><li><a href="../migration-profiling/">Migration Profiling</a></li><li><a href="../entity-resolution/">Entity Resolution</a></li><li><a href="../technical-tenacity/">Technical Tenacity</a></li><li><a href="../what-is-data-analysis/">What Is Data Analysis?</a></li><li><a href="../../sql/">SQL Kit</a></li><li><a href="../../projects/">Portfolio Projects</a></li></ul></div></details>
+<footer><p><a href="../../">Analyst Prep Kit</a> · <a href="../../sql/">SQL Kit</a></p><p><a href="../../about.html">About the author</a> · <a href="../../contact.html">Contact</a> · <a href="../../privacy.html">Privacy</a> · <a href="../../terms.html">Terms</a></p><p>Version 2.0</p></footer>
 </main>
-</body>
-</html>
+<div class="dock"><button class="go" id="go" type="button">Start step 1</button></div>
+</div><script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const F=[['aqua','Aqua','#6fd3ee','#1aa3c7','#0f86a8','#fff','#dff3fa','#0a5f78'],['tangerine','Tangerine','#ffc27a','#ff9a2e','#e57d10','#4a2400','#ffefdc','#9a4a00'],['grape','Grape','#c3a4ea','#8b5cc4','#6d3fa8','#fff','#efe6fa','#4d2a80'],['lime','Lime','#b5e58a','#7cc242','#5ea52a','#1f3d0c','#eaf7dc','#2f6b0f'],['strawberry','Strawberry','#f7a0b3','#e44a6c','#c8304f','#fff','#fde6ec','#8f1d36'],['blueberry','Blueberry','#94b8f5','#3f7be0','#2a5fc0','#fff','#e3ecfc','#1d4590'],['black','Black','#5c5c66','#2b2b31','#111114','#fff','#ececef','#18181b'],['slate','Slate','#a3b1bf','#5f6f80','#435160','#fff','#e8edf2','#2f3b48'],['matrix','Matrix','#4dff88','#00c853','#00872f','#001a08','#0b2414','#4dff88']];
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let t={};try{t=JSON.parse(get('candy.theme.v1'))||{}}catch(e){}
+const isM=m=>m==='light'||m==='dark';
+let fl=F.some(f=>f[0]===t.flavor)?t.flavor:'blueberry',cm=isM(t.mode)?t.mode:null;
+let mode=isM(get('apk-theme'))?get('apk-theme'):cm||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const save=()=>put('candy.theme.v1',JSON.stringify(cm?{flavor:fl,mode:cm}:{flavor:fl}));
+function paint(){const f=F.find(x=>x[0]===fl),r=document.documentElement;r.dataset.theme=mode;r.dataset.flavor=fl;['--fa','--fb','--fc','--fink','--fsoft','--fdeep'].forEach((k,i)=>r.style.setProperty(k,f[i+2]));
+$$('.dot').forEach(d=>d.setAttribute('aria-pressed',d.dataset.f===fl));$('.fname').textContent=f[1];$('#lights').textContent=mode==='dark'?'☀':'☾';$('#lights').setAttribute('aria-pressed',mode==='dark')}
+$('#palette').innerHTML=F.map(f=>`<button class="dot" data-f="${f[0]}" aria-label="${f[1]}"><span style="background:linear-gradient(160deg,${f[2]},${f[3]})"></span></button>`).join('')+'<span class="fname"></span><button class="xbtn" id="lights" aria-label="Dark mode"></button>';
+$('#pal').onclick=()=>{const p=$('#palette');p.hidden=!p.hidden;$('#pal').setAttribute('aria-expanded',!p.hidden)};
+$('#palette').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lights'){mode=cm=mode==='dark'?'light':'dark';put('apk-theme',mode)}else fl=b.dataset.f;save();paint()};
+paint();
+$$('.opts').forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));
+o.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const ok=b.dataset.ok==='1';k.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?'Correct. '+w.dataset.why:'Not quite. Reread this step and try again.'}});
+$$('.copy').forEach(b=>b.onclick=()=>{const txt=b.nextElementSibling.textContent;const fail=()=>{const s=getSelection(),r=document.createRange();r.selectNodeContents(b.nextElementSibling);s.removeAllRanges();s.addRange(r);b.textContent='Selected'};
+try{navigator.clipboard.writeText(txt).then(()=>b.textContent='Copied',fail)}catch(e){fail()}setTimeout(()=>b.textContent='Copy',2000)});
+const steps=$$('details.step'),go=$('#go');let at=-1;
+function label(){go.textContent=at<0?'Start step 1':at<steps.length-1?'Next: step '+(at+2):'Open the SQL Kit'}
+go.onclick=()=>{if(at>=steps.length-1){$('#kit').click();return}if(at>=0)steps[at].open=false;at++;steps[at].open=true;steps[at].scrollIntoView({block:'start'});label()};
+steps.forEach((s,i)=>s.querySelector('summary').addEventListener('click',()=>{if(!s.open){at=i;label()}}));
+function hash(){const d=$$('details[id]').find(x=>'#'+x.id===location.hash);if(!d)return;d.open=true;const i=steps.indexOf(d);if(i>=0){at=i;label()}d.scrollIntoView()}
+addEventListener('hashchange',hash);$$('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(a.hash===location.hash)hash()}));hash();label();
+})();
+</script>
+<script>
+/* candy color tip v1: shown under the open palette until the visitor taps Got it or picks a color/mode. Shared key candy.hint.v1 = "1". */
+(function(){
+  var K='candy.hint.v1',h=document.getElementById('palhint');if(!h)return;
+  var pid=h.getAttribute('data-for')||'palette',seen=false;
+  try{seen=localStorage.getItem(K)==='1'}catch(e){}
+  function sync(){var p=document.getElementById(pid),show=!seen&&!!p&&!p.hidden&&p.offsetParent!==null;
+    if(p&&p.nextElementSibling!==h)p.after(h);if(h.hidden===show)h.hidden=!show}
+  function done(){if(seen)return;seen=true;try{localStorage.setItem(K,'1')}catch(e){}sync()}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&(h.contains(b)||b.closest('#'+pid)))done()},true);
+  if(window.MutationObserver)new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});
+  sync();
+})();
+</script>
+</body></html>
