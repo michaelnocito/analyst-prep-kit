@@ -1,6 +1,7 @@
 ﻿<!doctype html>
 <html lang="en">
 <head>
+<!-- guides/sql-case-expression/index.html · v2.0 (2026-11-28): Candy design, 7 steps, practice tables, tested queries, accuracy fixes. -->
 <!-- GA owner opt-out: load any page with ?ga=off to stop being counted, ?ga=on to undo. -->
 <script>
   (function () {
@@ -30,7 +31,7 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7244244607936879"
      crossorigin="anonymous"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SQL CASE WHEN, Explained for Beginners (Both Forms, and the NULL Trap) — Analyst Prep Kit</title>
 <meta name="description" content="Beginner guide to SQL CASE WHEN THEN ELSE END: both forms of CASE, why the order of the WHEN clauses changes the answer, why WHEN col = NULL never matches, where a CASE can go in a query, and how analysts use it for cleaning, bucketing, flags and conditional aggregation.">
 <link rel="canonical" href="https://michaelnocito.github.io/analyst-prep-kit/guides/sql-case-expression/">
@@ -41,37 +42,7 @@
 <meta property="og:url" content="https://michaelnocito.github.io/analyst-prep-kit/guides/sql-case-expression/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-case-expression.png">
-<style>
-  :root{--bg:#F5F7F8;--ink:#09090B;--muted:#52525B;--accent:#0E7490;--line:#E4E7EA;--card:#FFFFFF}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
-  main{max-width:760px;margin:0 auto;padding:40px 22px 80px}
-  a{color:var(--accent)}
-  h1{font-size:32px;line-height:1.25;margin:10px 0 6px}
-  h2{font-size:21px;margin:40px 0 10px}
-  h3{font-size:17px;margin:26px 0 6px}
-  .meta{color:var(--muted);font-size:14px;margin-bottom:20px}
-  .crumb{font-size:14px}
-  .note{background:#E0F2F7;border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:15px;margin:18px 0}
-  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0}
-  .step h2{margin:0 0 8px;font-size:19px}
-  code{background:#F1F3F5;border-radius:5px;padding:1px 6px;font-size:14.5px}
-  pre{background:#18181B;color:#F5F7F8;border-radius:12px;padding:16px 18px;overflow-x:auto;font-size:14.5px;line-height:1.6}
-  pre code{background:none;color:inherit;padding:0}
-  table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
-  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-  th{background:#E0F2F7}
-  .cta{background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:18px 20px;margin:34px 0}
-  .cta a.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:10px;padding:10px 18px;font-weight:600;margin-top:8px}
-  footer{border-top:1px solid var(--line);margin-top:48px;padding-top:18px;font-size:14px;color:var(--muted)}
-  .book{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:16px 20px;margin:26px 0;font-size:15px;line-height:1.6}
-  .book strong{display:block;margin-bottom:8px}
-  .book p{margin:0;font-size:14px;color:var(--muted)}
-  .book a.booklink{display:inline-block;margin-top:12px;font-weight:600;color:var(--accent);text-decoration:none}
-  .book a.booklink:hover{text-decoration:underline}
-  .toc{font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 20px}
-  .toc ol{margin:6px 0 4px;padding-left:22px}
-</style>
+
 <!-- SEO:JSONLD:START -->
 <script type="application/ld+json">
 {
@@ -95,7 +66,7 @@
   },
   "inLanguage": "en",
   "datePublished": "2026-07-14",
-  "dateModified": "2026-08-07",
+  "dateModified": "2026-11-28",
   "image": "https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-case-expression.png"
 }
 </script>
@@ -126,362 +97,264 @@
 }
 </script>
 <!-- SEO:JSONLD:END -->
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Nunito:wght@600;700;800&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--fa:#94b8f5;--fb:#3f7be0;--fc:#2a5fc0;--fink:#fff;--fsoft:#e3ecfc;--fdeep:#1d4590;--bg:#fff;--card:#fff;--ink:#203040;--muted:#5a6b7a;--line:#d7e3ea;--sep:#eef3f6;--chipbg:#eef5f8;--tile:var(--fsoft);--tdeep:var(--fdeep);--warm:#fff3dc;--warm-ink:#8a5a00;--code:#f3f8fb;--shadow:0 2px 8px rgba(20,50,80,.08);--round:"Varela Round","Nunito",system-ui,sans-serif;--sans:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Cousine",ui-monospace,Consolas,monospace;color-scheme:light}
+html[data-theme="dark"]{--bg:#16182a;--card:#222540;--ink:#f1f3fb;--muted:#aab0c8;--line:#353a5e;--sep:#2d3152;--chipbg:#2b2f50;--tile:color-mix(in srgb,var(--fb) 22%,#222540);--tdeep:var(--fa);--warm:#3a3020;--warm-ink:#ffd27a;--code:#1b1e36;--shadow:0 2px 8px rgba(0,0,0,.3);color-scheme:dark}
+html[data-theme="dark"][data-flavor="black"]{--tdeep:#e4e4e8;--tile:#2c2c33}html[data-theme="dark"][data-flavor="slate"]{--tdeep:#c9d4df}
+html[data-flavor="matrix"]{--bg:#020a04;--card:#07140b;--ink:#b8ffcc;--muted:#5fd98a;--line:#14542a;--sep:#0c2e17;--chipbg:#0b2414;--tile:#0b2414;--tdeep:#4dff88;--warm:#0b2414;--warm-ink:#7dffa6;--code:#03100a;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--bg);scroll-padding:12px 0 110px}body{margin:0;color:var(--ink);font:600 16px/1.55 var(--sans);background:linear-gradient(var(--tile),var(--bg) 260px) no-repeat;background-color:var(--bg);-webkit-text-size-adjust:100%}
+a{color:var(--tdeep)}button{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--fb);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}.brand{flex:1;font:20px var(--round);color:var(--tdeep)}
+.pill{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 2px 6px rgba(20,50,80,.1)}
+.xbtn{width:36px;height:36px;border:0;border-radius:50%;background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(20,50,80,.1);cursor:pointer}
+.palette{display:flex;align-items:center;flex-wrap:wrap;margin:0 16px 4px;padding:6px 10px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.dot{width:26px;height:32px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}.dot span{width:16px;height:16px;border-radius:50%}.dot[aria-pressed="true"] span{outline:2px solid var(--tdeep);outline-offset:2px}.fname{flex:1;margin-left:6px;font-size:13px;color:var(--muted)}
+main{flex:1;padding:6px 16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--round);font-weight:400;line-height:1.2}h1{font-size:28px;margin:0}h2{font-size:20px;margin:8px 0 0}h3{font-size:17px;margin:6px 0 0}p{margin:0}ul,ol{margin:0;padding-left:20px}li{margin:3px 0}
+.intro{display:flex;gap:12px;align-items:flex-start}.intro>div:first-child{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.spot{width:64px;height:64px;flex:none;border-radius:18px;background:var(--tile);display:flex;align-items:center;justify-content:center}
+.eyebrow{font-size:12px;font-weight:800;color:var(--tdeep)}.meta{font-size:13px;color:var(--muted)}.label{font-size:12px;font-weight:800;color:var(--muted)}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow)}.pad{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.raised{box-shadow:0 4px 0 color-mix(in srgb,var(--fb) 28%,var(--line)),0 3px 12px rgba(20,50,80,.1)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--tile);border-radius:14px;padding:10px}.stat b{display:block;font:400 21px var(--round);color:var(--tdeep)}.stat span{font-size:11px;font-weight:800;color:var(--muted)}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+.rowbtn{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 14px;border-radius:18px}.press:active{transform:translateY(3px)}
+.rowicon{width:38px;height:38px;flex:none;border-radius:12px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);display:flex;align-items:center;justify-content:center;font:18px var(--round)}
+.rowtext{flex:1;display:flex;flex-direction:column;min-width:0;font-weight:800;font-size:15px}.rowtext small{font-size:12px;color:var(--muted);font-weight:700}
+.chev{font-size:24px;color:var(--muted)}details[open]>summary .chev{transform:rotate(90deg)}
+.rowbody{padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+code{font-family:var(--mono);font-size:.9em;background:var(--code);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+.codebox{background:var(--code);border-radius:12px;min-width:0}.copy{float:right;margin:6px;border:0;border-radius:999px;background:var(--card);font-size:12px;font-weight:800;padding:5px 12px;cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;clear:both}pre code{padding:0;background:none;font-size:13px;overflow-wrap:normal}
+.warmnote{padding:10px 12px;border-radius:12px;background:var(--warm);color:var(--warm-ink);font-size:14px}
+.check{border-top:2px solid var(--sep);padding-top:10px;display:flex;flex-direction:column;gap:8px}.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:11px 14px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;font-weight:700}
+.opt.right{border-color:#7cc242;background:#e4f5d3;color:#203040}.opt.wrong{border-color:#e44a6c;background:#fde6ec;color:#203040}.why{font-size:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--sep);vertical-align:top}th{font-size:12px;color:var(--muted)}
+footer{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:8px;text-align:center}
+.dock{position:sticky;bottom:0;z-index:5;display:flex;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 18px rgba(20,50,80,.1);padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+.go{flex:1;min-height:54px;border:0;border-radius:999px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);font-weight:800;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 18px;text-align:center}
+/* candy color tip v1: first-visit callout under the open palette strip */
+.palhint{position:relative;display:flex;align-items:center;gap:10px;margin:8px 16px 6px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--warm);color:var(--warm-ink);font-size:13px;font-weight:700;line-height:1.35}
+.palhint::before{content:"";position:absolute;top:-5px;left:24px;width:12px;height:12px;background:var(--warm);transform:rotate(45deg);border-radius:2px}
+.palhint>span{flex:1;min-width:0;position:relative}
+.palhint button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,80,.12);position:relative}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}.peek{margin-top:8px;border-radius:12px;background:var(--tile)}.peek>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-weight:800;font-size:14px;cursor:pointer;list-style:none}.peek>summary::-webkit-details-marker{display:none}.peek[open]>summary .chev{transform:rotate(90deg)}.peek .scroll{padding:0 8px 8px}
+[hidden]{display:none!important}
+:root{--accent:var(--tdeep)}.top{padding-top:calc(14px + env(safe-area-inset-top))}
+td code{white-space:nowrap;overflow-wrap:normal;font-size:12.5px;padding:0;background:none}
+html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fb)"]{fill:#8a8a95}html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fa)"]{fill:#c4c4cc}
+pre code{white-space:pre}
+</style>
 </head>
-<body>
+<body><div class="app">
+<header class="top"><a class="pill" href="../">‹ Guides</a><span class="brand">Prep Kit</span><button class="xbtn" id="pal" aria-label="Colors" aria-expanded="true" aria-controls="palette"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.200 0 1.800-.8 1.800-1.700 0-1.200-1-1.600-1-2.600 0-1 .800-1.700 1.900-1.700H17a4 4 0 0 0 4-4C21 6.600 17 3 12 3z"/><circle cx="7.500" cy="11" r="1.200"/><circle cx="10.500" cy="7" r="1.200"/><circle cx="15" cy="7.500" r="1.200"/></svg></button></header>
+<div class="palette" id="palette" role="group" aria-label="Colors and light mode"></div>
+<div class="palhint" id="palhint" data-for="palette" role="note" hidden><span><b>New here?</b> Tap a color to make it yours. It follows you to every page.</span><button type="button" aria-label="Got it, hide the color tip">Got it</button></div>
 <main>
-  <p class="crumb"><a href="../../">← All Kits</a> · <a href="../../sql/">SQL Kit</a></p>
-  <h1>The SQL CASE Expression, Explained for Beginners</h1>
-  <p class="meta">What CASE does, the ordering rule that silently breaks it, and a cleaning rule built on real data · Part of the <a href="../../">Analyst Prep Kit</a></p>
-  <p class="byline" style="color:#52525B;font-size:14px;margin:-2px 0 18px">By <a href="../../about.html" rel="author" style="color:#0E7490">Michael Nocito</a>, implementation analyst · Updated <time datetime="2026-08-07">August 7, 2026</time></p>
-  <p style="font-size:13px;color:#52525B;margin:-6px 0 20px;line-height:1.6">Learning the whole language, not just this piece? <em>SQL for Analysts, Complete</em> puts the 239-page guide, the commenting system and the analyst thinking guide in one free bundle. <a href="https://michaelnocito.gumroad.com/l/sql-complete?utm_source=analyst-prep-kit&amp;utm_medium=guide-top&amp;utm_campaign=sql-complete" target="_blank" rel="noopener" style="color:#0E7490" onclick="if(window.gtag)gtag('event','sql_bundle_click',{kit:'guide-sql-case-expression'})">Download the free bundle here &rarr;</a></p>
-  <p class="tipline" style="font-size:13px;color:var(--muted,#52525B);margin:10px 0 0;line-height:1.6">Always free. Help keep the lights on: <a href="https://michaelnocito.gumroad.com/" target="_blank" rel="noopener">tip the author on Gumroad</a> if it helped.</p>
-
-  <p>CASE is SQL's if/else. It is how you clean messy values, sort numbers into bands, build flags, and count several things in one query.</p>
-
-  <p>This guide covers the whole of it. How CASE decides. Both forms of the syntax. The two rules that break a CASE with no error message at all, one about order and one about NULL. Everywhere in a query a CASE is allowed to go. And how a real cleaning rule gets built, on real data, mistakes included.</p>
-
-  <div class="toc">
-    <strong>What's here</strong>
-    <ol>
-      <li>What CASE is and how it decides</li>
-      <li>The rule that matters: order is logic</li>
-      <li>A real example: cleaning Billboard artist credits</li>
-      <li>The second form: CASE with the column at the top</li>
-      <li>The NULL trap, which produces no error at all</li>
-      <li>Where a CASE is allowed to go</li>
-      <li>The four jobs analysts use CASE for</li>
-      <li>How to build a CASE rule that's actually correct</li>
-      <li>Cheat sheet</li>
-    </ol>
-  </div>
-
-  <h2>What CASE is and how it decides</h2>
-  <p>CASE produces <strong>one value per row</strong> by checking a list of tests top to bottom:</p>
-  <pre><code>CASE
-  WHEN &lt;test 1&gt; THEN &lt;value 1&gt;
-  WHEN &lt;test 2&gt; THEN &lt;value 2&gt;
-  ELSE &lt;fallback value&gt;
-END</code></pre>
-  <p>The <strong>first test that passes wins</strong>. Its THEN value becomes the result, and every test below it is skipped. If nothing passes, you get the ELSE value. If there is no ELSE, you get NULL.</p>
-
-  <p>This stacked shape has a name. Officially it is a <strong>searched CASE expression</strong>. Analysts usually call it a <strong>CASE ladder</strong>, because each WHEN/THEN pair is a rung. If you know another language, it is an if / else-if / else chain.</p>
-  <div class="note"><strong>It is an expression, not a command.</strong> CASE produces a value, the same way a column does. So it can go anywhere a column can go. In a SELECT, to compute a new column. In a WHERE, to filter on the computed value. In an ORDER BY, for a custom sort. Inside <code>CREATE TABLE … AS</code>, to save the value into a table. Or inside SUM and COUNT, which is the conditional aggregation below.</div>
-
-  <h2>The rule that matters: order is logic</h2>
-  <p>Work out the consequence before you read it. If the first matching rung wins, and two rungs could both match the same row, what does that make the order of the rungs? Answer that and you have the rule.</p>
-  <p>The first matching rung wins, so <strong>the order of the rungs changes the answer</strong>. Two rungs can both be correct on their own and still produce a wrong result together. That happens when the general rung sits above the specific one. Which gives you the rule:</p>
-  <p><strong>Specific patterns go above the general patterns they contain.</strong></p>
-  <p>That is abstract until you watch it go wrong on real data:</p>
-
-  <div class="step">
-    <h2>A real example: cleaning Billboard artist credits</h2>
-    <p>The Billboard Hot 100's public chart history (a free CSV, back to 1958) prints artist credits like this:</p>
-    <pre><code>2 Chainz Featuring Drake
-Elvis Presley With The Jordanaires
-2Pac Duet With Mopreme
-Patti Austin A Duet With James Ingram</code></pre>
-    <p>To analyze by artist you need the <em>primary</em> artist, which is the text before the joiner word. The joiner word is whatever links the two names: "Featuring", "With", "Duet With". A CASE ladder makes the cut. The first attempt knew two joiners:</p>
-    <pre><code>CASE
-  WHEN INSTR(performer, ' Featuring ') &gt; 0
-    THEN SUBSTR(performer, 1, INSTR(performer, ' Featuring ') - 1)
-  WHEN INSTR(performer, ' With ') &gt; 0
-    THEN SUBSTR(performer, 1, INSTR(performer, ' With ') - 1)
-  ELSE performer
-END</code></pre>
-    <p><code>INSTR</code> finds where a piece of text appears. <code>SUBSTR</code> cuts out everything before it.</p>
-
-  <p>Previewing the rule on real rows caught a defect straight away. <strong>"2Pac Duet With Mopreme" came out as "2Pac Duet"</strong>. That credit joins with " Duet With ", but the ladder only knew " With ". So it cut in the wrong place and invented an artist who does not exist.</p>
-    <p>The fix is to add a <code>' Duet With '</code> rung <em>above</em> <code>' With '</code>. Then re-check the exact rows the fix was meant to catch. That turned up one more: <strong>"Patti Austin A Duet With James Ingram" came out as "Patti Austin A"</strong>. That credit says " A Duet With ", not " Duet With ". So it needs one more rung, one level more specific, placed one rung higher. The finished ladder:</p>
-    <pre><code>CASE
-  WHEN INSTR(performer, ' A Duet With ') &gt; 0
-    THEN SUBSTR(performer, 1, INSTR(performer, ' A Duet With ') - 1)
-  WHEN INSTR(performer, ' Duet With ') &gt; 0
-    THEN SUBSTR(performer, 1, INSTR(performer, ' Duet With ') - 1)
-  WHEN INSTR(performer, ' Featuring ') &gt; 0
-    THEN SUBSTR(performer, 1, INSTR(performer, ' Featuring ') - 1)
-  WHEN INSTR(performer, ' With ') &gt; 0
-    THEN SUBSTR(performer, 1, INSTR(performer, ' With ') - 1)
-  ELSE performer
-END AS primary_artist</code></pre>
-    <p>Read it top to bottom. Each rung is more general than the one above it, so the specific cases get caught before a general rung can mangle them. On the full dataset this ladder merged 11,275 raw credit strings into 8,896 clean primary artists.</p>
-  </div>
-
-  <h2>The second form: CASE with the column at the top</h2>
-  <p>Everything above uses the stacked form, where each WHEN carries its own full test. There is a second, shorter form for the common case where every test compares the <em>same</em> column against a different value. Lift the column out and put it directly after CASE:</p>
-  <pre><code>CASE status
-  WHEN 'active'  THEN 'yes'
-  WHEN 'churned' THEN 'no'
-  ELSE 'unknown'
-END</code></pre>
-  <p>That is the same as writing <code>WHEN status = 'active'</code> on every line, with less repetition. Officially it is a <strong>simple CASE expression</strong>. The stacked one used earlier is a <strong>searched CASE expression</strong>. Those two names come up in documentation constantly, and that is the only difference between them.</p>
-  <p>The short form only does equality. The moment you need <code>&gt;</code>, <code>&lt;</code>, <code>LIKE</code>, <code>IS NULL</code>, or two different columns in one test, you have to go back to the stacked form. Which is why most analyst SQL uses the stacked form for everything: it covers both jobs, and you never have to convert a CASE halfway through writing it.</p>
-
-  <h2>The NULL trap, which produces no error at all</h2>
-  <p>Before the answer: a column has some empty values in it. You write <code>WHEN score = NULL THEN 'missing'</code>. How many rows do you think come back marked missing?</p>
-  <p>None. Not one, ever, on any database. And nothing warns you.</p>
-  <p>NULL in SQL does not mean empty. It means <em>unknown</em>. So <code>score = NULL</code> is not asking "is this blank", it is asking "does this unknown value equal this other unknown value", and the honest answer to that is neither yes nor no. The test never comes back true, the rung never fires, and every row falls through to your ELSE. On a table where a third of the rows are blank, the output looks completely reasonable and is quietly wrong for all of them.</p>
-  <pre><code>-- Never marks anything. Every row falls to the ELSE.
-CASE WHEN score = NULL THEN 'missing' ELSE 'has a score' END
-
--- Correct. IS NULL is the test that works on unknowns.
-CASE WHEN score IS NULL THEN 'missing' ELSE 'has a score' END</code></pre>
-  <p>The same applies to the short form. <code>CASE score WHEN NULL THEN …</code> is equality underneath, so it fails in exactly the same silent way. A NULL check always has to be written as its own <code>WHEN … IS NULL</code> rung in the stacked form.</p>
-  <p>There is a second, smaller NULL behaviour worth knowing, and it is the useful one. <strong>If no rung matches and you wrote no ELSE, the result is NULL.</strong> That is why conditional counting works without an ELSE at all: <code>COUNT(CASE WHEN status = 'active' THEN 1 END)</code> counts the matches, because COUNT skips NULLs and the non-matches all became NULL.</p>
-  <div class="note"><strong>Put the NULL rung first.</strong> If a column can be blank, make <code>WHEN &lt;column&gt; IS NULL</code> the top rung of the ladder. It is the most specific case there is, so by the ordering rule above it belongs at the top, and putting it there means you never have to wonder afterwards which bucket the blanks landed in.</div>
-
-  <h2>Where a CASE is allowed to go</h2>
-  <p>CASE produces a value, so it goes anywhere a column can go. That is more places than most people use it, and each one solves a different problem.</p>
-  <table>
-    <tr><th>Place</th><th>What it does there</th><th>Example</th></tr>
-    <tr><td><code>SELECT</code></td><td>Builds a new column</td><td><code>CASE WHEN score &gt; 50 THEN 'high' ELSE 'low' END AS band</code></td></tr>
-    <tr><td><code>WHERE</code></td><td>Filters on a computed value</td><td><code>WHERE CASE WHEN score IS NULL THEN 0 ELSE score END &gt; 50</code></td></tr>
-    <tr><td><code>ORDER BY</code></td><td>Sorts in an order that is not alphabetical or numeric</td><td><code>ORDER BY CASE status WHEN 'urgent' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END</code></td></tr>
-    <tr><td><code>GROUP BY</code></td><td>Groups by a band you invented rather than a stored column</td><td><code>GROUP BY CASE WHEN score &gt;= 50 THEN 'high' ELSE 'low' END</code></td></tr>
-    <tr><td>Inside <code>SUM</code> or <code>COUNT</code></td><td>Counts several different things in one pass</td><td>See conditional aggregation below</td></tr>
-    <tr><td><code>UPDATE … SET</code></td><td>Writes a different value per row in one statement</td><td><code>SET band = CASE WHEN score &gt; 50 THEN 'high' ELSE 'low' END</code></td></tr>
-  </table>
-  <p>The custom sort in ORDER BY is the one people miss. Any time you want statuses to come out in a business order rather than alphabetical order, that is a CASE, and there is no other clean way to do it.</p>
-  <div class="note"><strong>One portability note.</strong> Whether you can reuse the CASE's alias later in the same query, as in <code>WHERE band = 'high'</code>, depends on the database. Some allow it and some reject it. The version that works everywhere is to repeat the whole expression, or to compute it once in a <a href="../sql-ctes/">CTE</a> and filter the CTE. The CTE is the readable option and it is what most analysts settle on.</div>
-
-  <h2>The four jobs analysts use CASE for</h2>
-  <h3>1. Cleaning and normalizing</h3>
-  <p>Mapping messy source values onto clean ones, which is the Billboard ladder above. Any dataset where one real thing appears under several spellings needs a ladder like it.</p>
-  <h3>2. Bucketing</h3>
-  <p>Turning a continuous number into named bands:</p>
-  <pre><code>CASE
-  WHEN age &lt; 18 THEN 'minor'
-  WHEN age &lt; 65 THEN 'adult'
-  ELSE 'senior'
-END AS age_band</code></pre>
-  <p>Revenue tiers, engagement bands and rating groups are all this shape. Notice that order matters here too. <code>age &lt; 65</code> would also match a 10-year-old. The more specific <code>age &lt; 18</code> sits above it, so it catches them first.</p>
-  <h3>3. Flags</h3>
-  <p>A yes/no column worked out from a test, like <code>CASE WHEN peak_position &lt;= 10 THEN 1 ELSE 0 END AS top10_hit</code>. A flag makes later filtering, joining and counting simple.</p>
-  <h3>4. Conditional aggregation (the pivot trick)</h3>
-  <p>CASE inside SUM or COUNT counts different things in one pass over the table:</p>
-  <pre><code>SELECT
-  SUM(CASE WHEN genre = 'Country' THEN 1 ELSE 0 END) AS country_songs,
-  SUM(CASE WHEN genre = 'Pop'     THEN 1 ELSE 0 END) AS pop_songs
-FROM songs;</code></pre>
-  <p>One query, several counts side by side. This is the workhorse behind summary tables and dashboard tiles.</p>
-
-  <h2>How to build a CASE rule that's actually correct</h2>
-  <p>Now take a messy column from your own work and picture the ladder for it. What is the first rung, and what falls through to the bottom? The rows that fall through are the ones this method is really about.</p>
-  <table>
-    <tr><th>Step</th><th>What you do</th></tr>
-    <tr><td>1. Draft</td><td>Write the ladder you believe in.</td></tr>
-    <tr><td>2. Preview</td><td>Run it on real rows BEFORE building anything from it: original value and computed value side by side, and read them.</td></tr>
-    <tr><td>3. Fix</td><td>When a wrong output appears, add the missing rung above the general rung that mis-handled it.</td></tr>
-    <tr><td>4. Confirm</td><td>Re-check the exact rows the fix targets, not just a random sample.</td></tr>
-    <tr><td>5. Iterate</td><td>Repeat until the exceptions stop appearing. That is genuinely how normalization rules get built in practice.</td></tr>
-  </table>
-
-  <h2>Cheat sheet</h2>
-  <table>
-    <tr><th>You want to</th><th>Write</th><th>Watch for</th></tr>
-    <tr><td>Test different things per rung</td><td><code>CASE WHEN a &gt; 1 THEN … WHEN b = 'x' THEN … END</code></td><td>The first match wins, so order is logic</td></tr>
-    <tr><td>Compare one column to several values</td><td><code>CASE status WHEN 'a' THEN … WHEN 'b' THEN … END</code></td><td>Equality only, no <code>&gt;</code> or <code>LIKE</code></td></tr>
-    <tr><td>Catch blank values</td><td><code>WHEN col IS NULL THEN …</code></td><td><code>= NULL</code> never matches and never errors</td></tr>
-    <tr><td>Give everything else one value</td><td><code>ELSE 'other'</code></td><td>No ELSE means unmatched rows come out NULL</td></tr>
-    <tr><td>Sort by a business order</td><td><code>ORDER BY CASE status WHEN 'urgent' THEN 1 … END</code></td><td>The numbers are just sort keys, not output</td></tr>
-    <tr><td>Count two things in one query</td><td><code>SUM(CASE WHEN … THEN 1 ELSE 0 END)</code></td><td>Use <code>COUNT(CASE WHEN … THEN 1 END)</code> to skip the ELSE</td></tr>
-    <tr><td>Reuse the computed column later</td><td>Compute it in a <a href="../sql-ctes/">CTE</a>, then filter the CTE</td><td>Reusing the alias in WHERE is not portable</td></tr>
-    <tr><td>Put specific above general</td><td><code>' A Duet With '</code> above <code>' Duet With '</code> above <code>' With '</code></td><td>A general rung on top swallows the specific ones</td></tr>
-  </table>
-
-  <h2>The one habit to keep</h2>
-  <p>Never ship a CASE you have not previewed side by side with the original column. Every defect in this guide, including the artist who does not exist, was found by putting the input and the output next to each other and reading twenty rows. Nothing else catches a ladder that is wrong but not broken.</p>
-
-  <p>Which column in your own data would you least like to discover had been quietly bucketed wrong for a month?</p>
-
-  <div class="note"><strong>More detail on this, and more like it.</strong> Every how-to sits in one place on the <a href="../">guides index</a>: SQL, Tableau, data migration, and the working habits around them. If you are still choosing where to run your queries, start with <a href="../set-up-a-sql-database/#which-sql-database-to-install">which SQL database to install</a>.</div>
-
-
-  <section id="sql-case-overlapping-conditions" class="merged">
-  <h2>CASE WHEN With Overlapping Conditions in SQL</h2>
-  <p>This page gives you a two line test that tells you whether a <code>CASE</code> expression is quietly deciding something on your behalf. It matters because overlapping conditions do not error and do not double count. They pick one answer, and the answer is whichever line you happened to write first. On the ten customers below, moving a single line changed the VIP count from 2 to 4.</p>
-
-  <p>What you do: write one flag column per rule, then count the rows where two flags are 1. Those are the rows your labelled version had to choose for. If that number is not zero, the order of your <code>WHEN</code> lines is a business decision, and somebody should have made it on purpose.</p>
-
-  <p><strong>The short version.</strong> <code>CASE</code> stops at the first true condition. So when two conditions can both be true, the order is the logic.</p>
-
-  <figure>
-    <svg viewBox="0 0 640 200" role="img" aria-labelledby="ovdesc" xmlns="http://www.w3.org/2000/svg">
-      <desc id="sql-case-overlapping-conditions--ovdesc">One customer row meets two rules at once. Two overlapping circles are drawn, one labelled new and one labelled VIP, and the customer sits in the overlap where both are true. Two arrows leave the overlap, one to a box reading new and one to a box reading VIP, and only one arrow is solid. Which arrow is solid is decided by which WHEN line was written first.</desc>
-      <circle cx="150" cy="100" r="66" fill="#E0F2F7" stroke="#0E7490" opacity="0.75"/>
-      <circle cx="238" cy="100" r="66" fill="#E0F2F7" stroke="#0E7490" opacity="0.75"/>
-      <text x="112" y="105" text-anchor="middle" font-size="14" fill="#09090B">new</text>
-      <text x="276" y="105" text-anchor="middle" font-size="14" fill="#09090B">VIP</text>
-      <circle cx="194" cy="100" r="7" fill="#09090B"/>
-      <text x="194" y="182" text-anchor="middle" font-size="13" fill="#52525B">Hale</text>
-      <path d="M201 92 L 430 58" stroke="#0E7490" stroke-width="2.5" fill="none"/>
-      <path d="M201 108 L 430 142" stroke="#A1A1AA" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
-      <rect x="436" y="38" width="150" height="40" rx="10" fill="#FFFFFF" stroke="#0E7490" stroke-width="2"/>
-      <text x="511" y="63" text-anchor="middle" font-size="15" fill="#09090B">new</text>
-      <rect x="436" y="122" width="150" height="40" rx="10" fill="#FFFFFF" stroke="#E4E7EA"/>
-      <text x="511" y="147" text-anchor="middle" font-size="15" fill="#A1A1AA">VIP</text>
-    </svg>
-    <figcaption>Hale meets both rules. The solid arrow is whichever WHEN came first.</figcaption>
-  </figure>
-
-  <h3>The table the examples run on</h3>
-  <p>Ten customers, three columns that matter: what they have spent, when they signed up, and when they last ordered. Today is 23 August 2026 for every calculation on this page.</p>
-  <pre><code>CREATE TABLE customers(name TEXT, spend INT, signed_on TEXT, last_order TEXT);
-
-INSERT INTO customers VALUES
-('Alvarez',1400,'2026-08-14','2026-08-20'),
-('Brennan',1250,'2025-02-03','2026-08-18'),
-('Cho',      90,'2026-08-09','2026-08-09'),
-('Diaz',    620,'2025-11-20','2026-03-02'),
-('Ellis',  2100,'2024-06-01','2026-02-11'),
-('Fowler',  310,'2026-08-01','2026-08-16'),
-('Grant',   180,'2025-09-14','2026-04-30'),
-('Hale',   1050,'2026-08-20','2026-08-21'),
-('Iyer',    460,'2025-05-05','2026-08-12'),
-('Jansen',  NULL,'2025-07-07','2026-01-15');</code></pre>
-  <p>Three segment rules, the kind any marketing team asks for. New means signed up in the last 30 days. VIP means spend of 1000 or more. At risk means no order in over 90 days. Every one of them is reasonable on its own.</p>
-
-  <h3>Two rules, one customer, and no error</h3>
-  <p>Before the query: Hale signed up on 20 August and has spent 1050. Which of the three rules does Hale meet?</p>
-  <p>Two of them. Hale is new and Hale is a VIP. Nothing in SQL objects to that, because <code>CASE</code> is not checking your rules against each other. It walks the <code>WHEN</code> lines from the top, takes the first one that is true, and stops.</p>
-  <pre><code>SELECT name, spend,
-       CASE WHEN julianday('2026-08-23') - julianday(signed_on) &lt;= 30 THEN 'new'
-            WHEN spend &gt;= 1000                                       THEN 'vip'
-            WHEN julianday('2026-08-23') - julianday(last_order) &gt; 90 THEN 'at risk'
-            ELSE 'active'
-       END AS segment
-FROM customers;</code></pre>
-  <p>Hale comes back as <strong>new</strong>. Not because Hale is more new than VIP, but because the new line is above the VIP line. That is the whole mechanism, and everything else on this page follows from it.</p>
-  <p>Two conditions that can both be true for one row are called overlapping. Two conditions that cannot are called mutually exclusive. Bands built off one column, such as under 500 and 500 or more, are mutually exclusive, and their order genuinely does not matter. Rules built off different columns almost always overlap.</p>
-
-  <h3>Move one line, and the VIP count doubles</h3>
-  <p>First: if the VIP rule moves to the top, how many of the ten customers change segment?</p>
-  <p>Two of them, Alvarez and Hale, and that is enough to change every number a stakeholder reads. Here are both orderings counted, same data, same three rules.</p>
-  <table>
-    <tr><th>Segment</th><th>New rule first</th><th>VIP rule first</th></tr>
-    <tr><td>new</td><td>4</td><td>2</td></tr>
-    <tr><td>vip</td><td>2</td><td>4</td></tr>
-    <tr><td>at risk</td><td>3</td><td>3</td></tr>
-    <tr><td>active</td><td>1</td><td>1</td></tr>
-    <tr><td><strong>Total</strong></td><td><strong>10</strong></td><td><strong>10</strong></td></tr>
-  </table>
-  <p>The total is 10 both times, which is exactly why this survives review. Nothing is missing, nothing is duplicated, and the sum reconciles. A reconciliation check cannot see this problem at all, because both answers are internally consistent. Only the split moved.</p>
-  <p>Say this one out loud before reading on: if the VIP count doubled and the total did not change, where did the two extra VIPs come from? They came from the new segment, and they were always both things.</p>
-
-  <h3>The customer both versions hide</h3>
-  <p>Before the answer: Ellis has spent 2100 and last ordered on 11 February, over six months ago. What does Ellis get called?</p>
-  <p>VIP, in both orderings. Ellis is also at risk, and no version of this labelled query will ever say so, because the VIP line comes before the at risk line in both. A high spending customer who has stopped ordering is the single most useful row in this table, and the segmentation deletes that fact.</p>
-  <p>This is what a label costs. One column can hold one answer, so the moment your rules overlap, a label is a decision about which fact survives. Write the rules as separate columns and nothing has to be thrown away.</p>
-  <pre><code>SELECT name,
-       CASE WHEN julianday('2026-08-23') - julianday(signed_on) &lt;= 30 THEN 1 ELSE 0 END AS is_new,
-       CASE WHEN spend &gt;= 1000                                        THEN 1 ELSE 0 END AS is_vip,
-       CASE WHEN julianday('2026-08-23') - julianday(last_order) &gt; 90 THEN 1 ELSE 0 END AS is_at_risk
-FROM customers;</code></pre>
-  <table>
-    <tr><th>name</th><th><code>is_new</code></th><th><code>is_vip</code></th><th><code>is_at_risk</code></th></tr>
-    <tr><td>Alvarez</td><td>1</td><td>1</td><td>0</td></tr>
-    <tr><td>Brennan</td><td>0</td><td>1</td><td>0</td></tr>
-    <tr><td>Cho</td><td>1</td><td>0</td><td>0</td></tr>
-    <tr><td>Diaz</td><td>0</td><td>0</td><td>1</td></tr>
-    <tr><td>Ellis</td><td>0</td><td>1</td><td>1</td></tr>
-    <tr><td>Fowler</td><td>1</td><td>0</td><td>0</td></tr>
-    <tr><td>Grant</td><td>0</td><td>0</td><td>1</td></tr>
-    <tr><td>Hale</td><td>1</td><td>1</td><td>0</td></tr>
-    <tr><td>Iyer</td><td>0</td><td>0</td><td>0</td></tr>
-    <tr><td>Jansen</td><td>0</td><td>0</td><td>1</td></tr>
-  </table>
-  <p>Three rows carry two 1s: Alvarez, Ellis and Hale. Those are the three rows the labelled query had to choose for, and now you can see them instead of guessing. Ellis, the churning big spender, is one line of SQL away: <code>WHERE is_vip = 1 AND is_at_risk = 1</code>.</p>
-  <p>The flags also add up honestly. Four customers are VIPs by the rule, whichever ordering you use. The label said 2 in one version and 4 in the other because a label is a ranking of your rules, not a measurement of your customers.</p>
-
-  <h3>The branch that can never run</h3>
-  <p>First: which of these two labels will never appear in the output?</p>
-  <pre><code>SELECT name, spend,
-       CASE WHEN spend &gt;= 100 THEN 'over 100'
-            WHEN spend &gt;= 500 THEN 'over 500'
-            ELSE 'small'
+<div class="intro"><div><span class="eyebrow">Guide · SQL basics</span><h1>The SQL CASE Expression</h1><p class="meta">By <a href="../../about.html" rel="author">Michael Nocito</a>, implementation analyst · Updated <time datetime="2026-11-28">November 28, 2026</time></p></div><span class="spot" aria-hidden="true"><svg width="52" height="52" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="12" rx="6" fill="var(--fc)"/><rect x="6" y="22" width="40" height="12" rx="6" fill="var(--fb)"/><rect x="6" y="38" width="28" height="12" rx="6" fill="var(--fa)"/><path d="M50 28l8 0M54 24l4 4-4 4" stroke="var(--fb)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="var(--fink)"/></svg></span></div>
+<p><code>CASE</code> is SQL's if/else. It checks <code>WHEN</code> tests from the top, returns the <code>THEN</code> value of the first one that is true, and skips the rest. If none is true, you get the <code>ELSE</code> value, or NULL when there is no <code>ELSE</code>.</p>
+<div class="card pad"><span class="eyebrow">Quick answer</span><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
+       CASE
+         WHEN spend IS NULL THEN 'unknown'
+         WHEN spend &gt;= 1000 THEN 'high'
+         WHEN spend &gt;= 300  THEN 'mid'
+         ELSE 'low'
        END AS band
-FROM customers;</code></pre>
-  <p><code>over 500</code>, and the query runs clean. Every customer over 500 is also over 100, so the first line takes all of them. Eight rows come back as <code>over 100</code>, two as <code>small</code>, and <code>over 500</code> is zero rows. The label exists in the SQL and never once reaches the screen.</p>
-  <p>This is the same overlap in its most obvious form, and it has an easy detection: count the rows per label. A label with zero rows is either a rule nobody in your data meets, which is worth knowing, or a rule an earlier line made unreachable, which is a defect. Both are things you want to find before somebody asks why the report has no premium tier.</p>
-  <pre><code>SELECT segment, COUNT(*) AS rows_labelled
-FROM (SELECT ..., CASE ... END AS segment FROM customers)
-GROUP BY segment
-ORDER BY rows_labelled;</code></pre>
-
-  <h3>How to test any CASE in two minutes</h3>
-  <p>Three checks, and none of them needs a tool you do not already have.</p>
-  <ol>
-    <li><strong>Count the rows per label.</strong> A zero means an unreachable branch or a rule nobody meets. A label holding almost everything usually means a condition that is looser than intended.</li>
-    <li><strong>Rewrite the rules as flags and count the overlaps.</strong> <code>SELECT COUNT(*) FROM (...) WHERE is_new + is_vip + is_at_risk &gt; 1</code> returns 3 on this table. Anything above zero means the order of your <code>WHEN</code> lines is deciding outcomes.</li>
-    <li><strong>Move the lines and rerun.</strong> If the counts change, you have the proof. If they do not, your conditions are mutually exclusive and you can stop worrying about the order in this query.</li>
-  </ol>
-  <p>Then write the priority down in the query itself, because it is the part no future reader can recover from the code. A comment naming the order and the reason costs one line and saves the argument. The format is in <a href="../sql-teaching-comments/">how to comment SQL so it teaches</a>.</p>
-  <pre><code>/* WHY: Priority order is deliberate. A customer who is both new and a VIP is
-   counted as new, because the onboarding campaign owns them for 30 days.
-   3 of 10 customers meet more than one rule, so this order is the decision. */</code></pre>
-  <p>Picture the last segmentation you shipped. Two of its rules, side by side: can one customer meet both? If you cannot answer that from memory, that is the query to run the flag check on tomorrow.</p>
-
-  <h3>Edge cases worth knowing</h3>
-  <p><strong><code>NULL</code> never matches anything, so it lands in the <code>ELSE</code>.</strong> Jansen has no spend recorded. In the band example, <code>NULL &gt;= 100</code> is neither true nor false, so Jansen falls through to <code>small</code>, which reads as "spends very little" and actually means "we do not know". Give unknown its own branch: <code>WHEN spend IS NULL THEN 'unknown'</code>, first, before anything that tests the column. There is more on this behaviour in <a href="../sql-null/">NULL in SQL</a>.</p>
-  <p><strong>No <code>ELSE</code> means <code>NULL</code>, silently.</strong> A <code>CASE</code> that runs out of conditions returns <code>NULL</code> for that row rather than raising anything. Then <code>GROUP BY</code> gives you a blank segment in the report. Always write the <code>ELSE</code>, even when you believe it is unreachable, and put something readable in it like <code>'unclassified'</code>.</p>
-  <p><strong><code>BETWEEN</code> bands overlap at the seam.</strong> <code>BETWEEN 0 AND 10</code> and <code>BETWEEN 10 AND 20</code> both contain 10. In a <code>CASE</code> that does not double count, it just quietly hands 10 to the first band. Write bands with one inclusive end, such as <code>&lt; 10</code> then <code>&lt; 20</code>, and the seam stops being a decision.</p>
-  <p><strong>Cut-offs that live in the SQL have to be changed in the SQL.</strong> If the VIP threshold moves to 1200 next quarter, every query carrying that number needs finding. Once more than two or three queries share a rule set, put the bands in a small table and join to it instead.</p>
-  <p><strong>The first-match rule is standard, not an engine quirk.</strong> PostgreSQL, MySQL, SQL Server, SQLite and Oracle all evaluate <code>WHEN</code> clauses in order and stop at the first true one. Rewriting the same <code>CASE</code> on a different engine will not change what it does.</p>
-
-  <h3>Why it works this way</h3>
-  <p><code>CASE</code> is not a set of rules being weighed. It is a chain of if statements, and the first true one returns.</p>
-  <p>That design is deliberate, and it is what makes <code>CASE</code> safe to use for guarding against errors. Because evaluation stops at the first true branch, you can write <code>WHEN denominator = 0 THEN NULL WHEN ... THEN total / denominator</code> and the division never runs on the zero. If SQL evaluated every branch and then picked, that pattern would fail.</p>
-  <p>The cost of the same design is the subject of this page. A structure that stops early cannot tell you what it skipped. Nothing in the language knows that your three rules were meant to describe three different kinds of customer, so nothing can warn you when one customer is two of them. That check is yours, and the flag columns are how you run it.</p>
-
-  <h3>How to apply this to your own work</h3>
-  <ol>
-    <li>Open the <code>CASE</code> you use most. For each pair of conditions, ask whether one row can satisfy both.</li>
-    <li>If any pair can, rewrite the rules as flag columns once and count the rows with more than one flag set.</li>
-    <li>Decide which fact wins, with the person who owns the metric, not alone at your desk.</li>
-    <li>Write that decision as a comment above the <code>CASE</code>, naming the priority and the reason.</li>
-    <li>Keep the flag version. Labels are for reports, flags are for questions, and the flag query is where the interesting rows live.</li>
-    <li>Do not retrofit every <code>CASE</code> in the codebase this week. Start with the ones whose numbers get published.</li>
-  </ol>
-  <p>If you have paper nearby, draw two overlapping circles for any two rules from your own work and write in the middle what kind of customer sits there. If that space has a name, it probably deserves its own label.</p>
-
-  <h3>Cheat sheet</h3>
-  <table>
-    <tr><th>Situation</th><th>What SQL does</th><th>What you do</th></tr>
-    <tr><td>Two conditions both true</td><td>Takes the first, silently</td><td>Order the <code>WHEN</code> lines on purpose and comment why</td></tr>
-    <tr><td>A branch returns zero rows</td><td>Runs clean, label never appears</td><td>Count rows per label; check for an earlier looser condition</td></tr>
-    <tr><td>The column is <code>NULL</code></td><td>No condition matches, falls to <code>ELSE</code></td><td>Put <code>WHEN col IS NULL</code> first, with its own label</td></tr>
-    <tr><td>No <code>ELSE</code> written</td><td>Returns <code>NULL</code> for unmatched rows</td><td>Always write <code>ELSE 'unclassified'</code></td></tr>
-    <tr><td>You need both facts</td><td>A label can only hold one</td><td>One flag column per rule, 1 or 0</td></tr>
-    <tr><td>Bands from one column</td><td>Genuinely mutually exclusive</td><td>Order does not matter; still write them in one direction</td></tr>
-  </table>
-
-  <h3>The one habit to keep</h3>
-  <p>Before you write a <code>CASE</code>, take any two of its conditions and ask whether one row can meet both. If the answer is yes, you are not writing a classification. You are writing a priority list, and priority lists belong to the business, not to whoever typed the query.</p>
-
-  <p>Which segment in your reporting is defined by a rule that somebody else in the company defines differently, and does anyone know which order your query applies them in?</p>
-
-  <div class="note"><strong>Every number here was run before it was published.</strong> The ten rows above are the whole dataset. Paste the <code>CREATE TABLE</code> into SQLite and you will get the same 4 and 2, the same 2 and 4, and the same three double flagged customers.</div>
-  </section>
-
-  <div class="book">
-    <strong>The buckets look right until a row lands in two of them and only the first one counts.</strong>
-    <p><em>SQL for Analysts</em> is 458 pages, CASE read branch by branch, including what happens to the rows no branch catches.</p>
-    <a class="booklink" href="https://michaelnocito.gumroad.com/l/sql-for-analysts?utm_source=analyst-prep-kit&utm_medium=guide&utm_campaign=sql-for-analysts" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','guide_book_click',{kit:'guide-sql-case-expression'})">Download the free guide here &rarr;</a>
-    <p class="tipline" style="font-size:13px;color:var(--muted,#52525B);margin:10px 0 0;line-height:1.6">Always free. Help keep the lights on: <a href="https://michaelnocito.gumroad.com/" target="_blank" rel="noopener">tip the author on Gumroad</a> if it helped.</p>
-  </div>
-
-  <div class="cta">
-    <strong>Make SELECT, WHERE, JOIN, and GROUP BY second nature too.</strong>
-    <p style="margin:6px 0 0">The <a href="../../sql/">SQL Kit</a> teaches the core of analyst SQL with worked examples, practice, flash cards and a mock exam. It all runs in your browser, with nothing to install.</p>
-    <a class="btn" href="../../sql/">Open the SQL Kit →</a>
-      <p style="margin:10px 0 0;font-size:15px">Or get right into it and learn by writing queries: <a href="../../drill/">open SQL Drill</a>, thirteen queries that each add one thing to the last.</p>
-  </div>
-
-  <footer>
-    <a href="../../">← Analyst Prep Kit</a> &middot; <a href="../sql-foundations/">SQL Foundations</a> · <a href="../sql-group-by-having/">GROUP BY and HAVING</a> · <a href="../sql-ctes/">SQL CTEs</a> · <a href="../sql-window-functions/">Window Functions</a> · <a href="../tableau-relationships/">Tableau Relationships</a> · <a href="../tableau-sets/">Tableau Sets</a> · <a href="../../drill/">SQL Drill</a> · <a href="../what-is-data-analysis/">What Is Data Analysis?</a> · <a href="../sql-comments/">How to Comment in SQL</a> · <a href="../sql-teaching-comments/">Commenting SQL</a> · <a href="../set-up-a-sql-database/">Set Up a SQL Database</a> · <a href="../set-up-a-sql-database/#which-sql-database-to-install">Which Database to Install</a> · <a href="../handle-large-datasets/">Handle Large Datasets</a> · <a href="../git-for-analysts/">Git for Analysts</a> · <a href="../sql-and-python/">SQL + Python</a> · <a href="../exploratory-data-analysis/">Exploratory Data Analysis</a> · <a href="../documenting-data-limitations/">Documenting Limitations</a> · <a href="../data-driven-thresholds/">Data-Driven Thresholds</a> · <a href="../defining-metrics/">Defining Metrics</a> · <a href="../entity-resolution/">Entity Resolution</a> · <a href="../technical-tenacity/">Technical Tenacity</a> · <a href="../sql-joins/">SQL JOINs</a> &middot; <a href="../sql-count-function/">COUNT in SQL</a> · <a href="../sql-aliasing/">SQL Aliases</a> &middot; <a href="../../sql/">SQL Kit</a> · <a href="../../projects/">Portfolio Projects</a>
-    
-  
-    <p class="trust" style="margin:14px 0 0;font-size:14px"><a href="../../about.html">About the author</a> · <a href="../../contact.html">Contact</a> · <a href="../../privacy.html">Privacy</a> · <a href="../../terms.html">Terms</a></p>
-  </footer>
+FROM customers;</code></pre></div><p class="meta">Uses the practice table below. Put the NULL test first and the most specific tests above the general ones.</p></div>
+<div class="card pad" id="practice-data"><span class="eyebrow">Practice tables</span><p><b>Run this once in an empty practice database.</b> The code on this page uses these two tables. Day counts are as of August 23, 2026.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>CREATE TABLE customers (
+  name VARCHAR(10), spend INT, region VARCHAR(5),
+  days_since_signup INT, days_since_order INT
+);
+INSERT INTO customers VALUES
+  ('Alvarez',1400,'East',9,3),
+  ('Brennan',1250,'West',566,5),
+  ('Cho',90,'East',14,14),
+  ('Diaz',620,'West',276,174),
+  ('Ellis',2100,'East',813,193),
+  ('Fowler',310,NULL,22,7),
+  ('Grant',180,'West',343,115),
+  ('Hale',1050,'East',3,2),
+  ('Iyer',460,'West',475,11),
+  ('Jansen',NULL,'East',412,220);
+CREATE TABLE credits (performer VARCHAR(50));
+INSERT INTO credits VALUES
+  ('2 Chainz Featuring Drake'),
+  ('Elvis Presley With The Jordanaires'),
+  ('2Pac Duet With Mopreme'),
+  ('Patti Austin A Duet With James Ingram');</code></pre></div><p class="meta">Runs in SQLite, PostgreSQL, MySQL and DuckDB. No database yet? <a href="../set-up-a-sql-database/">Set one up</a>.</p></div>
+<h2>The steps</h2>
+<details class="card step raised" id="how-case-decides"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">1</span><span class="rowtext"><span>How CASE decides</span><small>The first true WHEN wins</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Each row goes down the list. The first test that is true gives the value. This form is called a <b>searched CASE</b>.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
+       CASE
+         WHEN spend &gt;= 1000 THEN 'high'
+         WHEN spend &gt;= 300  THEN 'mid'
+         ELSE 'low'
+       END AS band
+FROM customers
+ORDER BY name;</code></pre></div><div class="scroll"><table><tr><th>name</th><th>spend</th><th>band</th></tr><tr><td>Alvarez</td><td>1400</td><td>high</td></tr><tr><td>Brennan</td><td>1250</td><td>high</td></tr><tr><td>Cho</td><td>90</td><td>low</td></tr><tr><td>Diaz</td><td>620</td><td>mid</td></tr><tr><td>…</td><td>…</td><td>…</td></tr><tr><td>Jansen</td><td>NULL</td><td>low</td></tr></table></div><p>Alvarez's 1400 also passes <code>spend &gt;= 300</code>, but that test is never checked. Jansen has no spend, fails both tests and lands in <code>ELSE</code>. Step 4 fixes that.</p><p>Remove the <code>ELSE</code> and every row that matches nothing gets NULL:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
+       CASE WHEN spend &gt;= 1000 THEN 'high' END AS band
+FROM customers
+ORDER BY name;</code></pre></div><p>Four rows say <b>high</b>. The other six are NULL.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>A row matches no WHEN and the CASE has no ELSE. What does it return?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">NULL</button><button type="button" class="opt" data-ok="0">An error</button><button type="button" class="opt" data-ok="0">The last THEN value</button></div><p class="why" role="status" hidden data-why="With no ELSE, an unmatched row gets NULL, and nothing warns you."></p></div></div></details>
+<details class="card step raised" id="order-is-logic"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">2</span><span class="rowtext"><span>Order is logic</span><small>Specific tests above general ones</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Because the first match wins, a general test placed first can hide a specific one. Which label never appears here?</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT band, COUNT(*) AS customers
+FROM (
+  SELECT CASE
+           WHEN spend &gt;= 100 THEN 'over 100'
+           WHEN spend &gt;= 500 THEN 'over 500'
+           ELSE 'small'
+         END AS band
+  FROM customers
+) b
+GROUP BY band
+ORDER BY band;</code></pre></div><div class="scroll"><table><tr><th>band</th><th>customers</th></tr><tr><td>over 100</td><td>8</td></tr><tr><td>small</td><td>2</td></tr></table></div><p><b>over 500</b> never appears. Everyone over 500 is also over 100, so the first test takes them all. The query runs with no error. The fix is to put <code>spend &gt;= 500</code> first.</p><h3>A cleaning example</h3><p>The <code>credits</code> table holds chart credits. The goal is the main artist: the text before a joining word such as "Featuring" or "With". A first try:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT performer,
+  CASE
+    WHEN INSTR(performer, ' Featuring ') &gt; 0
+      THEN SUBSTR(performer, 1, INSTR(performer, ' Featuring ') - 1)
+    WHEN INSTR(performer, ' With ') &gt; 0
+      THEN SUBSTR(performer, 1, INSTR(performer, ' With ') - 1)
+    ELSE performer
+  END AS primary_artist
+FROM credits;</code></pre></div><p><code>INSTR</code> finds where text starts. <code>SUBSTR</code> keeps everything before it. Two results are wrong:</p><div class="scroll"><table><tr><th>performer</th><th>primary_artist</th></tr><tr><td>2Pac Duet With Mopreme</td><td>2Pac Duet</td></tr><tr><td>Patti Austin A Duet With James Ingram</td><td>Patti Austin A Duet</td></tr></table></div><p>" With " also matches inside " Duet With " and " A Duet With ". Add the longer joiners above it, most specific first:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT performer,
+  CASE
+    WHEN INSTR(performer, ' A Duet With ') &gt; 0
+      THEN SUBSTR(performer, 1, INSTR(performer, ' A Duet With ') - 1)
+    WHEN INSTR(performer, ' Duet With ') &gt; 0
+      THEN SUBSTR(performer, 1, INSTR(performer, ' Duet With ') - 1)
+    WHEN INSTR(performer, ' Featuring ') &gt; 0
+      THEN SUBSTR(performer, 1, INSTR(performer, ' Featuring ') - 1)
+    WHEN INSTR(performer, ' With ') &gt; 0
+      THEN SUBSTR(performer, 1, INSTR(performer, ' With ') - 1)
+    ELSE performer
+  END AS primary_artist
+FROM credits;</code></pre></div><div class="scroll"><table><tr><th>performer</th><th>primary_artist</th></tr><tr><td>2 Chainz Featuring Drake</td><td>2 Chainz</td></tr><tr><td>Elvis Presley With The Jordanaires</td><td>Elvis Presley</td></tr><tr><td>2Pac Duet With Mopreme</td><td>2Pac</td></tr><tr><td>Patti Austin A Duet With James Ingram</td><td>Patti Austin</td></tr></table></div><div class="warmnote"><code>INSTR</code> works in SQLite, MySQL, DuckDB and Oracle. In PostgreSQL, write <code>STRPOS</code> in its place (tested). SQL Server uses <code>CHARINDEX</code> and <code>SUBSTRING</code> (docs only).</div><div class="check"><span class="eyebrow">Quick check</span><p><b>Two tests can both match a row. Where does the more specific one go?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Above</button><button type="button" class="opt" data-ok="0">Below the general one</button><button type="button" class="opt" data-ok="0">It doesn't matter</button></div><p class="why" role="status" hidden data-why="The first true test wins, so a general test placed first takes the rows the specific one was meant for."></p></div></div></details>
+<details class="card step raised" id="simple-case"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">3</span><span class="rowtext"><span>The short form</span><small>One column, equality only</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>When every test compares the same column to a value, put the column after <code>CASE</code>. This is called a <b>simple CASE</b>.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, region,
+       CASE region
+         WHEN 'East' THEN 'Team A'
+         WHEN 'West' THEN 'Team B'
+         ELSE 'Unassigned'
+       END AS team
+FROM customers
+ORDER BY name;</code></pre></div><p>It means the same as <code>WHEN region = 'East'</code> on each line. Fowler has no region, so Fowler gets <b>Unassigned</b>.</p><p>The short form only checks equality. For <code>&gt;</code>, <code>LIKE</code>, <code>IS NULL</code> or two columns, use the searched form from step 1.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>You need <code>spend &gt;= 1000</code> in a test. Which form works?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Searched: <code>CASE WHEN</code></button><button type="button" class="opt" data-ok="0">Simple: <code>CASE spend WHEN</code></button><button type="button" class="opt" data-ok="0">Either form</button></div><p class="why" role="status" hidden data-why="The simple form only tests equality. Comparisons such as >= need the searched form."></p></div></div></details>
+<details class="card step raised" id="case-null-trap"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">4</span><span class="rowtext"><span>The NULL trap</span><small>WHEN col = NULL never fires</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Jansen has no spend. Compare the two tests:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name,
+       CASE WHEN spend = NULL THEN 'missing' ELSE 'has spend' END AS wrong,
+       CASE WHEN spend IS NULL THEN 'missing' ELSE 'has spend' END AS right_way
+FROM customers
+WHERE name IN ('Iyer', 'Jansen')
+ORDER BY name;</code></pre></div><div class="scroll"><table><tr><th>name</th><th>wrong</th><th>right_way</th></tr><tr><td>Iyer</td><td>has spend</td><td>has spend</td></tr><tr><td>Jansen</td><td>has spend</td><td>missing</td></tr></table></div><p><code>spend = NULL</code> is unknown, not true, so the test never fires. The short form has the same problem: <code>CASE spend WHEN NULL</code> is an equality test too. <a href="../sql-null/">NULL in SQL</a> explains why.</p><p>Make the NULL test the first line, with its own label:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
+       CASE
+         WHEN spend IS NULL THEN 'unknown'
+         WHEN spend &gt;= 1000 THEN 'high'
+         WHEN spend &gt;= 300  THEN 'mid'
+         ELSE 'low'
+       END AS band
+FROM customers
+WHERE name IN ('Cho', 'Jansen')
+ORDER BY name;</code></pre></div><div class="scroll"><table><tr><th>name</th><th>spend</th><th>band</th></tr><tr><td>Cho</td><td>90</td><td>low</td></tr><tr><td>Jansen</td><td>NULL</td><td>unknown</td></tr></table></div><p>Before, Jansen read as a low spender. Now the report says the spend is unknown.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>Which test catches a missing spend?</b></p><div class="opts"><button type="button" class="opt" data-ok="1"><code>WHEN spend IS NULL</code></button><button type="button" class="opt" data-ok="0"><code>WHEN spend = NULL</code></button><button type="button" class="opt" data-ok="0"><code>CASE spend WHEN NULL</code></button></div><p class="why" role="status" hidden data-why="Only IS NULL returns true for a missing value. The other two are equality tests, which give unknown."></p></div></div></details>
+<details class="card step raised" id="where-case-goes"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">5</span><span class="rowtext"><span>Where CASE can go</span><small>SELECT, ORDER BY, GROUP BY, SUM</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p><code>CASE</code> returns a value, so it can go where a column can: <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>GROUP BY</code>, inside <code>SUM</code> or <code>COUNT</code>, and in <code>UPDATE … SET</code>.</p><h3>Sort in a business order</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, region
+FROM customers
+ORDER BY CASE region
+           WHEN 'West' THEN 1
+           WHEN 'East' THEN 2
+           ELSE 3
+         END,
+         name;</code></pre></div><p>The four West customers come first, then the five East, then Fowler. The numbers are only sort keys.</p><h3>Group by a band</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT CASE WHEN spend &gt;= 1000 THEN 'high' ELSE 'other' END AS band,
+       COUNT(*) AS customers
+FROM customers
+GROUP BY CASE WHEN spend &gt;= 1000 THEN 'high' ELSE 'other' END
+ORDER BY band;</code></pre></div><div class="scroll"><table><tr><th>band</th><th>customers</th></tr><tr><td>high</td><td>4</td></tr><tr><td>other</td><td>6</td></tr></table></div><h3>Count several things in one query</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) AS customers,
+       SUM(CASE WHEN region = 'East' THEN 1 ELSE 0 END) AS east,
+       SUM(CASE WHEN region = 'West' THEN 1 ELSE 0 END) AS west,
+       COUNT(CASE WHEN spend &gt;= 1000 THEN 1 END)        AS high_spend
+FROM customers;</code></pre></div><div class="scroll"><table><tr><th>customers</th><th>east</th><th>west</th><th>high_spend</th></tr><tr><td>10</td><td>5</td><td>4</td><td>4</td></tr></table></div><p><code>COUNT</code> works without <code>ELSE</code> because unmatched rows become NULL, and <code>COUNT</code> skips NULLs.</p><h3>Filter on the result</h3><p><code>WHERE band = 'high'</code> in the same query works in SQLite and DuckDB but fails in PostgreSQL and MySQL. A <a href="../sql-ctes/">CTE</a> works in all four:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH banded AS (
+  SELECT name,
+         CASE WHEN spend &gt;= 1000 THEN 'high' ELSE 'other' END AS band
+  FROM customers
+)
+SELECT name
+FROM banded
+WHERE band = 'high'
+ORDER BY name;</code></pre></div><div class="scroll"><table><tr><th>name</th></tr><tr><td>Alvarez</td></tr><tr><td>Brennan</td></tr><tr><td>Ellis</td></tr><tr><td>Hale</td></tr></table></div><div class="check"><span class="eyebrow">Quick check</span><p><b>Why does <code>COUNT(CASE WHEN … THEN 1 END)</code> count only matches?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Non-matches are NULL</button><button type="button" class="opt" data-ok="0">COUNT only counts the number 1</button><button type="button" class="opt" data-ok="0">CASE drops rows from the table</button></div><p class="why" role="status" hidden data-why="With no ELSE, non-matching rows give NULL, and COUNT skips NULLs."></p></div></div></details>
+<details class="card step raised" id="sql-case-overlapping-conditions"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">6</span><span class="rowtext"><span>Overlapping rules</span><small>One customer, two segments</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Three segment rules: <b>new</b> = signed up in the last 30 days, <b>vip</b> = spend of 1000 or more, <b>at risk</b> = no order in over 90 days. Hale signed up 3 days ago and has spent 1050. Which segment does Hale get?</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
+       CASE
+         WHEN days_since_signup &lt;= 30 THEN 'new'
+         WHEN spend &gt;= 1000           THEN 'vip'
+         WHEN days_since_order &gt; 90   THEN 'at risk'
+         ELSE 'active'
+       END AS segment
+FROM customers
+ORDER BY name;</code></pre></div><p>Hale is <b>new</b>, only because that line comes first. Hale is also a VIP. Two rules that can both be true for one row are called <b>overlapping</b>.</p><h3>Move one line, change the report</h3><p>Put the VIP line first and rerun. Alvarez and Hale move from new to vip:</p><div class="scroll"><table><tr><th>segment</th><th>new first</th><th>vip first</th></tr><tr><td>new</td><td>4</td><td>2</td></tr><tr><td>vip</td><td>2</td><td>4</td></tr><tr><td>at risk</td><td>3</td><td>3</td></tr><tr><td>active</td><td>1</td><td>1</td></tr><tr><td><b>Total</b></td><td><b>10</b></td><td><b>10</b></td></tr></table></div><p>The total is 10 both times, so a total check won't catch it. Only the split moves.</p><h3>Use one flag per rule</h3><p>Ellis has spent 2100 and last ordered 193 days ago. In both orders Ellis is labeled vip, so the report never shows that Ellis is also at risk. Flags keep every fact:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name,
+       CASE WHEN days_since_signup &lt;= 30 THEN 1 ELSE 0 END AS is_new,
+       CASE WHEN spend &gt;= 1000           THEN 1 ELSE 0 END AS is_vip,
+       CASE WHEN days_since_order &gt; 90   THEN 1 ELSE 0 END AS is_at_risk
+FROM customers
+ORDER BY name;</code></pre></div><div class="scroll"><table><tr><th>name</th><th>is_new</th><th>is_vip</th><th>is_at_risk</th></tr><tr><td>Alvarez</td><td>1</td><td>1</td><td>0</td></tr><tr><td>Brennan</td><td>0</td><td>1</td><td>0</td></tr><tr><td>Cho</td><td>1</td><td>0</td><td>0</td></tr><tr><td>Diaz</td><td>0</td><td>0</td><td>1</td></tr><tr><td>Ellis</td><td>0</td><td>1</td><td>1</td></tr><tr><td>Fowler</td><td>1</td><td>0</td><td>0</td></tr><tr><td>Grant</td><td>0</td><td>0</td><td>1</td></tr><tr><td>Hale</td><td>1</td><td>1</td><td>0</td></tr><tr><td>Iyer</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Jansen</td><td>0</td><td>0</td><td>1</td></tr></table></div><p>Three rows have two 1s: Alvarez, Ellis and Hale. Those are the rows where the line order decided the label. Count them:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) AS overlaps
+FROM (
+  SELECT CASE WHEN days_since_signup &lt;= 30 THEN 1 ELSE 0 END
+       + CASE WHEN spend &gt;= 1000           THEN 1 ELSE 0 END
+       + CASE WHEN days_since_order &gt; 90   THEN 1 ELSE 0 END AS rules_met
+  FROM customers
+) f
+WHERE rules_met &gt; 1;</code></pre></div><div class="scroll"><table><tr><th>overlaps</th></tr><tr><td>3</td></tr></table></div><p>If the count is above 0, the line order is a business decision. Agree it with whoever owns the numbers, then write it down above the <code>CASE</code>:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>-- Priority is on purpose: a customer who is both
+-- new and VIP counts as new for their first 30 days.
+-- (Example note: who agreed it, and when.)</code></pre></div><p>The comment format is in <a href="../sql-teaching-comments/">commenting SQL so it teaches</a>.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>You swap two overlapping WHEN lines. What can change?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">The count per label</button><button type="button" class="opt" data-ok="0">The total number of rows returned</button><button type="button" class="opt" data-ok="0">Nothing at all</button></div><p class="why" role="status" hidden data-why="Rows that meet both rules move to the other label. The total stays the same."></p></div></div></details>
+<details class="card step raised" id="test-a-case"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">7</span><span class="rowtext"><span>Test any CASE</span><small>Three checks and edge cases</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><ol><li><b>Count rows per label.</b> A label with 0 rows is either a rule nobody meets or a line an earlier test makes unreachable (step 2).</li><li><b>Count overlaps with flags.</b> Above 0 means line order decides results (step 6).</li><li><b>Preview input next to output.</b> Read the original value beside the <code>CASE</code> result before you build on it. That is how the "2Pac Duet" error showed up.</li></ol><h3>Edge cases</h3><p><b>Bands with BETWEEN share an edge.</b> <code>BETWEEN 0 AND 10</code> and <code>BETWEEN 10 AND 20</code> both include 10, so 10 goes to whichever line comes first. Use one open end per band:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
+       CASE
+         WHEN spend IS NULL THEN 'unknown'
+         WHEN spend &lt; 500   THEN 'small'
+         WHEN spend &lt; 1000  THEN 'mid'
+         ELSE 'large'
+       END AS band
+FROM customers
+ORDER BY spend;</code></pre></div><p>Four customers are small, one is mid, four are large and Jansen is unknown. Where Jansen sorts depends on the database.</p><p><b>Write the ELSE.</b> Without it, unmatched rows become NULL and show up as a blank group. Something readable, such as <code>ELSE 'unclassified'</code>, is easier to spot.</p><p><b>CASE can't skip an aggregate.</b> PostgreSQL and SQL Server work out <code>SUM</code>, <code>MIN</code> and similar inside a <code>CASE</code> before the <code>WHEN</code> tests. A division by zero inside one can still fail (tested in PostgreSQL; SQL Server per Microsoft docs). To avoid dividing by zero, use <code>total / NULLIF(n, 0)</code>, which gives NULL instead.</p><p><b>Thresholds in many queries.</b> If several queries share the same bands, keep the cutoffs in a small table and join to it, so a change happens in one place.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>A label in your CASE has 0 rows. What should you check first?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">An earlier, looser WHEN</button><button type="button" class="opt" data-ok="0">Whether the ELSE line is missing</button><button type="button" class="opt" data-ok="0">Whether the table is empty</button></div><p class="why" role="status" hidden data-why="A looser test above it can take every row first, so the label is unreachable."></p></div></div></details>
+<details class="card raised" id="cheat-sheet"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">✓</span><span class="rowtext"><span>Cheat sheet</span><small>One table</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><div class="scroll"><table><tr><th>Task</th><th>Do this</th></tr><tr><td>Different tests per line</td><td><code>CASE WHEN … THEN …</code></td></tr><tr><td>One column, equal values</td><td><code>CASE col WHEN 'a' THEN …</code></td></tr><tr><td>Two tests can match</td><td>Specific line first</td></tr><tr><td>Catch missing values</td><td><code>WHEN col IS NULL</code>, first</td></tr><tr><td>Never</td><td><code>WHEN col = NULL</code></td></tr><tr><td>No ELSE</td><td>Unmatched rows are NULL</td></tr><tr><td>Business sort order</td><td><code>ORDER BY CASE …</code></td></tr><tr><td>Count matches</td><td><code>COUNT(CASE …)</code>, no ELSE</td></tr><tr><td>Filter on the result</td><td>Use a CTE</td></tr><tr><td>Rules overlap</td><td>One flag per rule</td></tr><tr><td>Divide safely</td><td><code>x / NULLIF(n, 0)</code></td></tr></table></div></div></details>
+<div class="card pad"><h3>Try this next</h3><p>Open a <code>CASE</code> you use often. Count rows per label, then build one flag per rule and count the rows with more than one flag.</p></div>
+<div class="card pad"><span class="eyebrow">Practice</span><h3>SQL Kit</h3><p>Practice <code>SELECT</code>, <code>WHERE</code>, <code>JOIN</code> and <code>GROUP BY</code> in your browser. Nothing to install.</p><p><a id="kit" href="../../sql/">Open the SQL Kit</a> · <a href="../../drill/">SQL Drill</a></p></div>
+<div class="card pad"><span class="eyebrow">Free guide</span><h3>SQL for Analysts</h3><p>Reads queries line by line in plain words.</p><p><a href="https://michaelnocito.gumroad.com/l/sql-for-analysts?utm_source=analyst-prep-kit&amp;utm_medium=guide&amp;utm_campaign=sql-for-analysts" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','guide_book_click',{kit:'guide-sql-case-expression'})">Download the free guide</a> · <a href="https://michaelnocito.gumroad.com/l/sql-complete?utm_source=analyst-prep-kit&amp;utm_medium=guide-top&amp;utm_campaign=sql-complete" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','sql_bundle_click',{kit:'guide-sql-case-expression'})">Free SQL bundle</a> · <a href="https://michaelnocito.gumroad.com/" target="_blank" rel="noopener">Tip the author</a></p></div>
+<details class="card raised"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">+</span><span class="rowtext"><span>Related guides</span><small>Segments, NULLs and SQL basics</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><ul><li><a href="../../">Analyst Prep Kit</a></li><li><a href="../sql-foundations/">SQL Foundations</a></li><li><a href="../sql-group-by-having/">GROUP BY and HAVING</a></li><li><a href="../sql-ctes/">SQL CTEs</a></li><li><a href="../sql-window-functions/">Window Functions</a></li><li><a href="../tableau-relationships/">Tableau Relationships</a></li><li><a href="../tableau-sets/">Tableau Sets</a></li><li><a href="../../drill/">SQL Drill</a></li><li><a href="../what-is-data-analysis/">What Is Data Analysis?</a></li><li><a href="../sql-comments/">How to Comment in SQL</a></li><li><a href="../sql-teaching-comments/">Commenting SQL</a></li><li><a href="../set-up-a-sql-database/">Set Up a SQL Database</a></li><li><a href="../set-up-a-sql-database/#which-sql-database-to-install">Which Database to Install</a></li><li><a href="../handle-large-datasets/">Handle Large Datasets</a></li><li><a href="../git-for-analysts/">Git for Analysts</a></li><li><a href="../sql-and-python/">SQL + Python</a></li><li><a href="../exploratory-data-analysis/">Exploratory Data Analysis</a></li><li><a href="../documenting-data-limitations/">Documenting Limitations</a></li><li><a href="../data-driven-thresholds/">Data-Driven Thresholds</a></li><li><a href="../defining-metrics/">Defining Metrics</a></li><li><a href="../entity-resolution/">Entity Resolution</a></li><li><a href="../technical-tenacity/">Technical Tenacity</a></li><li><a href="../sql-joins/">SQL JOINs</a></li><li><a href="../sql-count-function/">COUNT in SQL</a></li><li><a href="../sql-aliasing/">SQL Aliases</a></li><li><a href="../../sql/">SQL Kit</a></li><li><a href="../../projects/">Portfolio Projects</a></li><li><a href="../">All guides</a></li></ul></div></details>
+<footer><p><a href="../../">Analyst Prep Kit</a> · <a href="../../sql/">SQL Kit</a></p><p><a href="../../about.html">About the author</a> · <a href="../../contact.html">Contact</a> · <a href="../../privacy.html">Privacy</a> · <a href="../../terms.html">Terms</a></p><p>Version 2.0</p></footer>
 </main>
-</body>
-</html>
+<div class="dock"><button class="go" id="go" type="button">Start step 1</button></div>
+</div><script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const F=[['aqua','Aqua','#6fd3ee','#1aa3c7','#0f86a8','#fff','#dff3fa','#0a5f78'],['tangerine','Tangerine','#ffc27a','#ff9a2e','#e57d10','#4a2400','#ffefdc','#9a4a00'],['grape','Grape','#c3a4ea','#8b5cc4','#6d3fa8','#fff','#efe6fa','#4d2a80'],['lime','Lime','#b5e58a','#7cc242','#5ea52a','#1f3d0c','#eaf7dc','#2f6b0f'],['strawberry','Strawberry','#f7a0b3','#e44a6c','#c8304f','#fff','#fde6ec','#8f1d36'],['blueberry','Blueberry','#94b8f5','#3f7be0','#2a5fc0','#fff','#e3ecfc','#1d4590'],['black','Black','#5c5c66','#2b2b31','#111114','#fff','#ececef','#18181b'],['slate','Slate','#a3b1bf','#5f6f80','#435160','#fff','#e8edf2','#2f3b48'],['matrix','Matrix','#4dff88','#00c853','#00872f','#001a08','#0b2414','#4dff88']];
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let t={};try{t=JSON.parse(get('candy.theme.v1'))||{}}catch(e){}
+const isM=m=>m==='light'||m==='dark';
+let fl=F.some(f=>f[0]===t.flavor)?t.flavor:'blueberry',cm=isM(t.mode)?t.mode:null;
+let mode=isM(get('apk-theme'))?get('apk-theme'):cm||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const save=()=>put('candy.theme.v1',JSON.stringify(cm?{flavor:fl,mode:cm}:{flavor:fl}));
+function paint(){const f=F.find(x=>x[0]===fl),r=document.documentElement;r.dataset.theme=mode;r.dataset.flavor=fl;['--fa','--fb','--fc','--fink','--fsoft','--fdeep'].forEach((k,i)=>r.style.setProperty(k,f[i+2]));
+$$('.dot').forEach(d=>d.setAttribute('aria-pressed',d.dataset.f===fl));$('.fname').textContent=f[1];$('#lights').textContent=mode==='dark'?'☀':'☾';$('#lights').setAttribute('aria-pressed',mode==='dark')}
+$('#palette').innerHTML=F.map(f=>`<button class="dot" data-f="${f[0]}" aria-label="${f[1]}"><span style="background:linear-gradient(160deg,${f[2]},${f[3]})"></span></button>`).join('')+'<span class="fname"></span><button class="xbtn" id="lights" aria-label="Dark mode"></button>';
+$('#pal').onclick=()=>{const p=$('#palette');p.hidden=!p.hidden;$('#pal').setAttribute('aria-expanded',!p.hidden)};
+$('#palette').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lights'){mode=cm=mode==='dark'?'light':'dark';put('apk-theme',mode)}else fl=b.dataset.f;save();paint()};
+paint();
+$$('.opts').forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));
+o.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const ok=b.dataset.ok==='1';k.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?'Correct. '+w.dataset.why:'Not quite. Reread this step and try again.'}});
+$$('.copy').forEach(b=>b.onclick=()=>{const txt=b.nextElementSibling.textContent;const fail=()=>{const s=getSelection(),r=document.createRange();r.selectNodeContents(b.nextElementSibling);s.removeAllRanges();s.addRange(r);b.textContent='Selected'};
+try{navigator.clipboard.writeText(txt).then(()=>b.textContent='Copied',fail)}catch(e){fail()}setTimeout(()=>b.textContent='Copy',2000)});
+const steps=$$('details.step'),go=$('#go');let at=-1;
+function label(){go.textContent=at<0?'Start step 1':at<steps.length-1?'Next: step '+(at+2):'Open the SQL Kit'}
+go.onclick=()=>{if(at>=steps.length-1){$('#kit').click();return}if(at>=0)steps[at].open=false;at++;steps[at].open=true;steps[at].scrollIntoView({block:'start'});label()};
+steps.forEach((s,i)=>s.querySelector('summary').addEventListener('click',()=>{if(!s.open){at=i;label()}}));
+function hash(){const d=$$('details[id]').find(x=>'#'+x.id===location.hash);if(!d)return;d.open=true;const i=steps.indexOf(d);if(i>=0){at=i;label()}d.scrollIntoView()}
+addEventListener('hashchange',hash);$$('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(a.hash===location.hash)hash()}));hash();label();
+})();
+</script>
+<script>
+/* candy color tip v1: shown under the open palette until the visitor taps Got it or picks a color/mode. Shared key candy.hint.v1 = "1". */
+(function(){
+  var K='candy.hint.v1',h=document.getElementById('palhint');if(!h)return;
+  var pid=h.getAttribute('data-for')||'palette',seen=false;
+  try{seen=localStorage.getItem(K)==='1'}catch(e){}
+  function sync(){var p=document.getElementById(pid),show=!seen&&!!p&&!p.hidden&&p.offsetParent!==null;
+    if(p&&p.nextElementSibling!==h)p.after(h);if(h.hidden===show)h.hidden=!show}
+  function done(){if(seen)return;seen=true;try{localStorage.setItem(K,'1')}catch(e){}sync()}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&(h.contains(b)||b.closest('#'+pid)))done()},true);
+  if(window.MutationObserver)new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});
+  sync();
+})();
+</script>
+</body></html>
