@@ -19,6 +19,10 @@
   }
 
   .auth-modal {
+    position: relative;
+    max-height: 92vh;
+    overflow-y: auto;
+    box-sizing: border-box;
     background: white;
     border-radius: 12px;
     padding: 32px;
@@ -112,7 +116,10 @@
   }
 
   .auth-divider {
-    text-align: center;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
     margin: 20px 0;
     font-size: 12px;
     color: #6B7280;
@@ -121,19 +128,9 @@
   .auth-divider::before,
   .auth-divider::after {
     content: '';
-    display: inline-block;
-    width: 45%;
+    flex: 1;
     height: 1px;
     background: #e0e0e0;
-    vertical-align: middle;
-  }
-
-  .auth-divider::before {
-    margin-right: 10px;
-  }
-
-  .auth-divider::after {
-    margin-left: 10px;
   }
 
   .auth-toggle {
@@ -161,6 +158,62 @@
     font-size: 13px;
   }
 
+  .auth-pw {
+    position: relative;
+  }
+
+  .auth-form-group .auth-pw input {
+    padding-right: 64px;
+  }
+
+  .auth-pw-toggle,
+  .auth-link {
+    background: none;
+    border: none;
+    color: #0E7490;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .auth-pw-toggle {
+    position: absolute;
+    right: 4px;
+    top: 0;
+    bottom: 0;
+    padding: 0 10px;
+  }
+
+  .auth-link {
+    padding: 4px 0;
+    text-decoration: underline;
+  }
+
+  .auth-forgot {
+    text-align: right;
+    margin: -8px 0 12px;
+  }
+
+  .auth-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: #f0f0f0;
+    color: #333;
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  #authModal .auth-link,
+  #authModal .auth-pw-toggle {
+    color: #2a5fc0;
+  }
+
   .auth-loading {
     opacity: 0.6;
     pointer-events: none;
@@ -179,239 +232,336 @@
 
 <!-- Modal HTML -->
 <div id="authModalOverlay" class="auth-modal-overlay">
-  <div class="auth-modal">
+  <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <button type="button" class="auth-close" aria-label="Close" onclick="closeAuthModal()">×</button>
     <h2 id="authModalTitle">Sign In</h2>
     <p id="authModalSubtitle">Continue to your learning progress</p>
 
-    <div id="authError" class="auth-error" style="display: none;"></div>
-    <div id="authSuccess" class="auth-success" style="display: none;"></div>
+    <div id="authError" class="auth-error" role="alert" style="display: none;"></div>
+    <div id="authSuccess" class="auth-success" role="status" style="display: none;"></div>
 
-    <!-- Sign In Form -->
-    <div id="signInForm">
+    <!-- Sign In -->
+    <form id="signInForm" novalidate>
       <div class="auth-form-group">
         <label for="signInEmail">Email</label>
-        <input
-          id="signInEmail"
-          type="email"
-          placeholder="you@example.com"
-          required
-        />
+        <input id="signInEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
       </div>
 
       <div class="auth-form-group">
         <label for="signInPassword">Password</label>
-        <input
-          id="signInPassword"
-          type="password"
-          placeholder="••••••••"
-          required
-        />
+        <div class="auth-pw">
+          <input id="signInPassword" type="password" autocomplete="current-password" placeholder="••••••••" required />
+          <button type="button" class="auth-pw-toggle" aria-controls="signInPassword" aria-pressed="false" aria-label="Show password">Show</button>
+        </div>
       </div>
 
-      <button id="signInButton" class="auth-button auth-button-primary">
-        Sign In
-      </button>
+      <div class="auth-forgot">
+        <button type="button" class="auth-link" data-auth-view="forgot">Forgot password?</button>
+      </div>
+
+      <button type="submit" id="signInButton" class="auth-button auth-button-primary">Sign In</button>
 
       <div class="auth-divider">OR</div>
 
-      <button id="googleSignInButton" class="auth-button auth-button-secondary">
-        Continue with Google
-      </button>
+      <button type="button" id="googleSignInButton" class="auth-button auth-button-secondary">Continue with Google</button>
 
       <div class="auth-toggle">
-        Don't have an account?
-        <button type="button" onclick="toggleAuthForm()">Sign Up</button>
+        New here?
+        <button type="button" data-auth-view="signUp">Create an account</button>
       </div>
-    </div>
+    </form>
 
-    <!-- Sign Up Form -->
-    <div id="signUpForm" style="display: none;">
+    <!-- Create Account -->
+    <form id="signUpForm" novalidate style="display: none;">
       <div class="auth-form-group">
         <label for="signUpEmail">Email</label>
-        <input
-          id="signUpEmail"
-          type="email"
-          placeholder="you@example.com"
-          required
-        />
+        <input id="signUpEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
       </div>
 
       <div class="auth-form-group">
-        <label for="signUpPassword">Password</label>
-        <input
-          id="signUpPassword"
-          type="password"
-          placeholder="••••••••"
-          required
-        />
+        <label for="signUpPassword">Password (8+ characters)</label>
+        <div class="auth-pw">
+          <input id="signUpPassword" type="password" autocomplete="new-password" placeholder="••••••••" required />
+          <button type="button" class="auth-pw-toggle" aria-controls="signUpPassword" aria-pressed="false" aria-label="Show password">Show</button>
+        </div>
       </div>
 
       <div class="auth-form-group">
-        <label for="signUpPasswordConfirm">Confirm Password</label>
-        <input
-          id="signUpPasswordConfirm"
-          type="password"
-          placeholder="••••••••"
-          required
-        />
+        <label for="signUpPasswordConfirm">Confirm password</label>
+        <div class="auth-pw">
+          <input id="signUpPasswordConfirm" type="password" autocomplete="new-password" placeholder="••••••••" required />
+          <button type="button" class="auth-pw-toggle" aria-controls="signUpPasswordConfirm" aria-pressed="false" aria-label="Show password">Show</button>
+        </div>
       </div>
 
-      <button id="signUpButton" class="auth-button auth-button-primary">
-        Create Account
-      </button>
+      <button type="submit" id="signUpButton" class="auth-button auth-button-primary">Create Account</button>
 
       <div class="auth-divider">OR</div>
 
-      <button id="googleSignUpButton" class="auth-button auth-button-secondary">
-        Sign Up with Google
-      </button>
+      <button type="button" id="googleSignUpButton" class="auth-button auth-button-secondary">Sign Up with Google</button>
 
       <div class="auth-toggle">
         Already have an account?
-        <button type="button" onclick="toggleAuthForm()">Sign In</button>
+        <button type="button" data-auth-view="signIn">Sign In</button>
       </div>
-    </div>
+    </form>
+
+    <!-- Forgot password -->
+    <form id="forgotForm" novalidate style="display: none;">
+      <div class="auth-form-group">
+        <label for="forgotEmail">Email</label>
+        <input id="forgotEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
+      </div>
+
+      <button type="submit" id="forgotButton" class="auth-button auth-button-primary">Send reset link</button>
+      <div class="auth-toggle">
+        <button type="button" data-auth-view="signIn">Back to Sign In</button>
+      </div>
+    </form>
+
+    <!-- Change / set new password -->
+    <form id="passwordForm" novalidate style="display: none;">
+      <input id="passwordUser" type="email" autocomplete="username" hidden />
+      <div id="currentPasswordGroup">
+      <div class="auth-form-group">
+        <label for="currentPassword">Current password</label>
+        <div class="auth-pw">
+          <input id="currentPassword" type="password" autocomplete="current-password" placeholder="••••••••" required />
+          <button type="button" class="auth-pw-toggle" aria-controls="currentPassword" aria-pressed="false" aria-label="Show password">Show</button>
+        </div>
+      </div>
+      </div>
+      <div class="auth-form-group">
+        <label for="newPassword">New password (8+ characters)</label>
+        <div class="auth-pw">
+          <input id="newPassword" type="password" autocomplete="new-password" placeholder="••••••••" required />
+          <button type="button" class="auth-pw-toggle" aria-controls="newPassword" aria-pressed="false" aria-label="Show password">Show</button>
+        </div>
+      </div>
+
+      <div class="auth-form-group">
+        <label for="newPasswordConfirm">Confirm new password</label>
+        <div class="auth-pw">
+          <input id="newPasswordConfirm" type="password" autocomplete="new-password" placeholder="••••••••" required />
+          <button type="button" class="auth-pw-toggle" aria-controls="newPasswordConfirm" aria-pressed="false" aria-label="Show password">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" id="passwordButton" class="auth-button auth-button-primary">Save new password</button>
+    </form>
   </div>
 </div>
 
 <script>
   // Auth Modal Logic
-  function openAuthModal() {
-    document.getElementById('authModalOverlay').classList.add('open');
+  const AUTH_VIEWS = {
+    signIn: ['signInForm', 'Sign In', 'Continue to your learning progress'],
+    signUp: ['signUpForm', 'Create Account', 'Start syncing your progress'],
+    forgot: ['forgotForm', 'Reset Password', 'We will email you a reset link'],
+    change: ['passwordForm', 'Change Password', 'Update the password for your account'],
+    recovery: ['passwordForm', 'Set a New Password', 'Choose a new password to finish the reset'],
+  };
+
+  const authEl = (id) => document.getElementById(id);
+
+  function showAuthView(name) {
+    const [formId, title, subtitle] = AUTH_VIEWS[name];
+    // Carry a typed email across views.
+    const typed = ['signInEmail', 'signUpEmail', 'forgotEmail']
+      .map(authEl).find((i) => i.offsetParent && i.value);
+    const email = typed ? typed.value : '';
+
+    document.querySelectorAll('#authModalOverlay form').forEach((f) => {
+      f.reset();
+      f.style.display = f.id === formId ? 'block' : 'none';
+    });
+    document.querySelectorAll('.auth-pw-toggle').forEach((b) => setPasswordVisible(b, false));
+    if (email) ['signInEmail', 'signUpEmail', 'forgotEmail'].forEach((id) => (authEl(id).value = email));
+    authEl('authModalTitle').textContent = title;
+    authEl('authModalSubtitle').textContent = subtitle;
+    clearAuthMessages();
+  }
+
+  function openAuthModal(view) {
+    showAuthView(typeof view === 'string' ? view : 'signIn');
+    authEl('authModalOverlay').classList.add('open');
+  }
+
+  async function openChangePassword() {
+    const user = await getCurrentUser();
+    if (!user) return openAuthModal();
+    const providers = (user.app_metadata && user.app_metadata.providers) || [];
+    openAuthModal('change');
+    // Google-only accounts have no current password to ask for.
+    authEl('currentPasswordGroup').style.display = providers.includes('email') ? 'block' : 'none';
+    authEl('passwordUser').value = user.email || '';
   }
 
   function closeAuthModal() {
-    document.getElementById('authModalOverlay').classList.remove('open');
+    authEl('authModalOverlay').classList.remove('open');
   }
 
-  function toggleAuthForm() {
-    const signInForm = document.getElementById('signInForm');
-    const signUpForm = document.getElementById('signUpForm');
-    const title = document.getElementById('authModalTitle');
-    const subtitle = document.getElementById('authModalSubtitle');
-
-    if (signInForm.style.display === 'none') {
-      // Switch to Sign In
-      signInForm.style.display = 'block';
-      signUpForm.style.display = 'none';
-      title.textContent = 'Sign In';
-      subtitle.textContent = 'Continue to your learning progress';
-    } else {
-      // Switch to Sign Up
-      signInForm.style.display = 'none';
-      signUpForm.style.display = 'block';
-      title.textContent = 'Create Account';
-      subtitle.textContent = 'Start syncing your progress';
-    }
-
-    clearAuthMessages();
+  function setPasswordVisible(btn, show) {
+    authEl(btn.getAttribute('aria-controls')).type = show ? 'text' : 'password';
+    btn.textContent = show ? 'Hide' : 'Show';
+    btn.setAttribute('aria-pressed', String(show));
+    btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
   }
 
   function showAuthError(message) {
-    const errorDiv = document.getElementById('authError');
-    errorDiv.textContent = message;
-    errorDiv.style.display = 'block';
+    authEl('authSuccess').style.display = 'none';
+    authEl('authError').textContent = message;
+    authEl('authError').style.display = 'block';
   }
 
   function showAuthSuccess(message) {
-    const successDiv = document.getElementById('authSuccess');
-    successDiv.textContent = message;
-    successDiv.style.display = 'block';
+    authEl('authError').style.display = 'none';
+    authEl('authSuccess').textContent = message;
+    authEl('authSuccess').style.display = 'block';
   }
 
   function clearAuthMessages() {
-    document.getElementById('authError').style.display = 'none';
-    document.getElementById('authSuccess').style.display = 'none';
+    authEl('authError').style.display = 'none';
+    authEl('authSuccess').style.display = 'none';
   }
 
-  // Sign In Handler
-  document.getElementById('signInButton').addEventListener('click', async () => {
-    clearAuthMessages();
-    const email = document.getElementById('signInEmail').value;
-    const password = document.getElementById('signInPassword').value;
+  // Shared submit flow: busy label, call, restore, show any error.
+  function onAuthSubmit(formId, buttonId, busy, handler) {
+    authEl(formId).addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = authEl(buttonId);
+      if (btn.classList.contains('auth-loading')) return;
+      clearAuthMessages();
+      const label = btn.textContent;
+      btn.classList.add('auth-loading');
+      btn.textContent = busy;
+      try {
+        await handler();
+      } catch (err) {
+        showAuthError(err.message || 'Something went wrong. Try again.');
+      }
+      btn.classList.remove('auth-loading');
+      btn.textContent = label;
+    });
+  }
 
-    if (!email || !password) {
-      showAuthError('Please fill in all fields');
-      return;
-    }
+  function reloadSoon() {
+    setTimeout(() => location.reload(), 1500);
+  }
 
-    const btn = document.getElementById('signInButton');
-    btn.classList.add('auth-loading');
-    btn.textContent = 'Signing in...';
+  onAuthSubmit('signInForm', 'signInButton', 'Signing in...', async () => {
+    const email = authEl('signInEmail').value.trim();
+    const password = authEl('signInPassword').value;
+    if (!email || !password) return showAuthError('Please fill in all fields');
 
     const result = await signInWithEmail(email, password);
-    if (result.success) {
-      showAuthSuccess('✓ Signed in! Redirecting...');
-      setTimeout(() => {
-        location.reload();
-      }, 1500);
-    } else {
-      showAuthError(result.error || 'Sign in failed');
-      btn.classList.remove('auth-loading');
-      btn.textContent = 'Sign In';
+    if (!result.success) {
+      return showAuthError(result.error === 'Invalid login credentials'
+        ? 'Email or password is incorrect. Reset your password, or create an account if you are new.'
+        : result.error || 'Sign in failed');
     }
+    showAuthSuccess('✓ Signed in! Reloading...');
+    reloadSoon();
   });
 
-  // Sign Up Handler
-  document.getElementById('signUpButton').addEventListener('click', async () => {
-    clearAuthMessages();
-    const email = document.getElementById('signUpEmail').value;
-    const password = document.getElementById('signUpPassword').value;
-    const confirm = document.getElementById('signUpPasswordConfirm').value;
+  function passwordProblem(password, confirm) {
+    if (password.length < 8) return 'Password must be at least 8 characters';
+    if (password !== confirm) return 'Passwords do not match';
+    return '';
+  }
 
-    if (!email || !password || !confirm) {
-      showAuthError('Please fill in all fields');
-      return;
-    }
-
-    if (password !== confirm) {
-      showAuthError('Passwords do not match');
-      return;
-    }
-
-    if (password.length < 8) {
-      showAuthError('Password must be at least 8 characters');
-      return;
-    }
-
-    const btn = document.getElementById('signUpButton');
-    btn.classList.add('auth-loading');
-    btn.textContent = 'Creating account...';
+  onAuthSubmit('signUpForm', 'signUpButton', 'Creating account...', async () => {
+    const email = authEl('signUpEmail').value.trim();
+    const password = authEl('signUpPassword').value;
+    const confirm = authEl('signUpPasswordConfirm').value;
+    if (!email || !password || !confirm) return showAuthError('Please fill in all fields');
+    const problem = passwordProblem(password, confirm);
+    if (problem) return showAuthError(problem);
 
     const result = await signUpWithEmail(email, password);
-    if (result.success) {
-      showAuthSuccess('✓ Account created! Check your email to verify.');
-      setTimeout(() => {
-        toggleAuthForm();
-        btn.classList.remove('auth-loading');
-        btn.textContent = 'Create Account';
-      }, 2000);
-    } else {
-      showAuthError(result.error || 'Sign up failed');
-      btn.classList.remove('auth-loading');
-      btn.textContent = 'Create Account';
+    if (!result.success) return showAuthError(result.error || 'Sign up failed');
+    if (result.signedIn) {
+      showAuthSuccess('✓ Account created! Reloading...');
+      return reloadSoon();
     }
+    showAuthSuccess('✓ Account created! Check your email to verify, then sign in.');
   });
 
+  onAuthSubmit('forgotForm', 'forgotButton', 'Sending...', async () => {
+    const email = authEl('forgotEmail').value.trim();
+    if (!email) return showAuthError('Enter your email');
+    const result = await sendPasswordReset(email);
+    if (!result.success) return showAuthError(result.error);
+    showAuthSuccess('✓ If that email has an account, a reset link is on its way. Check spam too.');
+  });
+
+  onAuthSubmit('passwordForm', 'passwordButton', 'Saving...', async () => {
+    const needsCurrent = authEl('currentPassword').offsetParent !== null;
+    const current = needsCurrent ? authEl('currentPassword').value : '';
+    const password = authEl('newPassword').value;
+    if (needsCurrent && !current) return showAuthError('Enter your current password');
+    const problem = passwordProblem(password, authEl('newPasswordConfirm').value);
+    if (problem) return showAuthError(problem);
+
+    const result = await updatePassword(password, current);
+    if (!result.success) return showAuthError(result.error);
+    showAuthSuccess('✓ Password updated.');
+    reloadSoon();
+  });
+
+  document.querySelectorAll('[data-auth-view]').forEach((b) =>
+    b.addEventListener('click', () => showAuthView(b.dataset.authView)));
+
+  document.querySelectorAll('.auth-pw-toggle').forEach((b) =>
+    b.addEventListener('click', () => setPasswordVisible(b, b.getAttribute('aria-pressed') !== 'true')));
+
   // Google Sign In/Up
-  document
-    .getElementById('googleSignInButton')
-    .addEventListener('click', async () => {
-      await signInWithGoogle();
-    });
+  authEl('googleSignInButton').addEventListener('click', () => signInWithGoogle());
+  authEl('googleSignUpButton').addEventListener('click', () => signInWithGoogle());
 
-  document
-    .getElementById('googleSignUpButton')
-    .addEventListener('click', async () => {
-      await signInWithGoogle();
-    });
+  // Close on overlay click or Escape
+  authEl('authModalOverlay').addEventListener('click', (e) => {
+    if (e.target.id === 'authModalOverlay') closeAuthModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAuthModal();
+  });
 
-  // Close modal when clicking overlay
-  document
-    .getElementById('authModalOverlay')
-    .addEventListener('click', (e) => {
-      if (e.target.id === 'authModalOverlay') {
-        closeAuthModal();
-      }
+  // "Change password" button beside Log out, shown only when Log out is.
+  (() => {
+    const logout = authEl('logoutBtn');
+    if (!logout) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'changePwBtn';
+    btn.className = logout.className;
+    btn.textContent = 'Password';
+    btn.setAttribute('aria-label', 'Change password');
+    btn.addEventListener('click', openChangePassword);
+    const email = authEl('userEmail');
+    if (email && logout.closest('header.top')) {
+      // Home header is too narrow for a third button: link beside the email instead.
+      btn.className = 'auth-link';
+      btn.textContent = 'Change password';
+      btn.style.cssText = 'align-self:flex-start;margin:0 16px';
+      email.after(btn);
+    } else {
+      logout.before(btn);
+    }
+    const sync = () => (btn.style.display = logout.style.display === 'none' ? 'none' : 'inline-block');
+    sync();
+    new MutationObserver(sync).observe(logout, { attributes: true, attributeFilter: ['style'] });
+  })();
+
+  // Arriving from an email link
+  if (APK_AUTH_LINK.recovery) {
+    openAuthModal('recovery');
+    authEl('currentPasswordGroup').style.display = 'none';
+    initSupabase().then(getCurrentUser).then((u) => {
+      if (u) authEl('passwordUser').value = u.email || '';
     });
+  } else if (APK_AUTH_LINK.error) {
+    openAuthModal('forgot');
+    showAuthError(APK_AUTH_LINK.error + '. Request a new link below.');
+  }
 </script>

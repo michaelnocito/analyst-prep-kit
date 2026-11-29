@@ -9,6 +9,12 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [3.24.0] — 2026-11-29 — Sign-in window: standard account options
+- Show/Hide on every password field; Enter submits; password managers supported.
+- Forgot password (emailed reset link) and Change password when signed in.
+- "New here? Create an account", close button, clearer sign-in error.
+- Fixed: broken "OR" divider; sign-in client could be created more than once.
+
 ## [3.23.0] — 2026-11-28 — Guides page redesign
 
 `guides/index.html` rebuilt in the Candy design: search first, collapsed topic

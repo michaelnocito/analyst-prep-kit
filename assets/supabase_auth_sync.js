@@ -11,31 +11,40 @@ const SUPABASE_CONFIG = {
 
 // Initialize Supabase client (requires supabase-js library loaded first)
 let supabaseClient = null;
+let supabaseLoading = null;
 
-async function initSupabase() {
-  if (supabaseClient) return supabaseClient;
+// Read the email-link result now: the Supabase client clears the URL hash when it starts.
+const APK_AUTH_LINK = (() => {
+  const h = new URLSearchParams(location.hash.slice(1));
+  return { recovery: h.get('type') === 'recovery', error: h.get('error_description') };
+})();
 
-  // Dynamically load Supabase JS if not already loaded
-  if (!window.supabase) {
-    const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-    script.onload = () => {
+// One shared load, so simultaneous callers get the same client.
+function initSupabase() {
+  if (supabaseClient) return Promise.resolve(supabaseClient);
+  if (supabaseLoading) return supabaseLoading;
+
+  supabaseLoading = new Promise((resolve, reject) => {
+    const create = () => {
       supabaseClient = window.supabase.createClient(
         SUPABASE_CONFIG.url,
         SUPABASE_CONFIG.anonKey
       );
+      resolve(supabaseClient);
+    };
+    if (window.supabase) return create();
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    script.onload = create;
+    script.onerror = () => {
+      supabaseLoading = null;
+      script.remove();
+      reject(new Error('Could not reach the sign-in service. Check your connection and try again.'));
     };
     document.head.appendChild(script);
-    // Wait for library to load
-    await new Promise(resolve => setTimeout(resolve, 2000));
-  } else {
-    supabaseClient = window.supabase.createClient(
-      SUPABASE_CONFIG.url,
-      SUPABASE_CONFIG.anonKey
-    );
-  }
+  });
 
-  return supabaseClient;
+  return supabaseLoading;
 }
 
 // ============================================================================
@@ -54,7 +63,32 @@ async function signUpWithEmail(email, password) {
     return { success: false, error: error.message };
   }
 
-  return { success: true, user: data.user };
+  // Supabase hides "already registered" behind a user with no identities.
+  if (data.user && data.user.identities && data.user.identities.length === 0) {
+    return { success: false, error: 'That email already has an account. Sign in or reset your password.' };
+  }
+
+  return { success: true, user: data.user, signedIn: !!data.session };
+}
+
+async function sendPasswordReset(email) {
+  const sb = await initSupabase();
+  const { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: location.origin + location.pathname,
+  });
+  return error ? { success: false, error: error.message } : { success: true };
+}
+
+// currentPassword is omitted for reset links and for accounts that have no password yet.
+async function updatePassword(newPassword, currentPassword) {
+  const sb = await initSupabase();
+  if (currentPassword) {
+    const user = await getCurrentUser();
+    const check = await sb.auth.signInWithPassword({ email: user.email, password: currentPassword });
+    if (check.error) return { success: false, error: 'Current password is incorrect' };
+  }
+  const { error } = await sb.auth.updateUser({ password: newPassword });
+  return error ? { success: false, error: error.message } : { success: true };
 }
 
 async function signInWithEmail(email, password) {
@@ -304,7 +338,7 @@ const syncQueue = new SyncQueue();
   if (!framed) return;
   document.documentElement.classList.add('apk-framed');
   const st = document.createElement('style');
-  st.textContent = '.apk-framed #loginBtn,.apk-framed #logoutBtn,.apk-framed #userEmail,.apk-framed [title="Back to all kits"]{display:none !important}';
+  st.textContent = '.apk-framed #loginBtn,.apk-framed #logoutBtn,.apk-framed #changePwBtn,.apk-framed #userEmail,.apk-framed [title="Back to all kits"]{display:none !important}';
   document.head.appendChild(st);
 })();
 
