@@ -8,7 +8,7 @@
   });
 
   async function start() {
-    await load('supabase_auth_sync.js?v=4');
+    await load('supabase_auth_sync.js?v=5');
     const box = document.createElement('div');
     box.id = 'authModal';
     box.innerHTML = await (await fetch(dir + 'auth_modal.html?v=4')).text();
@@ -28,8 +28,8 @@
 
     const bar = document.createElement('div');
     bar.id = 'apkAccount';
-    const main = document.querySelector('main');
-    main.parentNode.insertBefore(bar, main);
+    const spot = document.querySelector('[data-apk-account], main');
+    if (spot) spot.parentNode.insertBefore(bar, spot); else document.body.prepend(bar);
 
     // Home screen only: hide once the page header changes (a lesson or sub-screen).
     const top = document.querySelector('header.top');

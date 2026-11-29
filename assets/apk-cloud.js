@@ -3,11 +3,23 @@
    API keys and display settings are never synced. */
 (function () {
   const KEYS = ['sqlkit.progress.v1', 'epk', 'ppk', 'tpk', 'spk', 'pbikt-v1', 'ipk', 'sim2', 'apk-final',
-    'sqlSprint.v1', 'excelSprint.v1', 'tableauSprint.v1'];
+    'sqlSprint.v1', 'excelSprint.v1', 'tableauSprint.v1',
+    'apk-projects-v1', 'apk-sql-drill-ladder',
+    ...['epk', 'ppk', 'tpk', 'spk', 'pbikt'].flatMap((p) => ['-streak', '-recalls', '-recall-wins', '-last-visit'].map((s) => p + s))];
+  // The drill saves one position per track, so its keys are matched by prefix.
+  const RUNG = 'apk-sql-drill-rung-';
+  const synced = (k) => KEYS.includes(k) || k.startsWith(RUNG);
   const SECRET = /api.?key|token|secret|password/i;
   const BASE = 'apk-cloud-base', OWNER = 'apk-cloud-owner', RELOADED = 'apk-cloud-reloaded';
 
-  const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  // Objects and lists are stored as JSON. Anything else stays the exact text the page saved.
+  const read = (k) => {
+    const text = localStorage.getItem(k);
+    if (text === null) return null;
+    try { const v = JSON.parse(text); if (v !== null && typeof v === 'object') return v; } catch (e) { /* plain text */ }
+    return text;
+  };
+  const write = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
   const canon = (v) => Array.isArray(v) ? '[' + v.map(canon).join(',') + ']'
     : isObj(v) ? '{' + Object.keys(v).sort().filter((k) => v[k] !== undefined).map((k) => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}'
@@ -34,11 +46,20 @@
       return o;
     }
     if (Array.isArray(a) && Array.isArray(b)) {
+      // Records with an id (saved projects) merge record by record, so edits and deletes hold.
+      const byId = (l) => l.every((x) => isObj(x) && x.id !== undefined);
+      if (byId(a) && byId(b)) {
+        const map = (l) => Object.fromEntries((Array.isArray(l) && byId(l) ? l : []).map((x) => [x.id, x]));
+        const m = merge(base === undefined ? undefined : map(base), map(a), map(b));
+        return Object.values(m);
+      }
       const seen = new Set(), out = [];
       [...b, ...a].forEach((x) => { const c = canon(x); if (!seen.has(c)) { seen.add(c); out.push(x); } });
       return out;
     }
     if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
+    // Counters saved as text ("12"): keep the higher one.
+    if (/^\d+$/.test(a) && /^\d+$/.test(b)) return Number(a) > Number(b) ? a : b;
     if (typeof a === 'boolean' && typeof b === 'boolean') return a || b;
     return b;
   }
@@ -67,7 +88,7 @@
     const uid = session.user.id;
 
     const res = await sb.from('user_progress').select('kit_id,state')
-      .eq('user_id', uid).in('kit_id', KEYS.map((k) => 'sync:' + k));
+      .eq('user_id', uid).like('kit_id', 'sync:%');
     if (res.error) throw res.error;
     const remote = {};
     res.data.forEach((r) => { remote[r.kit_id.slice(5)] = r.state.v; });
@@ -80,7 +101,8 @@
     const base = stored && stored.uid === uid ? stored.keys : {};
 
     const rows = [], writes = [], nextBase = { ...base };
-    for (const k of KEYS) {
+    const keys = new Set([...KEYS, ...Object.keys(localStorage), ...Object.keys(remote), ...Object.keys(base)].filter(synced));
+    for (const k of keys) {
       const raw = read(k);
       const local = switched || raw === null ? undefined : strip(raw);
       const prior = raw === null || switched ? undefined : base[k];
@@ -95,7 +117,7 @@
         rows.push({ user_id: uid, kit_id: 'sync:' + k, lesson_id: 0, drill_id: 'state', state: { v: out }, last_updated: new Date().toISOString() });
       }
       if (out === null) { if (raw !== null) writes.push([k, null]); }
-      else if (!same(out, local)) writes.push([k, { ...(isObj(raw) && !switched ? secretsOf(raw) : {}), ...out }]);
+      else if (!same(out, local)) writes.push([k, isObj(out) && isObj(raw) && !switched ? { ...secretsOf(raw), ...out } : out]);
       if (out === null) delete nextBase[k]; else nextBase[k] = out;
     }
 
@@ -110,7 +132,7 @@
       writes.forEach(([k]) => { if (k in base) nextBase[k] = base[k]; else delete nextBase[k]; });
       writes.length = 0;
     }
-    writes.forEach(([k, v]) => v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)));
+    writes.forEach(([k, v]) => v === null ? localStorage.removeItem(k) : write(k, v));
     localStorage.setItem(BASE, JSON.stringify({ uid, keys: nextBase }));
     localStorage.setItem(OWNER, uid);
 
@@ -118,7 +140,7 @@
     if (writes.length) {
       frozen = true;
       const set = Storage.prototype.setItem;
-      Storage.prototype.setItem = function (k, v) { if (!(this === localStorage && KEYS.includes(k))) set.call(this, k, v); };
+      Storage.prototype.setItem = function (k, v) { if (!(this === localStorage && synced(k))) set.call(this, k, v); };
       sessionStorage.setItem(RELOADED + uid + location.pathname, String(Date.now()));
       location.reload();
     }

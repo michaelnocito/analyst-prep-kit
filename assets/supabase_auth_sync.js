@@ -354,6 +354,6 @@ onAuthStateChange(async (event) => {
 // Progress sync loads wherever sign-in loads.
 (() => {
   const s = document.createElement('script');
-  s.src = new URL('apk-cloud.js?v=1', APK_ASSETS).href;
+  s.src = new URL('apk-cloud.js?v=2', APK_ASSETS).href;
   document.head.appendChild(s);
 })();
