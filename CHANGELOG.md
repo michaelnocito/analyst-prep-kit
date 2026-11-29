@@ -9,6 +9,10 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [3.25.0] — 2026-11-29 — Progress sync and sign-in on the SQL kit
+- Signed-in progress now saves to the account and restores on other devices.
+- Pages without a sign-in button show "Sign in to save progress" on their home screen.
+
 ## [3.24.0] — 2026-11-29 — Sign-in window: standard account options
 - Show/Hide on every password field; Enter submits; password managers supported.
 - Forgot password (emailed reset link) and Change password when signed in.

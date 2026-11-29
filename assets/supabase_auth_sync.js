@@ -10,6 +10,7 @@ const SUPABASE_CONFIG = {
 };
 
 // Initialize Supabase client (requires supabase-js library loaded first)
+const APK_ASSETS = document.currentScript.src;
 let supabaseClient = null;
 let supabaseLoading = null;
 
@@ -131,6 +132,7 @@ async function signInWithGoogle() {
 
 async function signOut() {
   const sb = await initSupabase();
+  if (window.apkCloud) await window.apkCloud.sync(false);
   await sb.auth.signOut();
   localStorage.removeItem('apk-session');
   return true;
@@ -348,3 +350,10 @@ onAuthStateChange(async (event) => {
     await syncQueue.flush();
   }
 });
+
+// Progress sync loads wherever sign-in loads.
+(() => {
+  const s = document.createElement('script');
+  s.src = new URL('apk-cloud.js?v=1', APK_ASSETS).href;
+  document.head.appendChild(s);
+})();
