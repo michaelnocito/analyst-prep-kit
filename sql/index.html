@@ -309,7 +309,8 @@ mark{background:color-mix(in srgb,var(--fa) 50%,transparent);color:inherit;borde
 .raised:active{box-shadow:0 1px 0 color-mix(in srgb,var(--fb) 28%,var(--line)),0 2px 6px rgba(20,50,80,.08)}
 /* first-visit color tip */
 .palhint{display:flex;align-items:center;gap:10px;margin:4px 16px;padding:8px 12px;border-radius:14px;background:var(--warm);color:var(--warm-ink);font-size:13px;line-height:1.35}
-.palhint[hidden]{display:none}
+.palhint.drillcard{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.drillcard b{font-family:var(--round);font-weight:400;font-size:19px;color:var(--tdeep)}
+[hidden]{display:none}
 .palhint span{flex:1}
 .palhint button{flex:none;border:0;border-radius:999px;background:#fff;color:#8a5a00;font-family:var(--sans);font-weight:800;font-size:13px;padding:8px 14px;cursor:pointer}
 html[data-flavor="matrix"] .palhint button{background:var(--tile);color:var(--tdeep)}
@@ -1551,6 +1552,8 @@ function hl(code) {
   }).join("\n");
 }
 function unitIndex(u) { return COURSE.units.indexOf(u) + 1; }
+/* Kit unit -> SQL Drill track (drill/?ladder=) */
+const DRILL_TRACK = { u1: ["music-country", "Country gems track"], u2: ["grouping", "GROUP BY and HAVING track"], u3: ["joins", "Customer migration track"], u4: ["steam", "Steam hidden gems track"], u5: ["healthcare", "Patient records track"], u6: ["telco", "Telco churn track"] };
 function isDone(cid) { return peek(cid).box >= 0; }
 function unitDone(u) { return u.concepts.filter(isDone).length; }
 function nextConcept() { return conceptOrder.find(c => !isDone(c)) || null; }
@@ -1717,6 +1720,7 @@ const views = {
       '<button type="button" class="tilebtn press" data-write><span class="t-k">Quick practice</span><span class="t-n">Write 8 queries</span><span class="t-s">Real SQL on sample tables</span></button>' +
       '<button type="button" class="tilebtn press" data-go="#/lab"><span class="t-k">Free Lab</span><span class="t-n">Write any query</span><span class="t-s">Every sample table listed for you</span></button>' +
       '<button type="button" class="tilebtn press" data-go="#/place"><span class="t-k">Placement check</span><span class="t-n">' + PLACE.length + ' questions</span><span class="t-s">' + (PROG.placed ? 'Taken ' + esc(PROG.placed.taken) + ' · ' + PROG.placed.passed.length + '/' + PLACE.length + ' passed' : 'Skip what you already know') + '</span></button>' + capTile + claimTile() +
+      '<a class="tilebtn press" href="../drill/" style="text-decoration:none"><span class="t-k">SQL Drill</span><span class="t-n">6 real projects</span><span class="t-s">One new idea per query ↗</span></a>' +
       (t ? '<button type="button" class="tilebtn warm wide press" data-term="' + esc(t.term) + '"><span class="t-k">Term of the day</span><span class="t-n">' + esc(t.term) + '</span><span class="t-s">' + esc(t.def) + "</span></button>" : "") +
       "</div></div></section>";
     /* More */
@@ -1776,6 +1780,10 @@ const views = {
           (CAP && CAP.unlockAfter === u.id ? '<span class="muted">' + esc(CAP.name) + " is unlocked. Find it on Home.</span>" : "") +
           (CASES.some(c => c.unlockAfter === u.id) ? '<span class="muted">Check the Claim is unlocked. Find it under Practice on Home.</span>' : "") + "</section>";
       }
+    }
+    if (RUN.type === "lesson") {   /* SQL Drill: practice the unit on real data, one query at a time */
+      const dt = DRILL_TRACK[conceptUnit[RUN.cid].id];
+      if (dt) h += '<a class="card pad raised press drillcard" href="../drill/?ladder=' + dt[0] + '"><span class="stack" style="gap:2px;flex:1;min-width:0"><span class="eyebrow">Practice it in the Drill</span><b>' + esc(dt[1]) + '</b><span class="label">Build real queries on real data, one new idea at a time.</span></span><span aria-hidden="true">↗</span></a>';
     }
     h += '<section class="card" style="padding:12px 14px 6px"><span class="h3" style="display:block;padding-bottom:4px">What you practiced</span>' + RUN.log.map(e => {
       const st = e.first ? "done" : e.later ? "retry" : "miss";
