@@ -86,7 +86,7 @@
      Book card. Sits directly above the footer on the kit hubs.
      Opt-in by path segment: a kit with no entry here gets no
      card, which is why the app shells (drill, final, simulator)
-     stay clean. Every book is free on Gumroad ($0 minimum);
+     stay clean. Every book is a free download on Gumroad;
      page counts are the 2026-08-09 rebuild.
      ---------------------------------------------------------- */
   var BOOKS = {

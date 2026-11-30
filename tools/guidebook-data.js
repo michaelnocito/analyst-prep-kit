@@ -205,7 +205,7 @@ function loadModule(slug) {
   return {
     slug,
     // Deliberately NOT the page <title>. Those carry SEO wording ("Free
-    // Interview Practice in Browser") that has no business in a paid book,
+    // Interview Practice in Browser") that has no business in a Gumroad book,
     // so the caller supplies a clean part title instead.
     title: slug,
     lessons: groups.length ? groups[0].lessons : [],
