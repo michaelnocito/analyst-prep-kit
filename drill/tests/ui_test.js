@@ -101,7 +101,7 @@ const noSide=p=>p.evaluate(()=>document.documentElement.scrollWidth<=document.do
  // other screens
  await p.click('[data-act="quit"]');
  for(const sc of ['tables','progress','achievements','mydata','brk']){
-   if(sc==='tables')await p.click('.top [data-s="tables"]');else{ if(!(await p.$eval('#moreList',e=>!e.hidden)))await p.click('[data-act="toggleMore"]');await p.click(`[data-s="${sc}"]`);}
+   { if(!(await p.$eval('#moreList',e=>!e.hidden)))await p.click('[data-act="toggleMore"]');await p.click(`[data-s="${sc}"]`);}
    ok(`${sc}: back pill and palette button`,!!(await p.$('.top [data-act="back"]'))&&!!(await p.$('.top [data-act="palette"]')));
    ok(`${sc}: no sideways scroll`,await noSide(p));
    if(sc==='tables'){await p.fill('#tq','genre');await p.waitForTimeout(100);ok('tables search filters',(await p.textContent('#tcount')).includes('match'));}
