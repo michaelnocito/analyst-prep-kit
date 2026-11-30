@@ -12,7 +12,7 @@ import io, os, re, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "guides")
 
-# Every book is free on Gumroad ($0 minimum).
+# Every book is a free download on Gumroad.
 # Page counts are the 2026-08-09 rebuild.
 BOOKS = {
     "excel":       ("Excel for Analysts",       "excel-for-analysts",       378),
