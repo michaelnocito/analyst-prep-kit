@@ -9,6 +9,25 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [3.29.0] — 2026-11-30 — Site navigation and privacy choices
+- New site standard (skip link, breadcrumb, site footer, Privacy choices)
+  on the SQL kit, Excel kit, SQL Drill, the hub, the guides index and the
+  20 Candy-design guides. Older non-Candy pages are left for their redesign.
+- Breadcrumb back up on each page ("Analyst Prep Kit / SQL kit",
+  "Guides / <guide>", hub: "Michael Nocito / Analyst Prep Kit").
+- Site footer: All kits, Guides, About, Contact, Privacy, Terms and a
+  Privacy choices panel with a "Count my visits" switch (`gaOptOut`).
+- Google Consent Mode defaults: ads storage off everywhere, analytics
+  storage off for EEA, UK and Swiss visitors. Also on 404.html.
+- Kit and hub brand is now the Home h1; scrolling code boxes can take
+  keyboard focus; focused controls scroll clear of the dock.
+- Hub footer: removed the "tip the author" line (no money wording).
+- Includes PR #15 (All kits tile, 404 page, sitemap entries).
+- Kit shells are built outside the repo: the next SQL and Excel kit builds
+  must carry these changes in their shell source.
+
+---
+
 ## [3.28.0] — 2026-11-30 — Clause flow, ported from Row Factory
 - SQL kit, lesson "The Order SQL Runs Your Query": new "Watch the rows flow"
   card. Step or play the example query in run order and watch rows drop out at
