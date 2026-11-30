@@ -84,7 +84,6 @@ Sites confirmed live on 2026-07-31:
 |---|---|---|
 | `analyst-prep-kit` | **Done** | 42 guides + hub. Add the $0 sheet when it exists. |
 | `michaelnocito.github.io` (personal site) | **Yes** | It is the job-hunt landing page. One line, understated. Books prove the expertise; do not turn it into a shop. |
-| `prep-loop` | **Yes** | Analyst audience, warm. One pointer in the footer. |
 | `spreadsheet-archaeology` | **Yes** | Excel audience. Link the Excel book only. |
 | `tableau-archaeology` | **Yes** | Link the Tableau book only. |
 | `prep-companion-apps` (excel, sql) | **Yes** | Link the matching book on each. |

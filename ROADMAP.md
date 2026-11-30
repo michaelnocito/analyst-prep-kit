@@ -406,13 +406,13 @@
 >     migration itself. Nothing to remove.
 >   - The recall queue is **already fed by real misses**, not self-rating: `_queueRecalls()`
 >     only queues when `missesFor(id)` is non-empty, and `recordMiss()` writes to
->     `state.misses` whenever a cue is answered wrong. So the miss list PrepLoop reads keeps
+>     `state.misses` whenever a cue is answered wrong. So the miss list keeps
 >     filling with or without anything in the lesson.
 >   - **Actual remaining work:** delete the inline recall cards from the lesson flow — the
 >     `#v2-recalls` block that `_recallsHTML()` renders mid-lesson (`_pendingRecalls`,
 >     `_syncRecalls`, `_dequeueRecalls` on lesson change). Keep `recordMiss`, `state.misses`,
 >     the `*-recalls` queue and the on-demand **Review** view (`#review-recalls`), which is
->     already outside the lesson — that is the "elsewhere" for anyone not using PrepLoop.
+>     already outside the lesson — that is the "elsewhere" for every learner.
 >   **Cross-kit applicability (grep-confirmed 2026-07-27):** all 6 lesson kits carry the
 >   identical `missesFor` / `_recallsHTML` / `#v2-recalls` shape — one recipe, six edits.
 >   Cert and non-lesson pages have no recall surface.
@@ -420,14 +420,14 @@
 >
 > - **[P4-old] Original write-up, kept for the reasoning:**
 >   Mike: "Remove quick recall, they can go to the mistake auto tracker and review. This is
->   on the kits lessons." The mistake tracker is PrepLoop's auto miss list, which reads each
+>   on the kits lessons." The mistake tracker is the auto miss list, which reads each
 >   kit's `<prefix>-recalls` queue. **Careful:** that queue is FED by the in-lesson
 >   confidence rater, and the spaced-recall stage is the retrieval-practice layer the whole
 >   learning-science pass was built on (see project_learning_science_gap_analysis). Removing
 >   the surface without keeping the feed would empty the miss list it is supposed to send
 >   people to.
 >   **Recommendation:** keep the confidence rater and the queue writes, remove only the
->   in-lesson recall CARDS stage, and make PrepLoop's Recall sweep the single place recall
+>   in-lesson recall CARDS stage, and make the Review view the single place recall
 >   happens. That satisfies "take it out of the lesson" without deleting spaced retrieval.
 >   **Answered 2026-07-27: remove both.** The worry above turned out to be moot — the rater
 >   was already retired and the queue already runs on auto-recorded misses. See [P4].
