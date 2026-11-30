@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- GA owner opt-out: load any page with ?ga=off to stop being counted, ?ga=on to undo. -->
+<script>
+  (function () {
+    var localHost = location.protocol === 'file:' ||
+      /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
+      /^(192\.168\.|10\.)/.test(location.hostname);
+    var optedOut = false;
+    try {
+      var p = new URLSearchParams(location.search).get('ga');
+      if (p === 'off') localStorage.setItem('gaOptOut', '1');
+      else if (p === 'on') localStorage.removeItem('gaOptOut');
+      optedOut = localStorage.getItem('gaOptOut') === '1';
+    } catch (e) {}
+    if (localHost || optedOut) window['ga-disable-G-6C09BL3WH1'] = true;
+  })();
+</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6C09BL3WH1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-6C09BL3WH1');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Drill: Learn SQL by Writing Queries, One Query at a Time &mdash; Analyst Prep Kit</title>
+<meta name="description" content="Type real SQL against a real database, one query at a time. Each drill adds one thing to the query you just typed. Nothing is graded, nothing is hidden, and every query returns real rows in your browser.">
+<link rel="canonical" href="https://michaelnocito.github.io/analyst-prep-kit/drill/">
+<link rel="stylesheet" href="../assets/sqled/sqled.css">
+<meta property="og:title" content="SQL Drill: Learn SQL by Writing Queries">
+<meta property="og:description" content="Six ladders against real databases, including the two published projects: a telco churn analysis and the funnel that finds 175 hidden gems in the Steam catalog. Each drill adds a single new idea to the query you just typed. No score, no pass, no fail.">
+<meta property="og:type" content="website">
+<!--
+  SQL DRILL. A typing rep, not a test.
+
+  The rules this page must keep, in order:
+  1. The query is always on screen. Nothing is hidden, scored, or withheld.
+  2. Each drill is the previous drill plus one new thing. The lines the last drill
+     already made them type are filled in; the new code never is. That line is the drill.
+  3. Every drill returns real rows. A drill that errors or returns nothing is a defect.
+
+  LAYOUT, and the research behind it:
+
+  - The reference query and the editor sit side by side with matched type metrics.
+    Splitting two sources that must be used together forces the reader to hold one in
+    working memory while reading the other, which is the split-attention effect
+    (Chandler & Sweller 1992; Ayres & Sweller 2005). Physically integrating them is the
+    documented fix, and here it is the whole activity, so it gets the best real estate.
+  - One slot beside Run holds the prediction before the press and the answer after it.
+    Same principle: put it where it is spent. The answer used to render in the output panel
+    143px below Run, which is below the fold at every viewport height from 630 to 900, so
+    on a laptop pressing Run changed nothing on screen and was indistinguishable from a
+    dead button. The slot has a min-height so the swap cannot move Run.
+  - Everything read after typing (results, the database) lives in one tabbed output area
+    rather than a stack of panels. Tabs suit a few long distinct sections and let someone
+    switch without losing their place, where an accordion or a long scroll hides content
+    and costs discoverability (NN/g, Tabs Used Right). It is also the layout of every SQL
+    client they will meet at work: editor above, tabbed output below, schema browser one
+    click away.
+  - The comment header is written into the editor for them, above a blank line, and the
+    cursor starts under it. It used to be a third tab that had to be opened, read, and
+    pasted, which put the one thing that should be in view while they type behind a click.
+    Seeing Purpose, Source and grain sitting over the query every single rung is what makes
+    the habit transfer; typing the header out is not the rep, typing the SQL is.
+  - One primary action, Run, and it never moves.
+
+  Data is baked into a data file per ladder so the page runs entirely in the browser with
+  no server. The music ladder uses data.js (gem_page 500 rows, artist_era 8,896 rows,
+  exported from music_gems.db); the joins ladder uses ladders/migration-joins-data.js
+  (five small migration tables, built and verified by ladders/build_migration_data.py);
+  telco and steam carry the two published projects, 7,043 customers and 4,892 games.
+  The healthcare ladder (ladders/healthcare-migration-data.js) is the 6-question EHR
+  migration track ported from SQL Dry Run: two small, dirty tables.
+
+  LADDERS. The page holds several and loads exactly one, chosen by ?ladder= and remembered.
+  A ladder is two files that between them declare SCHEMA, DATA and LADDER, injected at boot
+  before the engine starts. Nothing below this point knows which ladder it is running.
+
+  ONE WAY THROUGH, not two. The query starts folded away on every drill behind one button,
+  so the first thing you do is try, and looking costs one click. Guided and Recall used to
+  be separate modes, which meant every new ladder owed the page two versions of itself and
+  the picker grew by multiplication instead of addition. ?mode=guided still opens the query
+  on every drill, and still pre-types the carried lines, so old links land where they did.
+
+  Desktop is the intended surface. The queries run past twenty lines by the end of a
+  ladder and the layout must never shrink the SQL to fit a phone.
+-->
+<style>
+  :root{
+    --bg:#F5F7F8; --ink:#09090B; --muted:#52525B; --accent:#0E7490;
+    --line:#E4E7EA; --card:#FFFFFF; --ok:#15803D; --no:#B91C1C;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --pad:18px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.65 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--accent)}
+  .shell{max-width:1240px;margin:0 auto;padding:20px 20px 96px}
+
+  /* Masthead: who you are, where you are, what this is. Read once. */
+  .crumb{font-size:13.5px;margin:0 0 8px;color:var(--muted)}
+  h1{font-size:26px;line-height:1.2;margin:0}
+  .lead{font-size:15.5px;color:var(--muted);max-width:78ch;margin:6px 0 0}
+  .desktop-note{display:none;background:#E0F2F7;border:1px solid var(--line);
+    border-radius:10px;padding:10px 14px;font-size:14.5px;margin:12px 0 0}
+  @media (max-width:980px){ .desktop-note{display:block} }
+
+  /* Ladder picker. Two facts: which climb you are on, and what else there is.
+     A row of links, not a dropdown: with a handful of ladders the whole set should be
+     readable without opening anything. */
+  .ladders{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:16px 0 0;
+    font-size:14.5px}
+  .ladders .lab{font:700 11px/1 inherit;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--muted)}
+  .ladders a{display:inline-block;padding:6px 12px;border-radius:999px;
+    border:1px solid var(--line);background:var(--card);text-decoration:none;
+    color:var(--ink);font-weight:600;font-size:14px}
+  .ladders a:hover{border-color:var(--accent);color:var(--accent)}
+  .ladders a[aria-current="true"]{background:var(--accent);border-color:var(--accent);
+    color:#fff}
+  .ladder-blurb{font-size:14.5px;color:var(--muted);margin:8px 0 0;max-width:78ch}
+
+  /* Recall. The query is not deleted, it is folded away behind one button, because a page
+     that withholds the answer outright turns practice into an exam and this kit does not
+     run exams. What changes is only that you type before you look. */
+  /* The button is deliberately large: it is the second most important control on the page
+     after Run, and a small one reads as a footnote you are not supposed to press. */
+  .recall{padding:var(--pad)}
+  .recall p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+  .recall[hidden]{display:none}
+  #reveal{display:block;width:100%;padding:14px 18px;font-size:16.5px;font-weight:700;
+    border:2px solid var(--accent);border-radius:10px;background:var(--card);
+    color:var(--accent);cursor:pointer;line-height:1.3}
+  #reveal:hover{background:var(--accent);color:#fff}
+
+  /* Break timer. It counts DOWN to a rest, it never counts up to a target, and it never
+     reports how many drills went by. The page promises nothing to beat, and a timer that
+     scored the session would break that promise on the same screen it is written on. */
+  .timer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+  .timer .lab{font:700 11px/1 inherit;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--muted)}
+  .timer button{font:600 13.5px/1 inherit;padding:7px 12px;border-radius:999px;
+    min-height:0}
+  .timer button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);
+    color:#fff}
+  .timer button[aria-pressed="true"]:hover{background:#0b5f75;color:#fff}
+  #clock{font:700 15px/1 var(--mono);color:var(--accent);min-width:5ch}
+  #clock[hidden]{display:none}
+  #stoptimer[hidden]{display:none}
+
+  /* The break card. A full overlay on purpose: the whole point is to stop looking at the
+     query, and a corner toast beside the SQL is something you read and then keep typing. */
+  #breakwrap{position:fixed;inset:0;z-index:20;background:rgba(9,9,11,.55);
+    display:flex;align-items:center;justify-content:center;padding:20px}
+  #breakwrap[hidden]{display:none}
+  .breakcard{background:var(--card);border-radius:16px;padding:26px 28px;
+    max-width:560px;width:100%;box-shadow:0 18px 60px rgba(9,9,11,.3)}
+  .breakcard h2{margin:0;font-size:22px;line-height:1.25}
+  .breakcard .sub{margin:8px 0 0;color:var(--muted);font-size:15px}
+  .breakcard ul{margin:16px 0 0;padding-left:20px;font-size:15.5px;line-height:1.7}
+  .breakcard ul strong{font-weight:700}
+  .breakrow{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 0}
+
+  /* Drill bar: the same four facts in the same place on every rung. */
+  .drillbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:12px var(--pad);margin:18px 0 14px}
+  .rung{font:700 12px/1 inherit;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--accent);background:rgba(14,116,144,.09);border-radius:999px;
+    padding:7px 11px;white-space:nowrap}
+  .adds{font-size:16.5px;font-weight:600;margin:0;flex:1 1 320px;min-width:0}
+  .tbls{font:12.5px/1.5 var(--mono);color:var(--muted);white-space:nowrap}
+  .tbls b{color:var(--ink)}
+  .navbtns{display:flex;gap:8px;margin-left:auto}
+
+  /* Do this: the ask, the columns and the reason, full width above the work row. Read
+     once before the hands start, so it never competes with the query for width. */
+  .todo{margin:0 0 14px}
+  .todobody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:stretch}
+  .todobody .question{border-bottom:none;border-right:1px solid var(--line);height:100%}
+  .todobody .colsask{border-bottom:none}
+  .todobody .why{border-top:none;padding-top:0}
+  .todoside{display:flex;flex-direction:column;justify-content:center;min-width:0}
+  @media (max-width:760px){
+    .todobody{grid-template-columns:1fr}
+    .todobody .question{border-right:none;border-bottom:1px solid var(--line)}
+    .todobody .why{padding-top:12px}
+  }
+
+  /* Work row: the two things read against each other, and nothing else. */
+  .work{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:980px){ .work{grid-template-columns:1fr} }
+  .pane{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    display:flex;flex-direction:column;min-width:0}
+  .panehead{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:11px var(--pad);border-bottom:1px solid var(--line)}
+  .panehead h2{font:700 12px/1 inherit;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--muted);margin:0}
+  .panehead .note{font-size:12.5px;color:var(--muted)}
+  .panebody{padding:var(--pad)}
+  /* Matched metrics. Different line heights here would defeat the whole layout. */
+  #query,.CodeMirror,textarea#sql{font:13.5px/1.65 var(--mono)}
+  /* The reference panel is sized by its content, never height-matched to the editor.
+     Matching them left a 448px box holding 54px of text on the early drills, and that
+     empty white was measurably what pushed Run and the output tabs below the fold. */
+  /* Wraps rather than scrolls sideways, matching the editor beside it, which has
+     lineWrapping on. A query you have to scroll to read is a query you mistype. */
+  /* The question comes first, the same as Viz Drill. A query you type without knowing
+     what it is being asked teaches typing and none of the job. */
+  .question{margin:0;padding:12px var(--pad);font-size:16.5px;line-height:1.4;
+    font-weight:600;background:rgba(14,116,144,.07);border-bottom:1px solid var(--line)}
+  .question span{display:block;font:700 10.5px/1 inherit;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+  /* What the answer has to come back with. The question names a business ask and the
+     query below spells the columns out, but the SELECT list is the one thing you have to
+     get exactly right and it was only ever readable by parsing the code. Stated once,
+     plainly, between the two. */
+  .colsask{margin:0;padding:11px var(--pad);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:14px}
+  .colsask .lab{font:700 10.5px/1 inherit;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted)}
+  .colsask code{font:12.5px/1.5 var(--mono);background:rgba(14,116,144,.09);
+    border-radius:6px;padding:3px 8px;color:var(--ink)}
+  .colsask[hidden]{display:none}
+
+  .why{margin:0;padding:12px var(--pad);font-size:14px;color:var(--muted);
+    border-top:1px solid var(--line)}
+  /* The guide link sits on the same line as the explanation, so the pane keeps its height
+     whether a drill has a guide behind it or not. */
+  .whymore{margin-left:6px;white-space:nowrap}
+  .whymore[hidden]{display:none}
+  #query{margin:0;padding:var(--pad);white-space:pre-wrap;word-break:break-word}
+  .work{align-items:start}
+  textarea#sql{width:100%;min-height:246px;padding:var(--pad);border:none;
+    background:transparent;color:var(--ink);resize:vertical;tab-size:2;white-space:pre}
+  textarea#sql:focus{outline:2px solid var(--accent);outline-offset:-2px}
+  .CodeMirror.CodeMirror{border:none;border-radius:0;background:transparent;min-height:246px}
+  .CodeMirror .CodeMirror-scroll{min-height:246px}
+
+  /* Prediction and the primary action, together, at the foot of the editor. */
+  .runbar{border-top:1px solid var(--line);padding:12px var(--pad);display:flex;
+    align-items:center;gap:14px;flex-wrap:wrap}
+  /* This slot holds the prediction before Run and the verdict after it. Same place on
+     purpose: the prediction is spent the instant Run is pressed, and the answer is wanted
+     in the second after, by the same pair of eyes in the same spot. The floor is there so
+     swapping a one line prediction for a two line verdict cannot move Run. */
+  /* 76px is the tallest this slot gets across both ladders: a three line verdict at the
+     narrowest the pane reaches. Sized to the tallest state rather than the current one,
+     because a floor that only fits the prediction lets the verdict push Run down 13px on
+     every press, and Run not moving is the rule. Re-measure if a verdict string grows. */
+  .predict{flex:1 1 260px;font-size:14.5px;min-width:0;min-height:76px;
+    display:flex;flex-direction:column;justify-content:center}
+  .predict b{color:var(--accent)}
+  .predict .ok{color:var(--ok);font-weight:700}
+  .predict .no{color:var(--no);font-weight:700}
+  .predict .onward{color:var(--ok);font-weight:600}
+  .keys{font-size:12.5px;color:var(--muted);width:100%}
+  /* The shortcut sits against Run, not in a note at the top of the pane. A keyboard
+     shortcut is learned by being read at the moment the hand reaches for the mouse. */
+  .keyhint{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  /* The carried lines, dimmed in the reference query. Still perfectly readable, because it
+     is still the query; just not the thing this rung is about. */
+  #query .carried{color:var(--muted)}
+  .keyhint kbd,.keys kbd{font:600 11.5px/1 var(--mono);border:1px solid var(--line);
+    border-bottom-width:2px;border-radius:5px;padding:4px 6px;background:var(--bg);
+    color:var(--ink)}
+
+  button{font:600 14.5px/1 inherit;padding:11px 16px;border-radius:9px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    cursor:pointer;min-height:42px}
+  button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  button.go{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button.go:hover{background:#0b5f75;color:#fff}
+  button:disabled{opacity:.4;cursor:default}
+  button.copy{font-size:12px;padding:6px 10px;min-height:0;color:var(--muted)}
+
+  /* Output area: one region, three tabs, fixed floor so the page never jumps. */
+  .output{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    margin:14px 0 0}
+  .tabs{display:flex;gap:4px;padding:8px 10px 0;border-bottom:1px solid var(--line);
+    flex-wrap:wrap}
+  .tab{border:1px solid transparent;border-bottom:none;background:none;
+    border-radius:9px 9px 0 0;padding:10px 14px;font:600 13.5px/1 inherit;
+    color:var(--muted);min-height:0}
+  .tab[aria-selected="true"]{background:var(--bg);border-color:var(--line);
+    color:var(--ink)}
+  .tab:hover:not([aria-selected="true"]){color:var(--accent)}
+  .tabpanel{padding:var(--pad);min-height:230px}
+  .tabpanel[hidden]{display:none}
+
+  #verdict{font-size:15.5px;margin:0 0 10px}
+  #verdict .ok{color:var(--ok);font-weight:700}
+  #verdict .no{color:var(--no);font-weight:700}
+  /* Capped, and it scrolls inside itself. Uncapped, a result set grew the document by
+     1000 to 1300 pixels on every single Run, so nothing below the editor sat in the same
+     place twice and the page never looked the same after a press as before it. */
+  #out{font:13px/1.6 var(--mono);overflow:auto;max-height:340px}
+  #out table{border-collapse:collapse;font-size:12.5px}
+  #out th,#out td{border:1px solid var(--line);padding:4px 9px;text-align:left;
+    white-space:nowrap}
+  #out th{color:var(--muted);background:var(--bg)}
+  .dim{color:var(--muted)}
+  .hint{color:var(--muted);font-size:13.5px}
+
+  /* Schema browser, read like the object tree of a desktop client. */
+  .schema-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:12px;align-items:start;margin-top:10px}
+  details.tbl{border:1px solid var(--line);border-radius:10px;background:var(--bg);
+    overflow:hidden}
+  details.tbl > summary{cursor:pointer;padding:10px 12px;font:13px/1.5 var(--mono);
+    list-style:none;display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
+  details.tbl > summary::-webkit-details-marker{display:none}
+  details.tbl > summary::before{content:'\25B8';color:var(--muted);font-size:11px}
+  details.tbl[open] > summary::before{content:'\25BE'}
+  details.tbl .tname{font-weight:700;color:var(--accent)}
+  details.tbl .tmeta{color:var(--muted);font-size:12px}
+  .cols{border-top:1px solid var(--line);padding:6px 6px 8px}
+  /* Real buttons, not styled spans: these insert text, so they must be reachable by
+     keyboard and announced as controls. */
+  .col{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;
+    padding:4px 10px;font:12.5px/1.6 var(--mono);border:1px solid transparent;
+    background:none;border-radius:6px;min-height:0;cursor:pointer}
+  .col:hover,.col:focus-visible{background:rgba(14,116,144,.09);border-color:var(--line)}
+  .col .cname{color:var(--ink)}
+  .col .ctype{color:var(--muted);font-size:11.5px;letter-spacing:.04em}
+
+  /* A label, never a surface. Without pointer-events:none it swallows clicks on the
+     controls whenever they scroll underneath it. */
+  #directive{position:fixed;left:0;right:0;bottom:0;background:var(--card);
+    border-top:1px solid var(--line);z-index:5;pointer-events:none}
+  #directive p{max-width:1240px;margin:0 auto;padding:13px 20px;font-weight:600;
+    font-size:15px}
+  /* Celebration. The kit's confetti and toast, same as every other kit, fired once per
+     drill on the first match. A page with no score still owes the moment a signal, and the
+     signal has a second job here: it points at the control that carries on. */
+  #celebrate-overlay{position:fixed;inset:0;pointer-events:none;z-index:999}
+  .confetti{position:absolute;top:-20px;width:8px;height:8px;border-radius:2px;
+    animation:fall 1.2s ease-in forwards}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}
+    100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+  #toast{position:fixed;bottom:74px;left:50%;transform:translateX(-50%) translateY(80px);
+    background:var(--ok);color:#fff;padding:12px 24px;border-radius:12px;font-weight:600;
+    font-size:15px;z-index:1000;transition:.35s;opacity:0;pointer-events:none;
+    box-shadow:0 10px 30px rgba(9,9,11,.25)}
+  #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  /* The done state of the nav button. Green, ringed, and it says so: the one complaint a
+     no-score page invites is not knowing when a rung is finished. */
+  button.ready{background:var(--ok);border-color:var(--ok);color:#fff;
+    animation:readypulse 1.6s ease-out 2}
+  button.ready:hover:not(:disabled){background:#126b32;border-color:#126b32;color:#fff}
+  @keyframes readypulse{0%{box-shadow:0 0 0 0 rgba(21,128,61,.5)}
+    100%{box-shadow:0 0 0 12px rgba(21,128,61,0)}}
+  @media (prefers-reduced-motion:reduce){
+    .confetti{display:none}
+    button.ready{animation:none}
+  }
+
+  footer{border-top:1px solid var(--line);margin:22px 0 0;padding:18px 0 0;
+    font-size:13.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <p class="crumb"><a href="../">&larr; Analyst Prep Kit</a> &middot; <a href="../sql/">SQL Kit</a> &middot; <a href="../guides/">Guides</a></p>
+  <h1>SQL Drill</h1>
+  <p class="lead" id="lead">Get right into it and learn by writing queries. Each drill is the query you just typed plus one new thing. Nothing is graded, the answer is on screen the whole time, and the only job is typing it out.</p>
+  <p class="desktop-note"><strong>Made for a desktop.</strong> The queries get long, and this page shows every line of them rather than shrinking them to fit a phone. A keyboard makes it a lot better.</p>
+
+  <nav data-apk-account class="ladders" id="ladders" aria-label="Tracks"></nav>
+  <p class="ladder-blurb" id="ladder-blurb"></p>
+
+  <div class="timer" id="timer">
+    <span class="lab">Break timer</span>
+    <button type="button" class="mins" data-mins="5"  aria-pressed="false">5 min</button>
+    <button type="button" class="mins" data-mins="10" aria-pressed="false">10 min</button>
+    <button type="button" class="mins" data-mins="15" aria-pressed="false">15 min</button>
+    <button type="button" class="mins" data-mins="20" aria-pressed="false">20 min</button>
+    <span id="clock" role="timer" aria-live="off" hidden></span>
+    <button type="button" id="stoptimer" hidden>Stop</button>
+  </div>
+
+  <div class="drillbar">
+    <span class="rung" id="rung">Loading</span>
+    <p class="adds" id="adds">Starting the SQL engine.</p>
+    <span class="tbls" id="tables"></span>
+    <span class="navbtns">
+      <button id="prev">Back</button>
+      <button id="next">Next drill</button>
+      <button id="restart" hidden>Start over from drill 1</button>
+    </span>
+  </div>
+
+  <!-- Do this runs full width above the work row. The ask, the columns and the reason are
+       read once before typing starts; sitting them in the left pane squeezed the query and
+       the editor into half a screen each for content neither of them is. -->
+  <div class="pane todo">
+    <div class="panehead"><h2>Do this</h2></div>
+    <div class="todobody">
+      <p class="question" id="question"></p>
+      <div class="todoside">
+        <p class="colsask" id="colsask"></p>
+        <p class="why"><span id="why"></span><a class="whymore" id="whymore" hidden></a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="work">
+    <div class="pane">
+      <div class="panehead">
+        <h2 id="queryhead">Type this query</h2>
+        <button class="copy" id="copybtn" data-copy="query">Copy</button>
+      </div>
+      <div class="recall" id="recall" hidden>
+        <p id="recall-text">Have a go from the question above. The query is here the moment you want it, and clicking costs you nothing.</p>
+        <button type="button" id="reveal">Show me the query &rarr;</button>
+      </div>
+      <pre id="query"></pre>
+    </div>
+
+    <div class="pane">
+      <div class="panehead">
+        <h2>Your editor</h2>
+        <span class="note" id="carrynote" hidden>Everything you typed last drill is already in. Carry on from the cursor.</span>
+      </div>
+      <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off"
+                autocorrect="off" placeholder="Type the query here."></textarea>
+      <div class="runbar">
+        <p class="predict" id="predict" aria-live="polite"></p>
+        <span class="keyhint" id="keyhint"></span>
+        <button class="go" id="run">Run</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="output">
+    <div class="tabs" role="tablist" aria-label="Output">
+      <button class="tab" id="tab-results" role="tab" aria-selected="true" aria-controls="panel-results">Results</button>
+      <button class="tab" id="tab-database" role="tab" aria-selected="false" aria-controls="panel-database">Database</button>
+    </div>
+
+    <div class="tabpanel" id="panel-results" role="tabpanel" aria-labelledby="tab-results">
+      <div id="verdict" class="hint" aria-live="polite">Run your query and the rows appear here.</div>
+      <div id="out"></div>
+    </div>
+
+    <div class="tabpanel" id="panel-database" role="tabpanel" aria-labelledby="tab-database" hidden>
+      <p class="hint" style="margin:0">Every table in this database, the way a desktop SQL client shows it. Click a column name to drop it into your query at the cursor.</p>
+      <div id="schema" class="schema-grid"></div>
+    </div>
+  </div>
+
+  <footer>
+    <span id="footnote"></span>
+    <br>
+    Part of the <a href="../">Analyst Prep Kit</a>. Reading works better after typing:
+    <a href="../guides/sql-aliasing/">SQL Aliases</a> &middot;
+    <a href="../guides/sql-joins/">SQL JOINs</a> &middot;
+    <a href="../guides/sql-count-function/">COUNT</a> &middot;
+    <a href="../guides/sql-case-expression/">CASE</a> &middot;
+    <a href="../guides/sql-teaching-comments/">Commenting SQL</a> &middot;
+    <a href="../sql/">the full SQL kit</a>.
+  </footer>
+</div>
+
+<div id="directive"><p id="directive-text">Type the whole query, run it, then take the next drill.</p></div>
+<div id="celebrate-overlay" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="breakwrap" hidden role="dialog" aria-modal="true" aria-labelledby="breakhead">
+  <div class="breakcard">
+    <h2 id="breakhead">Time to stop for a minute.</h2>
+    <p class="sub" id="breaksub"></p>
+    <ul>
+      <li><strong>Look out a window</strong> at the furthest thing you can find, and hold it for twenty seconds. Focusing close up for a long stretch is what makes eyes ache.</li>
+      <li><strong>Blink hard, ten times.</strong> Staring at a screen cuts your blink rate, which is why they end up dry.</li>
+      <li><strong>Stand up and walk out of the room.</strong> Even a lap of the kitchen counts.</li>
+      <li><strong>Cold water on your face and wrists.</strong> It wakes you up faster than another coffee.</li>
+      <li><strong>Roll your shoulders back and drop them.</strong> They have been up by your ears for the last stretch.</li>
+    </ul>
+    <div class="breakrow">
+      <button type="button" class="go" id="breakclose">Back to the drill</button>
+      <button type="button" id="breakagain">Set another timer</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js"></script>
+<script src="../assets/sqled/sqled.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let db = null, i = 0;
+
+// ── ladders ─────────────────────────────────────────────────────────────────
+// Each entry names the two files that declare SCHEMA, DATA and LADDER. Exactly one
+// ladder is ever loaded, so the three names never collide.
+// ?v is bumped whenever a ladder's files change, so a cached ladder can never run
+// against a fresh page.
+const LADDERS = {
+  'music-country': { title: 'General',
+                     files: ['data.js?v=2', 'drills.js?v=3'] },
+  'joins':         { title: 'JOINs, a data migration',
+                     files: ['ladders/migration-joins-data.js?v=1',
+                             'ladders/migration-joins.js?v=1'] },
+  'grouping':      { title: 'GROUP BY and HAVING',
+                     files: ['data.js?v=2', 'ladders/grouping.js?v=1'] },
+  'telco':         { title: 'Telco churn',
+                     files: ['ladders/telco-data.js?v=1',
+                             'ladders/telco.js?v=1'] },
+  'steam':         { title: 'Steam hidden gems',
+                     files: ['ladders/steam-data.js?v=1',
+                             'ladders/steam.js?v=1'] },
+  'healthcare':    { title: 'Healthcare migration',
+                     files: ['ladders/healthcare-migration-data.js?v=1',
+                             'ladders/healthcare-migration.js?v=1'] }
+};
+const LADDER_KEY = 'apk-sql-drill-ladder';
+const DEFAULT_LADDER = 'music-country';
+
+// The URL wins, then whatever was open last, then the default. Picking a ladder is
+// remembered so coming back does not dump anyone at the top of a ladder they finished.
+function chooseLadder(){
+  const asked = new URLSearchParams(location.search).get('ladder');
+  if(asked && LADDERS[asked]) return asked;
+  let saved = null;
+  try { saved = localStorage.getItem(LADDER_KEY); } catch(e){}
+  return (saved && LADDERS[saved]) ? saved : DEFAULT_LADDER;
+}
+const SLUG = chooseLadder();
+try { localStorage.setItem(LADDER_KEY, SLUG); } catch(e){}
+
+// ── one way through ─────────────────────────────────────────────────────────
+// There is one version of a ladder, not two. The query starts folded away on every drill
+// behind one button, so the first thing you do is try, and looking costs one click.
+// Guided and Recall used to be separate modes, which meant every new ladder owed the page
+// two versions of itself and the picker grew by multiplication instead of addition.
+// This is not a test: the query is one button away on every drill, and asking for it
+// costs nothing except that you tried first, which is the whole exercise.
+//
+// The one honoured leftover: ?mode=guided used to mean "put the query on the left and
+// leave it there", so a link that says that still gets it, on every drill, without a click.
+const ALWAYS_SHOW = new URLSearchParams(location.search).get('mode') === 'guided';
+// Per drill, cleared on every move, because the point is to try this one before looking.
+let revealed = ALWAYS_SHOW;
+
+function loadScript(src){
+  return new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = ok;
+    s.onerror = () => no(new Error('could not load ' + src));
+    document.head.appendChild(s);
+  });
+}
+
+// The editor handle. Starts as the plain textarea and is upgraded in place once
+// CodeMirror lands, so nothing below has to care which one it is talking to.
+let ed = { getValue: () => $('sql').value, setValue: v => { $('sql').value = v; },
+           focus: () => $('sql').focus({preventScroll:true}), refresh: () => {} };
+
+// Position is a bookmark so closing the tab does not cost the session. Deliberately
+// not a progress bar: no percentage, no streak, nothing to beat. Kept per ladder, so
+// switching climbs does not throw away where you were on either of them.
+const KEY = 'apk-sql-drill-rung-' + SLUG;
+const remember = () => { try { localStorage.setItem(KEY, String(i)); } catch(e){} };
+
+const esc = s => String(s).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+
+// ── tabs ────────────────────────────────────────────────────────────────────
+const TABS = ['results', 'database'];
+function showTab(name){
+  TABS.forEach(t => {
+    const on = t === name;
+    $('tab-' + t).setAttribute('aria-selected', on ? 'true' : 'false');
+    $('panel-' + t).hidden = !on;
+  });
+}
+TABS.forEach(t => { $('tab-' + t).onclick = () => showTab(t); });
+
+// ── the drill ───────────────────────────────────────────────────────────────
+// What the reference pane and the explanation are allowed to say on this drill. Guided
+// says everything. Recall says the ask and the columns, and holds the rest until asked.
+function renderAsk(){
+  const d = LADDER.drills[i];
+  const hide = !revealed;
+  // In Recall the headline would name the clause it is asking you to remember.
+  $('adds').textContent = hide ? 'Write this one from memory.' : d.adds;
+  $('why').textContent = hide ? '' : (d.why || '');
+  // Every drill names one guide that covers the idea it adds. The link is one phrase, so a
+  // learner who wants the reading can get it without the drill turning into an article.
+  // In Recall it names the clause, so it comes back with the query.
+  const more = $('whymore');
+  if (d.guide && !hide) {
+    more.href = d.guide.href;
+    more.textContent = d.guide.label;
+    more.hidden = false;
+  } else {
+    more.hidden = true;
+  }
+  $('queryhead').textContent = revealed ? 'The query' : 'Write it yourself';
+  $('recall').hidden = !hide;
+  $('query').hidden = hide;
+  $('copybtn').hidden = hide;
+}
+
+function render(){
+  const d = LADDER.drills[i];
+  $('rung').textContent = 'Drill ' + (i + 1) + ' of ' + LADDER.drills.length;
+  revealed = ALWAYS_SHOW;
+  const used = tablesInDrill(d.sql);
+  $('tables').innerHTML = used.length
+    ? (used.length > 1 ? 'TABLES: ' : 'TABLE: ') + used.map(n => '<b>' + esc(n) + '</b>').join(' &middot; ')
+    : '';
+  $('question').innerHTML = '<span>The question</span>' + esc(d.q || '');
+  paintCols(d.sql);
+  // Always measured against the rung below this one, whichever direction you arrived from,
+  // so a drill looks the same every time you land on it.
+  // Carried lines are the lines the last drill already taught, pre-typed into the editor.
+  // They belong with a query that is sitting open, not with the try-first default, where
+  // handing them over is handing over most of the query this drill is asking for.
+  // Keyed on ALWAYS_SHOW rather than revealed on purpose: clicking the button halfway
+  // through a drill must never rewrite what someone has already typed.
+  const mask = ALWAYS_SHOW ? carryMask(i > 0 ? LADDER.drills[i - 1].sql : '', d.sql)
+                           : d.sql.split('\n').map(() => false);
+  const carried = ALWAYS_SHOW ? carriedText(d.sql, mask) : '';
+  paintQuery(d.sql, mask);
+  renderAsk();
+  $('verdict').className = 'hint';
+  $('verdict').textContent = 'Run your query and the rows appear here.';
+  $('out').innerHTML = '';
+  $('predict').innerHTML = '<span><b>Before you run it:</b> ' + esc(d.pre || '') + '</span>';
+  // The last rung is a finish, not a dead end. Telling someone to click Next drill while
+  // Next drill is greyed out is the page instructing you to use a control it disabled.
+  const last = i === LADDER.drills.length - 1;
+  $('prev').disabled = i === 0;
+  $('next').disabled = last;
+  $('next').hidden = last;
+  $('restart').hidden = !last;
+  $('directive-text').textContent = last
+    ? 'Last drill. Type it, run it, then start over from drill 1 whenever you want the practice.'
+    : 'Type the whole query, run it, then take the next drill.';
+  // A fresh drill is unfinished by definition, so the finished state is cleared here and
+  // nowhere else. Arriving back on a drill you already matched shows it unfinished again,
+  // which is right: the rep is the typing, and you have not typed it this time.
+  celebrated = false;
+  $('next').classList.remove('ready');
+  $('restart').classList.remove('ready');
+  showTab('results');
+  seedHeader(d.header, carried, mask);
+  $('carrynote').hidden = !carried;
+  remember();
+}
+
+// The columns the answer has to come back with, read out of the database by running the
+// drill rather than parsed out of the SQL text. A parser would have to understand CTEs,
+// aliases and expressions to get the outer SELECT list right, and the day it got one
+// wrong the page would be confidently telling someone the wrong thing. sql.js already
+// knows, so ask it.
+let WANT_COLS = [];
+function paintCols(sql){
+  let cols = [];
+  if(db){
+    try { const r = db.exec(sql); if(r.length) cols = r[r.length - 1].columns; } catch(e){}
+  }
+  WANT_COLS = cols;
+  $('colsask').hidden = !cols.length;
+  $('colsask').innerHTML = cols.length
+    ? '<span class="lab">Come back with</span>' +
+      cols.map(c => '<code>' + esc(c) + '</code>').join('')
+    : '';
+}
+
+// Which lines of this drill the previous drill already made them type.
+//
+// A longest common subsequence, not a shared opening. A shared opening only pays when the
+// change is at the bottom, and these ladders change the SELECT list or the join type on
+// line one constantly: measured across both ladders it fired on 7 rungs out of 26 and saved
+// 3 percent of the typing on the joins ladder. The subsequence catches an unchanged FROM
+// and WHERE sitting under a rewritten SELECT, which is the common shape.
+//
+// Line level, not character level, because a character cut lands mid-token and hands
+// someone half a word to finish, which reads as a typo rather than a starting point. A
+// trailing semicolon is ignored: a clause that ended the last drill and sits mid query in
+// this one is the same line, and the semicolon just moved down.
+//
+// The safety property that makes this worth doing: a line is only ever filled with ITS OWN
+// text. The match decides WHETHER a line is already written, never WHAT goes in it, so a
+// misalignment can only ever fill in less than it might have. It cannot put a wrong line
+// in front of anyone.
+function carryMask(prevSql, curSql){
+  const b = curSql.split('\n');
+  const none = b.map(() => false);
+  if(!prevSql) return none;
+  const norm = l => l.replace(/;\s*$/, '').trim();
+  const A = prevSql.split('\n').map(norm), B = b.map(norm);
+  const dp = Array.from({length: A.length + 1}, () => new Array(B.length + 1).fill(0));
+  for(let x = A.length - 1; x >= 0; x--)
+    for(let y = B.length - 1; y >= 0; y--)
+      dp[x][y] = (A[x] === B[y] && A[x] !== '')
+        ? dp[x + 1][y + 1] + 1
+        : Math.max(dp[x + 1][y], dp[x][y + 1]);
+  const mask = b.map(() => false);
+  let x = 0, y = 0;
+  while(x < A.length && y < B.length){
+    if(A[x] === B[y] && A[x] !== ''){ mask[y] = true; x++; y++; }
+    else if(dp[x + 1][y] >= dp[x][y + 1]) x++;
+    else y++;
+  }
+  // Never hand over the whole query. The line a drill lands on is the point of the drill.
+  if(mask.every(Boolean)) mask[mask.length - 1] = false;
+  return mask.some(Boolean) ? mask : none;
+}
+
+// The skeleton that goes in the editor: carried lines in place, new ones left blank so the
+// shape of the query is visible and the gap to fill is obvious.
+function carriedText(sql, mask){
+  if(!mask.some(Boolean)) return '';
+  const b = sql.split('\n');
+  return b.map((l, n) => mask[n] ? l : '').join('\n');
+}
+
+// The header is written in, and so is whatever the last drill already made them type. The
+// new code is never written in: that line is the drill. Set 2026-08-03 by Mike, replacing
+// the retype-the-whole-query rule in the bible.
+function seedHeader(header, carried, mask){
+  const lead = (header || '').replace(/\s+$/, '') + '\n\n';
+  const text = lead + (carried || '');
+  ed.setValue(text);
+  // The cursor lands on the first line they still have to write, not at the bottom of the
+  // box. With the middle of a query already filled in, the bottom is the wrong place and
+  // the first keystroke would land in the wrong clause.
+  const offset = lead.split('\n').length - 1;
+  const first = carried ? mask.indexOf(false) : 0;
+  const line = offset + (first < 0 ? 0 : first);
+  if(ed.cm){
+    ed.cm.setCursor({line: line, ch: (ed.cm.getLine(line) || '').length});
+    ed.cm.focus();
+  } else {
+    const el = $('sql');
+    el.focus({preventScroll:true});
+    const at = text.split('\n').slice(0, line + 1).join('\n').length;
+    el.setSelectionRange(at, at);
+  }
+}
+
+// The reference query, with the part already in the editor dimmed and the new code left at
+// full ink. One idea per look: this line is what this drill is.
+function paintQuery(sql, mask){
+  $('query').innerHTML = sql.split('\n').map((l, n) =>
+    mask[n] ? '<span class="carried">' + esc(l) + '</span>' : esc(l)).join('\n');
+}
+
+// What is left once the comment lines and blank lines come out. Used to tell "they have
+// not written anything yet" apart from "they wrote something and it returned nothing".
+function bodyOf(text){
+  return text.split('\n')
+    .filter(l => !/^\s*--/.test(l))
+    .join('\n').trim();
+}
+
+// What the database actually holds, read out of it rather than written down anywhere:
+// name, row count, grain, and every column with its type. Same information a desktop
+// client puts in its object tree, which is where a learner will meet it next.
+let GRAIN = {};
+let SCHEMA_INFO = [];
+
+function readSchema(){
+  const names = db.exec("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name");
+  if(!names.length) return [];
+  return names[0].values.map(([t]) => {
+    const info = db.exec('PRAGMA table_info(' + t + ')');
+    const count = db.exec('SELECT COUNT(*) FROM ' + t)[0].values[0][0];
+    return {
+      name: t,
+      rows: count,
+      cols: info.length ? info[0].values.map(r => ({name: r[1], type: r[2] || ''})) : []
+    };
+  });
+}
+
+function renderSchema(){
+  SCHEMA_INFO = readSchema();
+  $('schema').innerHTML = SCHEMA_INFO.map(t => `
+    <details class="tbl" open>
+      <summary><span class="tname">${esc(t.name)}</span>
+        <span class="tmeta">${t.rows.toLocaleString()} rows${GRAIN[t.name] ? ' &middot; ' + GRAIN[t.name] : ''}</span></summary>
+      <div class="cols">${t.cols.map(c => `
+        <button type="button" class="col" data-insert="${esc(c.name)}">
+          <span class="cname">${esc(c.name)}</span>
+          <span class="ctype">${esc(c.type || 'TEXT')}</span>
+        </button>`).join('')}</div>
+    </details>`).join('');
+
+  // Clicking a column types it for you. Pro clients all do this, and it keeps a learner
+  // in the editor instead of scrolling back to check a spelling.
+  $('schema').querySelectorAll('.col').forEach(el => {
+    el.onclick = () => {
+      const name = el.dataset.insert;
+      if(ed.cm){ ed.cm.replaceSelection(name); ed.cm.focus(); }
+      else { ed.setValue(ed.getValue() + name); ed.focus(); }
+    };
+  });
+}
+
+// Which tables the current drill touches, matched against the real table list so the
+// line can never drift from the query underneath it.
+function tablesInDrill(sql){
+  return SCHEMA_INFO.map(t => t.name)
+    .filter(n => new RegExp('\\b' + n + '\\b').test(sql));
+}
+
+function table(res){
+  if(!res.length) return 'Query ran. No rows returned.';
+  const {columns, values} = res[res.length - 1];
+  const head = '<tr>' + columns.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr>';
+  const body = values.slice(0, 50).map(r => '<tr>' + r.map(v =>
+    '<td>' + (v === null ? '<span class="dim">NULL</span>' : esc(v)) + '</td>').join('') + '</tr>').join('');
+  const more = values.length > 50
+    ? '<div class="dim">Showing the first 50 of ' + values.length + ' rows.</div>' : '';
+  return '<table>' + head + body + '</table>' + more;
+}
+
+// Reading the result back as a sentence. Rows on a screen are not an answer until someone
+// says what they mean, and saying it is the part that transfers to the job.
+function answerLine(res){
+  if(!res.length) return '';
+  const {columns, values} = res[res.length - 1];
+  if(!values.length) return '';
+  const first = values[0];
+  const parts = columns.map((c, n) => {
+    const v = first[n];
+    if(typeof v !== 'number') return String(v);
+    // Rounding a percentage to a whole number quietly changes the answer, so decimals
+    // survive and only the big counts get shortened.
+    return Number.isInteger(v) ? v.toLocaleString() : (Math.round(v * 10) / 10).toLocaleString();
+  });
+  return values.length === 1
+    ? '<b>Your answer:</b> ' + esc(parts.join(', ')) + '.'
+    : '<b>Top row:</b> ' + esc(parts.join(', ')) + '.';
+}
+
+function run(){
+  const typed = ed.getValue().trim();
+  showTab('results');
+  // With the header pre-filled the editor is never empty, so an empty run has to be
+  // caught on the body rather than on the box, or it comes back as a bare zero rows.
+  // In Recall the reference pane is folded away, so every line that points at it has to
+  // point at the button that opens it instead.
+  const where = revealed ? 'The one to type is on the left.'
+                         : 'Show me the query opens it on the left.';
+  if(!bodyOf(typed)){
+    say('That is the comment header on its own. The query goes under it. ' + where, false);
+    $('out').innerHTML = '';
+    markReady(false);
+    return;
+  }
+  let res;
+  try { res = db.exec(typed); }
+  catch(e){
+    // An error is information, not a mark against anyone, and the correct query is
+    // already on screen, so there is nothing here to reveal or withhold. It goes beside
+    // Run like every other answer: a typo used to render a thousand pixels below the fold,
+    // which is indistinguishable from the button doing nothing.
+    say('<span class="no">SQLite could not run that.</span> It says: ' + esc(e.message) +
+        '. ' + (revealed
+                 ? 'Compare your line against the query on the left.'
+                 : 'Read it, fix the line, and Show me the query is there if you want it.'), false);
+    $('out').innerHTML = '';
+    markReady(false);
+    return;
+  }
+  // Described, not graded. The page promises no score, so the row count is reported as a
+  // fact next to the reference count rather than as a verdict on the person typing.
+  const last = res.length ? res[res.length - 1] : null;
+  const got = last ? last.values.length : 0;
+  const gotCols = last ? last.columns : [];
+  const want = LADDER.drills[i].rows;
+  const rowsOk = got === want;
+  // Row count alone calls a one column answer a match whenever the count happens to line
+  // up, which it does on a filtered query more often than you would guess. The columns are
+  // already stated on screen, so they are part of the ask and part of the check.
+  const colsOk = gotCols.length === WANT_COLS.length &&
+                 gotCols.every((c, n) => c === WANT_COLS[n]);
+  const matched = rowsOk && colsOk;
+
+  let line;
+  if(matched){
+    line = '<span class="ok">Match.</span> ' + got + ' rows, and the ' + WANT_COLS.length +
+           ' columns asked for. ' + answerLine(res);
+  } else if(rowsOk){
+    line = '<span class="no">Not yet.</span> ' + got + ' rows is right, but ' +
+           gotCols.length + ' column' + (gotCols.length === 1 ? '' : 's') + ' back and the ' +
+           'drill asks for ' + WANT_COLS.length + '.';
+  } else {
+    line = '<span class="no">Not yet.</span> You got ' + got + ' rows, the drill\'s query ' +
+           'returns ' + want + '.';
+  }
+  say(line, matched);
+  $('out').innerHTML = table(res);
+  markReady(matched);
+  handOff(matched);
+  // Real Test rt010e: after a matching Run, "Next drill" must be visible without a hunt —
+  // it was measured 169px above the viewport at the moment it became the thing to press.
+  if(matched) $('next').scrollIntoView({block:'nearest'});
+}
+
+// ── the celebration ─────────────────────────────────────────────────────────
+// Once per drill, on the first match. Running the same correct query again does not fire
+// it, because a signal that arrives every press stops being a signal.
+let celebrated = false;
+
+function celebrate(msg){
+  if(celebrated) return;
+  celebrated = true;
+  const overlay = $('celebrate-overlay');
+  const colors = ['#0E7490','#15803D','#F59E0B','#38BDF8','#A3E635'];
+  overlay.innerHTML = '';
+  for(let n = 0; n < 28; n++){
+    const d = document.createElement('div');
+    d.className = 'confetti';
+    d.style.cssText = 'left:' + (Math.random() * 100) + '%;background:' +
+      colors[n % colors.length] + ';animation-delay:' + (Math.random() * .4) +
+      's;animation-duration:' + (.9 + Math.random() * .6) + 's';
+    overlay.appendChild(d);
+  }
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => { overlay.innerHTML = ''; }, 1800);
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// The finished state, said in three places at once: the button that carries on, the line
+// under the page, and the confetti. Whichever one they happen to be looking at, they know.
+function markReady(matched){
+  const last = i === LADDER.drills.length - 1;
+  const btn = last ? $('restart') : $('next');
+  $('next').classList.remove('ready');
+  $('restart').classList.remove('ready');
+  if(!matched){
+    $('directive-text').textContent = last
+      ? 'Last drill. Type it, run it, then start over from drill 1 whenever you want the practice.'
+      : 'Type the whole query, run it, then take the next drill.';
+    return;
+  }
+  btn.classList.add('ready');
+  $('directive-text').textContent = last
+    ? 'That is the last drill on this ladder. Start over from drill 1 whenever you want another lap.'
+    : 'That one is done. Click Next drill, or press Enter.';
+  celebrate(last ? '\u{1F389} Ladder complete.' : '✓ Match. Next drill →');
+}
+
+// The answer goes in two places from one string: beside Run, which is the only one on
+// screen at the moment of the press on a laptop, and above the rows for anyone who has
+// scrolled down to read them.
+function say(line, matched){
+  const onward = matched
+    ? ' <span class="onward"><kbd>Enter</kbd> takes the next drill.</span>'
+    : '';
+  $('predict').innerHTML = '<span>' + line + onward + '</span>';
+  $('verdict').className = '';
+  $('verdict').innerHTML = line;
+}
+
+// The hand should not have to find the mouse between one drill and the next. On a match,
+// focus moves to the control that carries on, so Enter is the whole gesture. On a miss it
+// stays in the editor, because the next thing to do there is fix a line, not move on.
+// CodeMirror keeps Tab for indenting, which is correct in an editor and is also why the
+// route out has to be given rather than tabbed to.
+function handOff(matched){
+  if(!matched) return;
+  (i === LADDER.drills.length - 1 ? $('restart') : $('next')).focus({preventScroll:true});
+}
+
+// Ctrl+Enter, because that is what DBeaver, DataGrip, BigQuery and Snowflake all run on,
+// and the shortcut worth building into the hand is the one that works at the next desk.
+// Cmd+Enter is bound too, so Mac users are shown theirs rather than a key they do not have.
+$('keyhint').innerHTML = (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
+  ? '<kbd>&#8984;</kbd> <kbd>Enter</kbd>' : '<kbd>Ctrl</kbd> <kbd>Enter</kbd>') + ' runs it';
+
+$('reveal').onclick = () => { revealed = true; renderAsk(); };
+$('run').onclick = run;
+$('next').onclick = () => { if(i < LADDER.drills.length - 1){ i++; render(); } };
+$('prev').onclick = () => { if(i > 0){ i--; render(); } };
+// A second lap is the product, not a bonus. Without this the only route back to rung 1
+// is Back twelve times, and nothing on the page says so.
+$('restart').onclick = () => { i = 0; render(); scrollTo({top:0,behavior:'smooth'}); };
+// Kept for the fallback textarea. CodeMirror binds Ctrl+Enter itself.
+$('sql').addEventListener('keydown', e => {
+  if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); run(); }
+});
+// The label must change whether or not the clipboard call resolves. A copy button that
+// looks identical before and after reads as a dead control, which is the first thing a
+// nervous learner clicks.
+document.querySelectorAll('.copy').forEach(b => {
+  const was = b.textContent;
+  b.onclick = () => {
+    try { navigator.clipboard.writeText($('query').textContent); } catch(e){}
+    b.textContent = 'Copied';
+    setTimeout(() => { b.textContent = was; }, 1400);
+  };
+});
+
+// ── break timer ─────────────────────────────────────────────────────────────
+// A clock that ends in a rest, not a score. It counts down, it never reports how much
+// was done, and stopping it early costs nothing. Shared across ladders on purpose: your
+// eyes do not care which climb you are on.
+const T_END = 'apk-sql-drill-break-end', T_MINS = 'apk-sql-drill-break-mins';
+let tick = null, endAt = 0, mins = 0, lastMins = 10;
+
+const clockText = ms => {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+};
+
+function paintTimer(){
+  document.querySelectorAll('.mins').forEach(b =>
+    b.setAttribute('aria-pressed', endAt && Number(b.dataset.mins) === mins ? 'true' : 'false'));
+  $('clock').hidden = !endAt;
+  $('stoptimer').hidden = !endAt;
+  if(endAt) $('clock').textContent = clockText(endAt - Date.now());
+}
+
+function stopTimer(){
+  endAt = 0; mins = 0;
+  clearInterval(tick); tick = null;
+  try { localStorage.removeItem(T_END); localStorage.removeItem(T_MINS); } catch(e){}
+  paintTimer();
+}
+
+function startTimer(m, resumeEnd){
+  mins = m; lastMins = m;
+  endAt = resumeEnd || (Date.now() + m * 60000);
+  try { localStorage.setItem(T_END, String(endAt)); localStorage.setItem(T_MINS, String(m)); } catch(e){}
+  clearInterval(tick);
+  // Read off the deadline every tick rather than counting ticks. A backgrounded tab gets
+  // throttled, and a clock built on counting comes back minutes behind the real time.
+  tick = setInterval(() => { Date.now() >= endAt ? fireBreak() : paintTimer(); }, 1000);
+  paintTimer();
+}
+
+function fireBreak(){
+  const ran = mins;
+  stopTimer();
+  $('breaksub').textContent = 'That is ' + ran + ' minutes of writing SQL by hand, which is the ' +
+    'whole point of this page. Take two minutes before the next stretch.';
+  $('breakwrap').hidden = false;
+  $('breakclose').focus();
+}
+
+function closeBreak(){
+  $('breakwrap').hidden = true;
+  ed.focus();
+}
+
+document.querySelectorAll('.mins').forEach(b => {
+  b.onclick = () => startTimer(Number(b.dataset.mins));
+});
+$('stoptimer').onclick = stopTimer;
+$('breakclose').onclick = closeBreak;
+// lastMins, not the stored key: firing the break clears storage, so reading it back here
+// would quietly hand everyone the same default no matter what they picked.
+$('breakagain').onclick = () => { closeBreak(); startTimer(lastMins); };
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && !$('breakwrap').hidden) closeBreak();
+});
+
+// A timer that was still running when the tab closed picks up where it was. One that ran
+// out while nobody was looking is dropped rather than fired on arrival, because a break
+// card is an interruption and there is nothing to interrupt on a fresh page.
+(function resumeTimer(){
+  let saved = 0, savedMins = 0;
+  try {
+    saved = Number(localStorage.getItem(T_END)) || 0;
+    savedMins = Number(localStorage.getItem(T_MINS)) || 0;
+  } catch(e){}
+  if(saved > Date.now() && savedMins) startTimer(savedMins, saved);
+  else if(saved) stopTimer();
+})();
+
+// The picker is drawn from the registry, not written out by hand, so adding a ladder is
+// one entry in LADDERS and nothing else.
+function renderLadders(){
+  $('ladders').innerHTML = '<span class="lab">Track</span>' +
+    Object.keys(LADDERS).map(k =>
+      '<a href="?ladder=' + k + '"' + (k === SLUG ? ' aria-current="true"' : '') + '>' +
+      esc(LADDERS[k].title) + '</a>').join('');
+  // One picker now. The second row was Mode, and there is one way through a ladder.
+  $('lead').textContent = 'Read the business question and write the query that answers it. ' +
+    'Each drill is the query you just typed plus one new thing. Nothing is graded, ' +
+    'the query is one click away whenever you want it, and the only job is typing it out.';
+}
+
+Promise.all(LADDERS[SLUG].files.map(loadScript))
+ .then(() => {
+  GRAIN = LADDER.grain || {};
+  renderLadders();
+  $('ladder-blurb').textContent = LADDER.blurb || '';
+  $('footnote').innerHTML = LADDER.footnote || '';
+  document.title = 'SQL Drill: ' + LADDER.name + ' · Analyst Prep Kit';
+  try { i = Math.min(parseInt(localStorage.getItem(KEY) || '0', 10) || 0, LADDER.drills.length - 1); } catch(e){}
+
+  return initSqlJs({locateFile: f => 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/' + f});
+ })
+  .then(SQL => {
+    db = new SQL.Database();
+    db.run(SCHEMA);
+    for(const t in DATA){
+      const {cols, rows} = DATA[t];
+      const stmt = db.prepare('INSERT INTO ' + t + ' VALUES (' + cols.map(() => '?').join(',') + ')');
+      db.run('BEGIN');
+      rows.forEach(r => { stmt.run(r); stmt.reset(); });
+      db.run('COMMIT');
+      stmt.free();
+    }
+    // Completion is built from the database that just loaded, so the names offered are
+    // exactly the names in front of the learner.
+    renderSchema();
+    ed = SQLED.attach($('sql'), {
+      schema: SQLED.schemaFromDb(db),
+      onRun: run,
+      onReady: h => { ed = h; render(); }
+    });
+    render();
+  })
+  .catch(e => { $('adds').textContent = 'This ladder failed to load: ' + e.message; });
+
+</script>
+<script src="../assets/apk-account.js?v=2" defer></script>
+</body>
+</html>
