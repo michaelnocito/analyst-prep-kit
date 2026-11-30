@@ -9,6 +9,12 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [3.28.0] — 2026-11-30 — Clause flow, ported from Row Factory
+- SQL kit, lesson "The Order SQL Runs Your Query": new "Watch the rows flow"
+  card. Step or play the example query in run order and watch rows drop out at
+  WHERE, fold at GROUP BY, drop at HAVING, sort at ORDER BY and get cut at LIMIT.
+  Ported from Row Factory, which is now archived.
+
 ## [3.27.1] — 2026-11-30 — Price guard
 - Added `tools/check-no-prices.js` and a CI check that fails on any price,
   "$0 minimum", "paid version" or Buy Me a Coffee wording on pages.
