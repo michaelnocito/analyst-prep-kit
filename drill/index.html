@@ -169,6 +169,11 @@ details[open] .colsum{display:none}
 .arrow{width:52px;height:52px;flex:none;border-radius:50%;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px color-mix(in srgb,var(--fb) 40%,transparent)}
 .storycard{padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}
 .storyhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.storylink{display:inline-flex;align-items:center;height:30px;padding:0 12px;border:0;border-radius:999px;background:var(--tile);color:var(--tdeep);font-size:12px;font-weight:800;text-decoration:none;cursor:pointer;flex:none}
+.trk{display:flex;align-items:center;gap:12px;padding:12px 14px;text-decoration:none;color:inherit}
+.trk .htext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.trk b{font-family:var(--round);font-weight:400;font-size:19px;color:var(--tdeep)}
+.trk.on{box-shadow:0 0 0 2px var(--fb),0 3px 12px rgba(20,50,80,.10)}
 .storyrow{display:flex;gap:12px;align-items:center}
 .storyrow p,.ask p{margin:0;font-weight:700;font-size:15px;line-height:1.4}
 .storyrow p{flex:1}
@@ -400,9 +405,10 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
     const saved = lsGet(TRACK_KEY);
     return saved && trackIx(saved) >= 0 ? saved : TRACKS[0].id;
   }
+  const PICKED = !!(new URLSearchParams(location.search).get('ladder') || new URLSearchParams(location.search).get('track') || trackIx(location.hash.slice(1)) >= 0 || trackIx(lsGet(TRACK_KEY) || '') >= 0);
   const SLUG = chooseTrack();
   /* A #track link (used where query strings do not pass, such as a preview) reloads into that track. */
-  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (trackIx(h) >= 0 && h !== SLUG) { lsSet(TRACK_KEY, h); location.reload(); } });
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (trackIx(h) < 0) return; lsSet(TRACK_KEY, h); if (h !== SLUG) location.reload(); else if (ui.screen === 'pick') go('home'); });
   const TI = trackIx(SLUG), TR = TRACKS[TI];
   lsSet(TRACK_KEY, SLUG);
 
@@ -813,7 +819,7 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
     const all = n < 0;
     const bar = TRACKS.map((t, k) => `<span class="${trackDone(t) ? 'f' : k === TI ? 'c' : ''}"></span>`).join('');
     return `<div class="card storycard">
-        <div class="storyhead"><span class="eyebrow">${esc(STORY.part)}</span></div>
+        <div class="storyhead"><span class="eyebrow">${esc(STORY.part)}</span><button class="storylink" data-act="screen" data-s="pick">Change track</button></div>
         <div class="storyrow">${face(all ? 'happy' : 'calm', 56)}<p>${esc(STORY.intro)}</p></div>
         <div class="ask"><span class="label">${all ? 'His manager says' : 'His manager asks'}</span><p>“${esc(all ? STORY.doneLine : TR.ask)}”</p></div>
         <div class="warmnote goal">${all ? '<b>Goal reached.</b>' : `<b>Goal:</b> ${esc(STORY.goal)}`}</div>
@@ -943,6 +949,12 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
     const dock = nextT ? `<button class="soft" data-act="home">Home</button><a class="go gloss" href="?ladder=${nextT.id}"><span>Next track</span></a>` : dockGo('Home', 'home');
     return [backTop('Summary'), body, dock, ''];
   }
+  function pickView() {
+    const body = `<h1 tabindex="-1">Pick a track</h1><p class="label" style="margin:0">Six real projects. Each track is one business question, answered one query at a time. Your progress in each track is kept when you switch.</p>
+      ${TRACKS.map(t => { const d = doneIn(t.id).length; return `<a class="card trk raised press${t.id === SLUG && PICKED ? ' on' : ''}" href="?ladder=${t.id}" data-pick="${t.id}">${spot(t.spot)}<span class="htext"><b>${esc(t.name)}</b><span style="font-size:14px;font-weight:700">“${esc(t.ask)}”</span><span class="label">${t.n} drills${d ? ` · ${d} done` : ''}${t.id === SLUG && PICKED ? ' · open now' : ''}</span></span>${IC.chev}</a>`; }).join('')}`;
+    const top = PICKED ? backTop('Tracks') : `<div class="brand">SQL Drill</div>${palBtn()}`;
+    return [top, body, PICKED ? dockGo('Back', 'back') : '', ''];
+  }
   function tablesView() {
     const q = ui.tq.trim().toLowerCase();
     const list = SCHEMA_INFO.map(t => ({ t, cols: t.cols.filter(c => !q || t.name.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)) })).filter(x => x.cols.length);
@@ -1000,10 +1012,10 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
   }
 
   const loadingView = () => [`<div class="brand">SQL Drill</div>${palBtn()}`, '<p class="label" role="status">Starting the SQL engine and loading the track…</p>', '', ''];
-  const VIEWS = { loading: loadingView, home: homeView, question: questionView, done: doneView, tables: tablesView, progress: progressView, achievements: achView, brk: breakView, mydata: myDataView };
+  const VIEWS = { pick: pickView, loading: loadingView, home: homeView, question: questionView, done: doneView, tables: tablesView, progress: progressView, achievements: achView, brk: breakView, mydata: myDataView };
   function render() {
     const [top, body, dock, cls] = (ui.fatal ? () => errorView(ui.fatal) : VIEWS[ui.screen])();
-    $('top').innerHTML = top; $('screen').innerHTML = body; $('dock').innerHTML = dock;
+    $('top').innerHTML = top; $('screen').innerHTML = body; $('dock').innerHTML = dock; $('dock').hidden = !dock;
     $('dock').className = 'dock' + (cls ? ' ' + cls : '');
     const f = flavor(), pal = $('palette');
     pal.innerHTML = `${FLAVORS.map(x => `<button class="dot" data-act="flavor" data-f="${x.id}" aria-label="${x.name}" aria-pressed="${x.id === f.id}"><span style="background:linear-gradient(160deg,${x.a},${x.b})"></span></button>`).join('')}<span class="fname">${esc(f.name)}</span><button class="xbtn" data-act="lights" aria-label="Dark mode" aria-pressed="${theme.mode === 'dark'}">${theme.mode === 'dark' ? IC.sun : IC.moon}</button>`;
@@ -1221,7 +1233,7 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
         db.run('BEGIN'); rows.forEach(r => { st.run(r); st.reset(); }); db.run('COMMIT'); st.free();
       }
       SCHEMA_INFO = readSchema();
-      ui.screen = 'home';
+      ui.screen = PICKED ? 'home' : 'pick';
       window.__drill = { itemFor, compare, tryRun, TRACKS, SLUG, get save() { return save; }, ui, stripSql };
       render();
     })

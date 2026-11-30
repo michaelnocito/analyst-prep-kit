@@ -14,7 +14,11 @@ const tileBtn=async(p,text)=>{const bs=await p.$$('.bpool .tile');for(const x of
 const save=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('sqlDrill.v1')||'{}'));
 const noSide=p=>p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth);
 (async()=>{const b=await chromium.launch();
- let p=await mk(b);await p.goto('http://localhost:8765/drill/?ladder=music-country');await ready(p);
+ let p=await mk(b);await p.goto('http://localhost:8765/drill/');await p.waitForSelector('.trk');
+ ok('first visit asks for a track',(await p.$$('.trk')).length===6&&!!(await p.$eval('#dock',e=>e.hidden)));
+ await p.click('.trk[data-pick="telco"]');await ready(p);ok('picking a track opens it',(await p.textContent('.storycard')).includes('Telco'));
+ await p.click('.storylink');ok('Change track opens the picker',(await p.$$('.trk')).length===6);
+ await p.goto('http://localhost:8765/drill/?ladder=music-country');await ready(p);
  ok('palette strip open by default',!(await p.$eval('#palette',e=>e.hidden)));
  ok('color tip shows on first visit',!(await p.$eval('#palhint',e=>e.hidden)));
  const hero=await p.$eval('.hero',e=>e.getBoundingClientRect().bottom),dockTop=await p.$eval('#dock',e=>e.getBoundingClientRect().top);
