@@ -9,11 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
-## [3.26.1] — 2026-11-30 — Price guard
+## [3.27.1] — 2026-11-30 — Price guard
 - Added `tools/check-no-prices.js` and a CI check that fails on any price,
   "$0 minimum", "paid version" or Buy Me a Coffee wording on pages.
 - Reworded four code comments that still said "$0 minimum" or "paid book".
 - Added CLAUDE.md with the no-prices rule.
+
+## [3.27.0] — 2026-11-30 — Ports from SQL Dry Run
+- SQL Drill: new Healthcare migration ladder (6 drills on dirty EHR patient data: reconcile, duplicates, COALESCE, CASE crosswalk, orphan visits, visits per patient). Open with `?ladder=healthcare`.
+- SQL kit: Placement check, 6 typed questions (one per skill) with no feedback until the end. Right rows without the named technique count as not yet. Passing a skill offers to mark its lessons done.
 
 ## [3.26.0] — 2026-11-29 — Sync covers streaks, recall stats, SQL Drill, Project Studio
 - Both pages without a sign-in now offer "Sign in to save progress".

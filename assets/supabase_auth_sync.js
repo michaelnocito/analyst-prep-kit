@@ -328,11 +328,11 @@ class SyncQueue {
 const syncQueue = new SyncQueue();
 
 // ============================================================================
-// PREPLOOP SHELL (SHELL-1)
-// When a kit runs inside PrepLoop's iframe, PrepLoop owns the auth surface:
+// FRAMED SHELL (SHELL-1)
+// When a kit runs inside a parent page's iframe, the parent owns the auth surface:
 // hide the kit's sign-in/log-out/email controls and the "All Kits" back button.
-// Progress still writes to the same localStorage keys either way — PrepLoop's
-// auto-complete and miss list depend on those keys staying identical.
+// Progress still writes to the same localStorage keys either way, so
+// the parent's auto-complete and miss list keep working. Keep those keys identical.
 // ============================================================================
 (function () {
   let framed = false;
@@ -354,6 +354,6 @@ onAuthStateChange(async (event) => {
 // Progress sync loads wherever sign-in loads.
 (() => {
   const s = document.createElement('script');
-  s.src = new URL('apk-cloud.js?v=2', APK_ASSETS).href;
+  s.src = new URL('apk-cloud.js?v=3', APK_ASSETS).href;
   document.head.appendChild(s);
 })();

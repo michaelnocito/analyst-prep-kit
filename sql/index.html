@@ -5,6 +5,10 @@
   Version: 12
   Art: Rio is drawn with Open Peeps by Pablo Stanley (CC0 1.0), generated with DiceBear.
   Changelog (newest first)
+  v14  2026-11-30  Placement check (ported from SQL Dry Run's diagnostic): 6 typed questions, one per skill,
+                   each on its own small tables, no feedback until the end. Right rows without the named
+                   technique (GROUP BY, JOIN, OVER...) counts as not yet. Passing a skill offers to mark its
+                   lessons done (review still brings them back once). Practice tile + first-visit card on Home.
   v13  2026-11-28  Answer modes: How to answer switch (Blocks, Fill, Type) on every write-it item, claim and lab; saved mode
                    (candy.answer.v1) + one-time tip; lesson key strip above the Type box; one grader; answer shown after 2
                    misses; start at level 3; write, order and Find the bug items served at every level; attempts.answer_mode.
@@ -1453,6 +1457,76 @@ function storyCard() {
     '<p class="storyhere">' + (u ? "You are here: unit " + unitIndex(u) + " of " + total + " · " + esc(u.name) : "All " + total + " units done") + "</p></section>";
 }
 
+/* ============ 7b. placement check (v14) ============
+   Ported from SQL Dry Run's diagnostic: one typed question per skill, own small tables,
+   no feedback until the end. Right means the right rows AND the technique the question
+   names (Dry Run's "Hardcoded" rule: right rows without the GROUP BY, JOIN, etc. is a miss).
+   Each passed skill offers to mark its lessons known (sched.hold: box 0, so review still
+   brings them back once). Nothing here is logged to My data. */
+const PLACE = [
+  {"id": "select-filter", "label": "Select & filter", "prompt": "List the top 3 highest-scoring employees. Return name and score, highest first.", "schema": "CREATE TABLE employees (\n  id INTEGER, name TEXT, dept TEXT, score INTEGER\n);\nINSERT INTO employees VALUES\n  (1,'Alice','Engineering',92),\n  (2,'Bob','Marketing',78),\n  (3,'Carol','Engineering',85),\n  (4,'Dave','Marketing',64),\n  (5,'Eve','Engineering',71),\n  (6,'Frank','Marketing',88);", "solution": "SELECT name, score\nFROM employees\nORDER BY score DESC\nLIMIT 3", "kw": ["LIMIT", "ORDER BY"], "ordered": true, "skip": ["c00", "c01", "c02", "c48", "c03", "c49", "c50", "c04", "c05", "c51"]},
+  {"id": "aggregation", "label": "Group & having", "prompt": "Find reps whose total sales amount exceeds $3,500. Return rep and total, sorted by total descending.", "schema": "CREATE TABLE sales (\n  id INTEGER, rep TEXT, region TEXT, product TEXT, amount INTEGER, quarter TEXT\n);\nINSERT INTO sales VALUES\n  (1,'Alice','West','Widget',1000,'Q1'),\n  (2,'Bob','East','Gadget',500,'Q1'),\n  (3,'Alice','West','Gadget',2000,'Q1'),\n  (4,'Carol','North','Widget',600,'Q2'),\n  (5,'Bob','East','Widget',1000,'Q2'),\n  (6,'Carol','North','Gadget',1400,'Q2'),\n  (7,'Alice','West','Widget',1500,'Q3'),\n  (8,'Bob','East','Gadget',2500,'Q3'),\n  (9,'Carol','North','Widget',900,'Q3');", "solution": "SELECT rep, SUM(amount) AS total\nFROM sales\nGROUP BY rep\nHAVING SUM(amount) > 3500\nORDER BY total DESC", "kw": ["GROUP BY", "HAVING"], "ordered": true, "skip": ["c07", "c08", "c52"]},
+  {"id": "joins", "label": "Joins", "prompt": "List each employee's name, their department name, and the building they work in.", "schema": "CREATE TABLE employees (\n  id INTEGER, name TEXT, dept_id INTEGER\n);\nINSERT INTO employees VALUES\n  (1,'Alice',1),(2,'Bob',2),(3,'Carol',1),(4,'Dave',3),(5,'Eve',2);\n\nCREATE TABLE departments (\n  id INTEGER, dept_name TEXT, floor_id INTEGER\n);\nINSERT INTO departments VALUES\n  (1,'Engineering',2),(2,'Marketing',3),(3,'Sales',1);\n\nCREATE TABLE floors (\n  id INTEGER, floor_num INTEGER, building TEXT\n);\nINSERT INTO floors VALUES\n  (1,1,'Tower A'),(2,3,'Tower B'),(3,5,'Tower A');", "solution": "SELECT e.name, d.dept_name, f.building\nFROM employees e\nJOIN departments d ON e.dept_id = d.id\nJOIN floors f ON d.floor_id = f.id", "kw": ["JOIN"], "ordered": false, "skip": ["c10", "c11", "c12", "c13", "c54", "c06"]},
+  {"id": "subqueries", "label": "Subqueries", "prompt": "For each employee, show their name, salary, and the average salary of their department. Return name, salary, and dept_avg.", "schema": "CREATE TABLE employees (\n  id INTEGER, name TEXT, dept_id INTEGER, salary INTEGER\n);\nINSERT INTO employees VALUES\n  (1,'Alice',1,90000),(2,'Bob',2,75000),(3,'Carol',1,80000),\n  (4,'Dave',3,65000),(5,'Eve',2,70000);\n\nCREATE TABLE departments (\n  id INTEGER, dept_name TEXT, location TEXT\n);\nINSERT INTO departments VALUES\n  (1,'Engineering','SF'),(2,'Marketing','NY'),(3,'Sales','Chicago');", "solution": "SELECT name, salary,\n  (SELECT AVG(salary) FROM employees e2 WHERE e2.dept_id = e.dept_id) AS dept_avg\nFROM employees e\nORDER BY name", "kw": ["AVG"], "ordered": false, "skip": ["c15", "c55"]},
+  {"id": "window-functions", "label": "Window functions", "prompt": "Rank each athlete within their country by medal count (highest first). Return name, country, medals, and country_rank.", "schema": "CREATE TABLE athletes (\n  name TEXT, country TEXT, medals INTEGER\n);\nINSERT INTO athletes VALUES\n  ('Alice','USA',8),('Bob','UK',6),('Carol','USA',9),\n  ('Dave','Canada',5),('Eve','UK',7),('Frank','Canada',4);", "solution": "SELECT name, country, medals,\n  ROW_NUMBER() OVER (PARTITION BY country ORDER BY medals DESC) AS country_rank\nFROM athletes\nORDER BY country, medals DESC", "kw": ["ROW_NUMBER", "OVER", "PARTITION BY"], "ordered": true, "skip": ["c17"]},
+  {"id": "string-date", "label": "Dates", "prompt": "Extract the year and month from each event's date. Return name, year (as text like '2024'), and month (as text like '03'), ordered by event_date.", "schema": "CREATE TABLE events (\n  id INTEGER, name TEXT, event_date TEXT\n);\nINSERT INTO events VALUES\n  (1,'Launch','2024-03-15'),\n  (2,'Conference','2024-07-22'),\n  (3,'Review','2024-11-08'),\n  (4,'Demo','2025-01-30');", "solution": "SELECT name,\n  strftime('%Y', event_date) AS year,\n  strftime('%m', event_date) AS month\nFROM events\nORDER BY event_date", "kw": ["strftime"], "ordered": true, "skip": ["c14"]}
+];
+function placeTables(q) {
+  const out = [], re = /CREATE\s+TABLE\s+(\w+)\s*\(([^;]*?)\)\s*;/gi;
+  let m;
+  while ((m = re.exec(q.schema))) out.push({ name: m[1], cols: m[2].split(",").map(p => p.trim().split(/\s+/)[0]).filter(Boolean) });
+  return out;
+}
+function placeSame(a, b, ordered) {
+  if (!a || !b || a.columns.length !== b.columns.length || a.values.length !== b.values.length) return false;
+  const sig = r => r.map(v => v === null || v === undefined ? "\u0000NULL" : typeof v === "number" ? String(Math.round(v * 1e6) / 1e6) : String(v).trim().toLowerCase()).join("\u0001");
+  const x = a.values.map(sig), y = b.values.map(sig);
+  if (!ordered) { x.sort(); y.sort(); }
+  return x.every((v, i) => v === y[i]);
+}
+function placeGrade(q, sql) {
+  if (!sql.trim()) return { st: "skipped", missing: [] };
+  let mine;
+  try { mine = sqlrunner.exec(sql, q.schema); } catch (e) { return { st: "error", missing: [] }; }
+  const want = sqlrunner.exec(q.solution, q.schema);
+  const up = sql.toUpperCase().replace(/\s+/g, " ");
+  const missing = q.kw.filter(k => !up.includes(k.toUpperCase()));
+  if (!placeSame(mine, want, q.ordered)) return { st: "wrong", missing };
+  return { st: missing.length ? "hardcoded" : "right", missing };
+}
+const PLACE_NOTE = { right: "right", hardcoded: "right rows", wrong: "not yet", error: "did not run", skipped: "skipped" };
+function placeSkippable(passed) {
+  return conceptOrder.filter(c => !isDone(c) && PLACE.some(q => passed.includes(q.id) && q.skip.includes(c)));
+}
+function drawPlaceResults() {
+  const P = UI.place;
+  const passed = P.res.filter(r => r.st === "right").map(r => r.id);
+  if (!P.saved) { PROG.placed = { taken: dayKey(Date.now()), passed }; writeProgress(); P.saved = true; }
+  const skip = placeSkippable(passed);
+  let h = '<div class="stack" style="gap:0"><span class="eyebrow">Placement check</span><h1>' + passed.length + " of " + PLACE.length + " skills</h1></div>";
+  h += '<section class="card" style="padding:12px 14px 6px"><span class="h3" style="display:block;padding-bottom:4px">By skill</span>' + PLACE.map((q, k) => {
+    const r = P.res[k] || { st: "skipped", missing: [] }, ok = r.st === "right";
+    const why = r.st === "hardcoded" ? '<span class="muted" style="display:block;font-weight:600">Right rows, but it did not use ' + esc(r.missing.join(", ")) + ". Counted as not yet.</span>" : "";
+    return '<div class="prow"><span class="mark ' + (ok ? "done" : "miss") + '" aria-hidden="true">' + (ok ? "✓" : "") + '</span><span class="nm">' + esc(q.label) + why + '</span><span class="nt">' + PLACE_NOTE[r.st] + "</span></div>";
+  }).join("") + "</section>";
+  if (skip.length) {
+    h += '<section class="card pad stack"><span class="h3">You can skip ' + skip.length + (skip.length === 1 ? " lesson" : " lessons") + '</span><span class="muted">' + skip.map(c => esc(concept(c).name)).join(" · ") +
+      '</span><span class="label">They are marked done and come back once in review, so nothing is lost.</span></section>';
+  } else {
+    h += '<section class="card pad"><span class="muted">' + (passed.length ? "The lessons for the skills you passed are already done." : "Start at the top. Every lesson is worth your time.") + "</span></section>";
+  }
+  h += '<button type="button" class="small-pill" data-pl-again>Take it again</button>';
+  view().innerHTML = h;
+  if (skip.length) dock('<button type="button" class="soft" data-pl-home>Not now</button><button type="button" class="go gloss" data-primary data-pl-skip-lessons><small>' + passed.length + " skills passed</small><b>Skip " + skip.length + (skip.length === 1 ? " lesson" : " lessons") + "</b></button>");
+  else dock(continueButton());
+  const sk = $("[data-pl-skip-lessons]");
+  if (sk) sk.addEventListener("click", () => { skip.forEach(c => sched.hold(c)); writeProgress(); UI.place = null; say(skip.length + " lessons marked done."); go("#/"); });
+  const hm = $("[data-pl-home]");
+  if (hm) hm.addEventListener("click", () => { UI.place = null; go("#/"); });
+  $("[data-pl-again]").addEventListener("click", () => { UI.place = { at: 0, res: [] }; views.place(); });
+  wireCommon();
+}
+
 /* ============ 8. views ============ */
 const view = () => $("#view");
 function palBtn() { return '<button type="button" class="xbtn" data-palette aria-label="Colors" aria-expanded="' + !!UI.paletteOpen + '" aria-controls="palette">' + ICON.palette + "</button>"; }
@@ -1614,6 +1688,7 @@ const views = {
     setTop('<span class="brand">' + esc(COURSE.app || "sql_kit") + "</span>" + palBtn() + '<button type="button" class="pill" data-go="#/notes">' + ICON.search + "Notes</button>");
     const nxt = nextConcept();
     let h = storyCard() + heroCard();
+    if (!lessonsDone() && !PROG.placed) h += '<button type="button" class="tilebtn warm press" data-go="#/place"><span class="t-k">Know some SQL already?</span><span class="t-n">Take the ' + PLACE.length + '-question placement check</span><span class="t-s">Pass a skill and skip its lessons</span></button>';
     /* All lessons */
     h += '<section class="card raised">' + rowHead("units", UI.unitsOpen, ICON.path, "All lessons", lessonsDone() + " of " + conceptOrder.length + " done · " + COURSE.units.length + " units",
       '<span class="mini" aria-hidden="true"><i style="width:' + kitPct() + '%"></i></span>') + '<div class="rowbody" id="row-units"' + (UI.unitsOpen ? "" : " hidden") + ">" + statTiles() + kitBar() +
@@ -1640,7 +1715,8 @@ const views = {
     h += '<section class="card raised">' + rowHead("practice", UI.practiceOpen, ICON.play, "Practice", "Queries, Free Lab, goal, claims") +
       '<div class="rowbody" id="row-practice"' + (UI.practiceOpen ? "" : " hidden") + '><div class="grid2">' +
       '<button type="button" class="tilebtn press" data-write><span class="t-k">Quick practice</span><span class="t-n">Write 8 queries</span><span class="t-s">Real SQL on sample tables</span></button>' +
-      '<button type="button" class="tilebtn press" data-go="#/lab"><span class="t-k">Free Lab</span><span class="t-n">Write any query</span><span class="t-s">Every sample table listed for you</span></button>' + capTile + claimTile() +
+      '<button type="button" class="tilebtn press" data-go="#/lab"><span class="t-k">Free Lab</span><span class="t-n">Write any query</span><span class="t-s">Every sample table listed for you</span></button>' +
+      '<button type="button" class="tilebtn press" data-go="#/place"><span class="t-k">Placement check</span><span class="t-n">' + PLACE.length + ' questions</span><span class="t-s">' + (PROG.placed ? 'Taken ' + esc(PROG.placed.taken) + ' · ' + PROG.placed.passed.length + '/' + PLACE.length + ' passed' : 'Skip what you already know') + '</span></button>' + capTile + claimTile() +
       (t ? '<button type="button" class="tilebtn warm wide press" data-term="' + esc(t.term) + '"><span class="t-k">Term of the day</span><span class="t-n">' + esc(t.term) + '</span><span class="t-s">' + esc(t.def) + "</span></button>" : "") +
       "</div></div></section>";
     /* More */
@@ -1770,6 +1846,48 @@ const views = {
     dock('<button type="button" class="soft" data-lab-clear>Clear</button><button type="button" class="go gloss" data-primary data-lab-run>Run</button>');
     $("[data-lab-run]").addEventListener("click", runLab);
     $("[data-lab-clear]").addEventListener("click", () => { ed.ta.value = ""; UI.labSql = ""; ed.setNames(labNames("")); $("#labOut").innerHTML = ""; ed.ta.focus(); });
+    wireCommon();
+  },
+  place() {
+    setTop(backPill("Home", "#/") + '<span class="top-title">Placement check</span>');
+    sqlrunner.load();
+    const P = UI.place || (UI.place = { at: 0, res: [] });
+    if (P.at >= PLACE.length) return drawPlaceResults();
+    const q = PLACE[P.at], tabs = placeTables(q), last = P.at === PLACE.length - 1;
+    let h = '<div class="stack" style="gap:0"><span class="eyebrow">Question ' + (P.at + 1) + " of " + PLACE.length + "</span><h1>" + esc(q.label) + "</h1></div>";
+    if (P.at === 0) h += '<p class="muted" style="margin:0">One question per skill, no feedback until the end. Pass a skill and you can skip its lessons. Not sure? Skip it.</p>';
+    h += '<section class="card pad stack"><p style="margin:0;font-size:15px">' + esc(q.prompt) + "</p>" +
+      tabs.map(t => '<span class="label" style="font-family:var(--mono)">' + esc(t.name) + ": " + t.cols.map(esc).join(", ") + "</span>").join("") +
+      '<button type="button" class="small-pill" data-pl-data aria-expanded="' + !!P.showData + '" style="align-self:flex-start">' + (P.showData ? "Hide data" : "Show data") + '</button><div id="plData" class="out"></div></section>' +
+      '<div id="plEd" class="stack"></div><div class="out" id="plOut" aria-live="polite"></div>';
+    view().innerHTML = h;
+    const names = [];
+    tabs.forEach(t => [t.name].concat(t.cols).forEach(n => { if (!names.includes(n)) names.push(n); }));
+    const ed = sqlEditor($("#plEd"), [], () => { P.draft = ed.ta.value; }, submit, P.draft || "");
+    ed.setNames(names);
+    async function showData() {
+      const box = $("#plData");
+      if (!P.showData) { box.innerHTML = ""; return; }
+      await sqlrunner.load();
+      if (!sqlrunner.engine) { box.innerHTML = '<div class="err">The SQL engine did not load. Check your connection and try again.</div>'; return; }
+      box.innerHTML = tabs.map(t => sqlrunner.tableHtml(sqlrunner.exec("SELECT * FROM " + t.name, q.schema), t.name)).join("");
+    }
+    async function submit() {
+      const sql = ed.ta.value;
+      if (sql.trim()) {
+        await sqlrunner.load();
+        if (!sqlrunner.engine) { $("#plOut").innerHTML = '<div class="err">The SQL engine did not load. Check your connection and try again.</div>'; return; }
+      }
+      P.res[P.at] = Object.assign({ id: q.id }, placeGrade(q, sql));
+      P.at++; P.draft = ""; P.showData = false;
+      views.place();
+      window.scrollTo(0, 0);
+    }
+    $("[data-pl-data]").addEventListener("click", () => { P.draft = ed.ta.value; P.showData = !P.showData; $("[data-pl-data]").textContent = P.showData ? "Hide data" : "Show data"; $("[data-pl-data]").setAttribute("aria-expanded", P.showData); showData(); });
+    showData();
+    dock('<button type="button" class="soft" data-pl-pass>Skip</button><button type="button" class="go gloss" data-primary data-pl-next><small>' + (last ? "Last question" : "No feedback yet") + "</small><b>" + (last ? "Finish" : "Next") + "</b></button>");
+    $("[data-pl-next]").addEventListener("click", submit);
+    $("[data-pl-pass]").addEventListener("click", () => { ed.ta.value = ""; submit(); });
     wireCommon();
   },
   capstone() {
@@ -2090,17 +2208,18 @@ function wireCommon() {
 
 /* ============ 9. router + keyboard ============ */
 let CURRENT = "home";
-const TITLES = { home: "Home", notes: "Notes", session: "Lesson", done: "Complete", lab: "Free Lab", capstone: "Goal", claims: "Check the Claim", progress: "Progress", achievements: "Achievements", mydata: "My data" };
+const TITLES = { place: "Placement check", home: "Home", notes: "Notes", session: "Lesson", done: "Complete", lab: "Free Lab", capstone: "Goal", claims: "Check the Claim", progress: "Progress", achievements: "Achievements", mydata: "My data" };
 function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
 function route() {
   if (!COURSE) { views.missing(); return; }
   const parts = (location.hash || "#/").replace(/^#\/?/, "").split("/");
   const head = parts[0] || "";
   if (head === "unit" && parts[1]) { UI.unitsOpen = true; UI.openUnit[parts[1]] = true; }
-  CURRENT = ({ "": "home", unit: "home", notes: "notes", session: "session", done: "done", lab: "lab", capstone: "capstone", claims: "claims", progress: "progress", achievements: "achievements", mydata: "mydata" })[head] || "home";
+  CURRENT = ({ "": "home", unit: "home", notes: "notes", session: "session", done: "done", lab: "lab", place: "place", capstone: "capstone", claims: "claims", progress: "progress", achievements: "achievements", mydata: "mydata" })[head] || "home";
   if (CURRENT !== "session" && UI.paletteBefore !== null) { UI.paletteOpen = UI.paletteBefore; UI.paletteBefore = null; }
   if (CURRENT !== "progress") UI.resetArm = false;
   if (CURRENT !== "mydata") UI.csv = null;
+  if (CURRENT !== "place" && UI.place && UI.place.at >= PLACE.length) UI.place = null;   /* a finished check starts fresh next time */
   if (CURRENT === "notes") views.notes(parts[1]);
   else views[CURRENT]();
   document.title = "sql_kit · " + (CURRENT === "session" && RUN ? RUN.title : TITLES[CURRENT]);
@@ -2197,6 +2316,6 @@ document.addEventListener("keydown", e => {
 window.addEventListener("hashchange", route);
 route();
 </script>
-<script src="../assets/apk-account.js?v=2" defer></script>
+<script src="../assets/apk-account.js?v=3" defer></script>
 </body>
 </html>

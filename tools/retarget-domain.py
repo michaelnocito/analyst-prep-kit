@@ -43,7 +43,6 @@ REPOS = [
     "sql-trail",
     "draw-lab",
     "migration-toolkit",
-    "prep-loop",
     "excel-interview",
     "playtest-tracker",
 ]
