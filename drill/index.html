@@ -322,7 +322,7 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
   const RUNG = 'apk-sql-drill-rung-';                 /* kept from v1: last drill opened per track, synced */
   const BREAK_END = 'apk-sql-drill-break-end', BREAK_MINS = 'apk-sql-drill-break-mins';
 
-  /* ── Tracks (units). Ladder files are the content; n must match LADDER.drills.length (tests check). ── */
+  /* ── Tracks (units). Ladder files are the content; n must match LAD.drills.length (tests check). ── */
   const TRACKS = [
     { id: 'music-country', name: 'Country gems', files: ['data.js?v=2', 'drills.js?v=3'], n: 13, spot: 0,
       ask: 'Which country artists hold the biggest audience, and which decades do they come from?' },
@@ -477,7 +477,7 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
   const spot = k => `<span class="spot" aria-hidden="true"><svg viewBox="0 0 64 64">${SPOTS[k]}</svg></span>`;
 
   /* ── Database ── */
-  let db = null, LADDER = null, GRAIN = {}, SCHEMA_INFO = [];
+  let db = null, LAD = null, GRAIN = {}, SCHEMA_INFO = [];
   function loadScript(src) {
     return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('could not load ' + src)); document.head.appendChild(s); });
   }
@@ -612,8 +612,8 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
   const ITEMS = {};
   function itemFor(i) {
     if (ITEMS[i]) return ITEMS[i];
-    const d = LADDER.drills[i];
-    const src = stripSql(d.sql), prevSrc = i > 0 ? stripSql(LADDER.drills[i - 1].sql) : '';
+    const d = LAD.drills[i];
+    const src = stripSql(d.sql), prevSrc = i > 0 ? stripSql(LAD.drills[i - 1].sql) : '';
     const expected = execLast(d.sql);
     const ordered = hasOrder(src);
     const tiles = buildTiles(src, prevSrc);
@@ -710,7 +710,7 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
   const ui = { screen: 'loading', back: 'home', i: 0, misses: 0, fb: null, lastRes: null, explain: false,
                blkOrder: [], blk: [], fillv: [], draft: '', paletteOpen: true, allOpen: false, moreOpen: false, aboutOpen: false,
                attemptNo: 0, drillSecs: 0, usedDecoy: null, tq: '', chal: null, mdraft: '', mres: null, mfb: null, csv: null, resetArm: false, finished: null };
-  const L = () => LADDER.drills[ui.i];
+  const L = () => LAD.drills[ui.i];
   const nextIdx = () => { for (let k = 0; k < TR.n; k++) if (!doneIn(SLUG).includes(k)) return k; return -1; };
 
   /* ── Timer: active time from question shown to each Check; hidden time skipped ── */
@@ -794,7 +794,7 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
   const dockGo = (label, act, extra) => `<button class="go gloss" data-act="${act}"${extra || ''}><span>${esc(label)}</span></button>`;
   function drillTop() {
     const dn = doneIn(SLUG);
-    return `<button class="xbtn" data-act="quit" aria-label="Quit drill">${IC.x}</button><div class="steps" aria-hidden="true">${LADDER.drills.map((_, k) => `<span class="${k === ui.i ? 'c' : dn.includes(k) ? 'f' : ''}"></span>`).join('')}</div><span class="count" aria-label="Drill ${ui.i + 1} of ${TR.n}">${ui.i + 1}/${TR.n}</span>${palBtn()}`;
+    return `<button class="xbtn" data-act="quit" aria-label="Quit drill">${IC.x}</button><div class="steps" aria-hidden="true">${LAD.drills.map((_, k) => `<span class="${k === ui.i ? 'c' : dn.includes(k) ? 'f' : ''}"></span>`).join('')}</div><span class="count" aria-label="Drill ${ui.i + 1} of ${TR.n}">${ui.i + 1}/${TR.n}</span>${palBtn()}`;
   }
   function tableHTML(cols, rows) {
     return `<table class="sheet"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(v => v === null || v === undefined ? '<td class="null">NULL</td>' : `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -830,7 +830,7 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
     const units = TRACKS.map((t, k) => {
       const d = doneIn(t.id).length;
       if (t.id !== SLUG) return `<div class="unit"><div class="uhead"><b>${k + 1}. ${esc(t.name)}</b><span>${d}/${t.n}</span></div><a class="lrow" href="?ladder=${t.id}"><span class="mark ${d >= t.n ? 'done' : 'todo'}" aria-hidden="true">${d >= t.n ? IC.check : ''}</span><span class="grow">Switch to this track</span>${IC.chev}</a></div>`;
-      return `<div class="unit"><div class="uhead"><b>${k + 1}. ${esc(t.name)} · open now</b><span>${d}/${t.n}</span></div>${LADDER.drills.map((x, i) => {
+      return `<div class="unit"><div class="uhead"><b>${k + 1}. ${esc(t.name)} · open now</b><span>${d}/${t.n}</span></div>${LAD.drills.map((x, i) => {
         const done = dn.includes(i), nx = i === n;
         return `<button class="lrow" data-act="open" data-i="${i}"><span class="mark ${done ? 'done' : nx ? 'next' : 'todo'}" aria-hidden="true">${done ? IC.check : ''}</span><span class="grow">Drill ${i + 1} · ${esc(x.adds)}<span class="sr-only">${done ? ' (done)' : nx ? ' (next)' : ''}</span></span></button>`;
       }).join('')}</div>`;
@@ -841,7 +841,7 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
       <div class="card hero raised press" data-act="continue">
         <div class="htext">
           <div class="chips"><span class="hchip">${all ? 'Complete' : `Drill ${n + 1} of ${TR.n}`}</span><span class="hchip unit">${esc(TR.name)}</span></div>
-          <h1 tabindex="-1">${all ? 'Track complete' : esc(LADDER.drills[n].adds)}</h1>
+          <h1 tabindex="-1">${all ? 'Track complete' : esc(LAD.drills[n].adds)}</h1>
         </div>
         <span class="arrow gloss" aria-hidden="true">${IC.arrow}</span>
       </div>
@@ -864,10 +864,10 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
         <button class="rowbtn press" data-act="toggleAbout" aria-expanded="${ui.aboutOpen}" aria-controls="aboutBody"><span class="rowicon" aria-hidden="true">${IC.info}</span><span class="rowtext"><span>About</span><small>Version ${VERSION}, how it works, links</small></span>${IC.chev}</button>
         <div class="rowbody" id="aboutBody"${ui.aboutOpen ? '' : ' hidden'}>
           <p style="margin:0;font-size:14px">Each drill is the query you just wrote plus one new thing. Build it from blocks, fill the blanks or type it. Your query runs on real data in your browser and is checked on the rows it returns.</p>
-          ${LADDER.blurb ? `<p style="margin:0;font-size:14px"><b>${esc(TR.name)}:</b> ${esc(LADDER.blurb)}</p>` : ''}
+          ${LAD.blurb ? `<p style="margin:0;font-size:14px"><b>${esc(TR.name)}:</b> ${esc(LAD.blurb)}</p>` : ''}
           <p class="ver">v${VERSION} · Runs on SQLite (sql.js)<br>Art: Open Peeps by Pablo Stanley (CC0)</p>
           <footer class="foot">
-            ${LADDER.footnote ? `<p>${LADDER.footnote}</p>` : ''}
+            ${LAD.footnote ? `<p>${LAD.footnote}</p>` : ''}
             <p>Reading works better after writing: <a href="../guides/sql-aliasing/">Aliases</a> · <a href="../guides/sql-joins/">JOINs</a> · <a href="../guides/sql-count-function/">COUNT</a> · <a href="../guides/sql-case-expression/">CASE</a> · <a href="../guides/sql-teaching-comments/">Commenting SQL</a></p>
             <p>Part of the <a href="../">Analyst Prep Kit</a> · <a href="../sql/">Full SQL kit</a> · <a href="../privacy.html">Privacy</a></p>
           </footer>
@@ -933,12 +933,12 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
 
   function doneView() {
     const res = save.res.filter(r => r.track_id === SLUG);
-    const secs = TR.n ? LADDER.drills.reduce((s, _, i) => { const r = res.filter(x => x.drill_number === i + 1).pop(); return s + (r ? r.time_spent_seconds : 0); }, 0) : 0;
+    const secs = TR.n ? LAD.drills.reduce((s, _, i) => { const r = res.filter(x => x.drill_number === i + 1).pop(); return s + (r ? r.time_spent_seconds : 0); }, 0) : 0;
     const nextT = TRACKS.find((t, k) => k > TI && !trackDone(t)) || TRACKS.find(t => !trackDone(t) && t.id !== SLUG);
     const body = `<div class="donebadge gloss">${face('happy', 84)}</div><h1 tabindex="-1" class="center">${esc(TR.name)}: done</h1>
       <p class="center" style="margin:0;font-weight:700">${esc(STORY.doneLine)}</p>
       <div class="tiles3"><div class="stat"><b>${doneIn(SLUG).length}/${TR.n}</b><span>Drills</span></div><div class="stat"><b>${firstIn(SLUG).length}</b><span>First try</span></div><div class="stat"><b>${Math.round(secs / 60)} min</b><span>Time</span></div></div>
-      <div class="card pad">${LADDER.drills.map((x, i) => `<div class="lrow" style="cursor:default"><span class="mark ${doneIn(SLUG).includes(i) ? 'done' : 'todo'}" aria-hidden="true">${doneIn(SLUG).includes(i) ? IC.check : ''}</span><span class="grow">${i + 1}. ${esc(x.adds)}</span></div>`).join('')}</div>
+      <div class="card pad">${LAD.drills.map((x, i) => `<div class="lrow" style="cursor:default"><span class="mark ${doneIn(SLUG).includes(i) ? 'done' : 'todo'}" aria-hidden="true">${doneIn(SLUG).includes(i) ? IC.check : ''}</span><span class="grow">${i + 1}. ${esc(x.adds)}</span></div>`).join('')}</div>
       ${nextT ? `<a class="card hero raised press" href="?ladder=${nextT.id}" style="text-decoration:none;color:inherit">${spot(nextT.spot)}<span class="htext"><span class="eyebrow">Next in the story</span><b style="font-family:var(--round);font-weight:400;font-size:20px">${esc(nextT.name)}</b><span class="label">“${esc(nextT.ask)}”</span></span>${IC.chev}</a>` : ''}`;
     const dock = nextT ? `<button class="soft" data-act="home">Home</button><a class="go gloss" href="?ladder=${nextT.id}"><span>Next track</span></a>` : dockGo('Home', 'home');
     return [backTop('Summary'), body, dock, ''];
@@ -1202,14 +1202,18 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
   /* ── Boot ── */
   applyLook();
   render();
-  Promise.all([TR.files.reduce((p, f) => p.then(() => loadScript(f)), Promise.resolve()), window.initSqlJs({ locateFile: f => SQL_CDN + f })])
+  /* Never hang on the loading line: after 25 seconds say what failed and offer Reload. */
+  const timeout = new Promise((ok, no) => setTimeout(() => no(new Error('The SQL engine took too long to start.')), 25000));
+  const engine = () => window.initSqlJs ? window.initSqlJs({ locateFile: f => SQL_CDN + f }) : Promise.reject(new Error('The SQL engine did not load.'));
+  Promise.race([Promise.all([TR.files.reduce((p, f) => p.then(() => loadScript(f)), Promise.resolve()), engine()]), timeout])
     .then(([, SQL]) => {
       SQLlib = SQL;
       /* The ladder files declare SCHEMA, DATA and LADDER with const at the top level of a classic script. */
       /* global SCHEMA, DATA, LADDER */
-      const S = (0, eval)('typeof SCHEMA !== "undefined" ? {SCHEMA, DATA, LADDER} : null');
+      /* eslint-disable-next-line no-undef */
+      const S = typeof SCHEMA !== 'undefined' && typeof LADDER !== 'undefined' ? { SCHEMA, DATA, LADDER } : null;
       if (!S) throw new Error('The track files are missing.');
-      LADDER = S.LADDER; GRAIN = LADDER.grain || {};
+      LAD = S.LADDER; GRAIN = LAD.grain || {};
       db = new SQL.Database(); db.run(S.SCHEMA);
       for (const t in S.DATA) {
         const { cols, rows } = S.DATA[t];
