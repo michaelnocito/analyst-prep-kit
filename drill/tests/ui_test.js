@@ -113,6 +113,11 @@ const noSide=p=>p.evaluate(()=>document.documentElement.scrollWidth<=document.do
  await p.click('[data-s="progress"]');await p.click('[data-act="reset"]');ok('reset needs a second tap',Object.keys((await save(p)).done).length>0);
  await p.click('[data-act="reset"]');ok('reset clears progress',Object.keys((await save(p)).done).length===0);
  console.log('page errors:',p.errs.filter(e=>!/sign-in/.test(e)));await p.context().close();
+ p=await mk(b);await p.goto('http://localhost:8765/drill/?ladder=steam');await ready(p);await p.click('.hero');await p.waitForSelector('.prompt');
+ await p.goto('http://localhost:8765/drill/');await p.waitForSelector('.trk');ok('landing page is the picker',(await p.$$('.trk')).length===6);
+ ok('landing shows Continue when there is progress',!!(await p.$('main .hero'))&&(await p.textContent('#dock')).includes('Continue'));
+ await p.click('#dock .go');await p.waitForSelector('.prompt');ok('Continue opens the next drill',(await p.textContent('main .eyebrow')).includes('Drill 1'));
+ await p.context().close();
  // finish a track: healthcare via Type
  p=await mk(b);await p.goto('http://localhost:8765/drill/?ladder=healthcare');await ready(p);
  await p.click('.hero');await p.waitForSelector('.prompt');await p.click('[data-m="type"]');

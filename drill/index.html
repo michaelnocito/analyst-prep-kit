@@ -406,6 +406,7 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
     return saved && trackIx(saved) >= 0 ? saved : TRACKS[0].id;
   }
   const PICKED = !!(new URLSearchParams(location.search).get('ladder') || new URLSearchParams(location.search).get('track') || trackIx(location.hash.slice(1)) >= 0 || trackIx(lsGet(TRACK_KEY) || '') >= 0);
+  const FROM_URL = !!(new URLSearchParams(location.search).get('ladder') || new URLSearchParams(location.search).get('track') || trackIx(location.hash.slice(1)) >= 0);
   const SLUG = chooseTrack();
   /* A #track link (used where query strings do not pass, such as a preview) reloads into that track. */
   window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (trackIx(h) < 0) return; lsSet(TRACK_KEY, h); if (h !== SLUG) location.reload(); else if (ui.screen === 'pick') go('home'); });
@@ -952,10 +953,13 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
     return [backTop('Summary'), body, dock, ''];
   }
   function pickView() {
-    const body = `<h1 tabindex="-1">Pick a track</h1><p class="label" style="margin:0">Six real projects. Each track is one business question, answered one query at a time. Your progress in each track is kept when you switch.</p>
+    const body = `<h1 tabindex="-1">Pick a track</h1><p class="label" style="margin:0">Six real projects. Each track is one business question, answered one query at a time. Your progress in each track is kept when you switch.</p><!--resume-->
       ${TRACKS.map(t => { const d = doneIn(t.id).length; return `<a class="card trk raised press${t.id === SLUG && PICKED ? ' on' : ''}" href="?ladder=${t.id}" data-pick="${t.id}">${spot(t.spot)}<span class="htext"><b>${esc(t.name)}</b><span style="font-size:14px;font-weight:700">“${esc(t.ask)}”</span><span class="label">${t.n} drills${d ? ` · ${d} done` : ''}${t.id === SLUG && PICKED ? ' · open now' : ''}</span></span>${IC.chev}</a>`; }).join('')}`;
-    const top = PICKED ? backTop('Tracks') : `<div class="brand">SQL Drill</div>${palBtn()}`;
-    return [top, body, PICKED ? dockGo('Back', 'back') : '', ''];
+    const top = `<div class="brand">SQL Drill</div>${palBtn()}`;
+    const resume = PICKED && (doneIn(SLUG).length || lsGet(RUNG + SLUG) != null);
+    const n = nextIdx();
+    const card = resume ? `<div class="card hero raised press" data-act="continue"><div class="htext"><div class="chips"><span class="hchip">${n < 0 ? 'Complete' : `Drill ${n + 1} of ${TR.n}`}</span><span class="hchip unit">${esc(TR.name)}</span></div><h1>${n < 0 ? 'See your summary' : esc(LAD.drills[n].adds)}</h1></div><span class="arrow gloss" aria-hidden="true">${IC.arrow}</span></div><span class="label">Or pick a track</span>` : '';
+    return [top, body.replace('<!--resume-->', card), resume ? dockGo(n < 0 ? 'See summary' : 'Continue', 'continue') : '', ''];
   }
   function tablesView() {
     const q = ui.tq.trim().toLowerCase();
@@ -1235,7 +1239,8 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
         db.run('BEGIN'); rows.forEach(r => { st.run(r); st.reset(); }); db.run('COMMIT'); st.free();
       }
       SCHEMA_INFO = readSchema();
-      ui.screen = PICKED ? 'home' : 'pick';
+      /* The landing page is the track picker; a ?ladder= or #track link goes straight to that track. */
+      ui.screen = FROM_URL ? 'home' : 'pick';
       window.__drill = { itemFor, compare, tryRun, TRACKS, SLUG, get save() { return save; }, ui, stripSql };
       render();
     })
