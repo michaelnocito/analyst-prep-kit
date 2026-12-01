@@ -37,11 +37,11 @@ Grounded in standard software-QA lenses (so it stays meaningful, not box-ticking
 5. **Stats** — open 2–3 lessons: **charts render** (NOT blank — known Chart.js canvas-timing risk).
 6. **Power BI** — *DAX Lab* opens; **🧭 Workspace** works; nav routes cleanly (different router under the hood).
 7. **Interview** — answer one behavioral question (rate-the-answer / multiple-choice flow).
-8. **Simulator** — paste your API key → submit → a **manager review comes back** (live Claude API).
+8. **Project Studio** — start a project → finish Scope → pick a plan → tick a Build step → **export the .md**. (The Job Simulator was archived 2026-12-01; /simulator/ redirects here.)
 9. **Final Exam** — start the exam → answer → **submit a section → score shows**; **Study Guide** sections expand, each with its **"📺 See it" visual**.
 
 ---
 
 ### Suggested order
-Excel → SQL → Python → Tableau → Stats → Power BI → Interview → Simulator → Final Exam.
+Excel → SQL → Python → Tableau → Stats → Power BI → Interview → Project Studio → Final Exam.
 A clean pass = all 6 shared checks ✅ + the kit-specific item ✅. Log any ❌/⚠️ as a `GR:` and I'll triage.

@@ -217,21 +217,6 @@ KITS = {
                    ("documenting-data-limitations", "Documenting data limitations"),
                    ("report-vs-analysis", "Report vs analysis")],
     },
-    "simulator": {
-        "h": "About the Associate Data Analyst Simulator",
-        "p": [
-            "A simulated first week as an associate data analyst at a fictional firm, DataBridge Analytics. Five days, ten assignments, each one reviewed the way a manager would review it.",
-            "The work is deliberately shaped like real work rather than like exercises: requests that arrive half specified, data that does not quite match what you were told, and the need to say what you did and why.",
-        ],
-        "units": ["Five simulated days", "Ten assignments with a business request behind each",
-                  "Manager review on every submission",
-                  "Practice at writing up a result for someone who is not an analyst"],
-        "guides": [("report-vs-analysis", "Report vs analysis"),
-                   ("defining-metrics", "Defining a metric"),
-                   ("documenting-data-limitations", "Documenting data limitations"),
-                   ("technical-tenacity", "Technical tenacity"),
-                   ("verify-ai-agent-work", "Verifying AI agent work")],
-    },
     "final": {
         "h": "About the Final Exam Kit",
         "p": [

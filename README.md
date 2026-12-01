@@ -17,9 +17,8 @@ A free, browser-based learning suite for breaking into data analytics. Twelve se
 | [Statistics](stats/) | Distributions, A/B testing, p-values, regression intuition | Interactive Distribution Lab |
 | [Power BI](powerbi/) | DAX, time intelligence, dashboard design, the Microsoft stack | Lesson-driven walkthroughs |
 | [Interview](interview/) | STAR, behavioral prep, the hard moments that decide the offer | Answer Builder with self-scoring |
-| [Associate Data Analyst Simulator](simulator/) | A simulated first week as an associate analyst — 10 real assignments with AI manager review | Live Claude-API manager feedback per task |
-| [Final Exam Kit](final/) | A 28-question final exam across all 7 subjects, plus a bare-basics study guide for each | Per-section score breakdown that points back to the kit you should revisit |
-| [Project Studio](projects/) | Scope, plan, build, and present a real portfolio project — the workflow analysts actually follow | Guided 4-phase builder with an exportable project doc |
+| [Final Exam Kit](final/) | A 12-lesson final review, two lessons per tool: Excel, SQL, Python, Tableau, statistics, Power BI | Graded answers on real data, with a goal project and Check the Claim |
+| [Project Studio](projects/) | Scope, plan, build, and present a real portfolio project, with two practice briefs: a dashboard spec and a data quality report | Guided 4-phase builder with an exportable project doc |
 
 ## How every lesson works
 
@@ -46,7 +45,6 @@ On top of that, the kits space your practice: concepts you rate as shaky come ba
 - One self-contained `index.html` per kit. No build step, no dependencies bundled in source.
 - Dark default with a light toggle. Theme is shared across kits (`localStorage` key `apk-theme`).
 - Per-kit progress is saved in `localStorage` so you can leave and come back.
-- The simulator's "manager review" uses the Claude API directly from your browser. Paste your own API key in the simulator's nav — it's stored only on your machine.
 
 ## Learn by playing
 
@@ -62,7 +60,7 @@ If you're prepping for an entry-level / associate analyst role from scratch:
 2. **Excel** — universally assumed
 3. **Statistics** — A/B testing and distributions come up in nearly every technical panel
 4. **Interview Kit** — the non-technical round that decides whether you get the offer
-5. **Associate Data Analyst Simulator** — once you have the tools, this is where you practice using them like a real analyst
+5. **Project Studio** — once you have the tools, build a portfolio project the way a working analyst would
 6. **Final Exam Kit** — pressure-test your knowledge end-to-end; the per-section score tells you exactly which kit to revisit
 7. **Python**, **Tableau**, **Power BI** — depth in whichever the role you're targeting actually uses
 

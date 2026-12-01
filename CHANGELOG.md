@@ -9,6 +9,25 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.5.0] — 2026-12-01 — Project Studio rebuilt, Job Simulator and Path archived
+- Project Studio rebuilt in the Candy design (v2.0.0): one task per screen
+  for Scope, Plan, Build and Present, Part 9 of Rio's story, and the same
+  save key, so projects started on the old page open as they were.
+- Two practice briefs ported from the Job Simulator: a dashboard spec and a
+  data quality report on a small fictional client export. Each has hints, a
+  self-check, a model answer and optional Claude feedback with your own key.
+- The optional Claude plan draft now uses the current Claude Opus model.
+- Job Simulator archived to 99_Archive/simulator/; /simulator/ redirects to
+  Project Studio. Removed from the hub, sitemap, README and SEO script.
+- SQL Path trial archived to 99_Archive/path/; /path/ redirects to the SQL
+  Drill.
+
+## [4.4.0] — 2026-12-01 — SQL kit: The Revenue Drop case
+- New Check the Claim case in the SQL kit, ported from the Job Simulator's
+  revenue-drop fire drill: five claims from a team chat checked against real
+  orders, graded instead of made-up numbers. Unlocks after Unit 4 (Joins).
+- Claim cards now name their own source (Station Herald, Team chat).
+
 ## [4.3.0] — 2026-12-01 — Final Exam rebuilt
 - Final Exam rebuilt in the Candy design as a 12-lesson review, two per
   tool: Excel, SQL, Python, Tableau, Stats and Power BI.

@@ -3,9 +3,9 @@
 Portfolio-project builder inside the Analyst Prep Kit. Scope → Plan → Build → Present, teaching the industry-standard analysis workflow (Ask → Prepare → Process → Analyze → Share → Act) with job-first tool guidance (Excel/SQL/Tableau core, Power BI/Python optional).
 
 - Live: https://michaelnocito.github.io/analyst-prep-kit/projects/
-- Source: `projects/index.html` (single-file, vanilla JS, GRAIN design system)
+- Source: `projects/index.html` (single-file, vanilla JS, Candy design N since v2.0.0; v1.121.0 GRAIN page in `99_Archive/projects/`)
 - State: `localStorage['apk-projects-v1']`
-- Current version: v1.121.0
+- Current version: v2.0.0 (2026-12-01): Candy rebuild, plus dashboard-spec and data-quality practice briefs ported from the archived Job Simulator
 
 ## ROADMAP
 
