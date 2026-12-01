@@ -9,6 +9,20 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.1.0] — 2026-12-01 — Stats kit rebuilt
+- Stats kit rebuilt in the Candy design: 30 lessons in 8 units, from kinds
+  of data and the mean to p-values and A/B tests. Learners write real Excel
+  stats formulas (AVERAGE, MEDIAN, STDEV.S, NORM.DIST, CORREL, T.TEST and
+  more), graded on the result on the practice sheets and a hidden variant.
+- Every lesson has an analogy, a Say it out loud prompt, write items in
+  Blocks, Fill and Type, and a Find the bug item. Adds a goal project
+  (Review the Test, 12 steps), Check the Claim (5 claims), Free Lab, My
+  data and Part 6 of Rio's story.
+- Progress in the old Stats kit does not carry over (new save key). The old
+  page is in 99_Archive/stats/.
+- Footer legal links are at least 24px tall on every page, and the first
+  screen of each kit fits short phones.
+
 ## [4.0.0] — 2026-12-01 — Python, Power BI and Tableau kits rebuilt
 - Python, Power BI and Tableau kits rebuilt in the Candy design, matching
   the Excel and SQL kits: 32, 30 and 30 lessons. Every lesson has an
