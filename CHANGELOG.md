@@ -9,6 +9,16 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.7.0] — 2026-12-01 — Quick checks on 12 SQL guides
+- 12 older SQL guides (aliasing, anti-joins, COUNT with CASE WHEN, COUNT,
+  CTEs, dates, duplicates, GROUP BY and HAVING, LIKE, running totals, CASE
+  segments, window functions) now have 3 quick checks each, placed in the
+  step they test. Every answer was run in SQLite or read from the guide's
+  own printed results.
+- Four of them gain a practice table: customers and orders on anti-joins,
+  orders on COUNT with CASE WHEN and on CASE segments, and sales on window
+  functions.
+
 ## [4.6.0] — 2026-12-01 — Quick checks on 12 Excel guides
 - 12 older Excel guides (SUMIFS, INDEX MATCH, the IF family, IFERROR, IFS,
   COUNT/COUNTA/COUNTBLANK, absolute references, band lookups, text

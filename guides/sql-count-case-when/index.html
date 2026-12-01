@@ -240,7 +240,8 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
 .scroll{border-radius:8px}.scroll table{margin:0}
 [hidden]{display:none!important}
 /* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
-</style>
+/* guide quick checks v1 (2026-12-01) */ .qc{margin:14px 0}.qc .check{border-top:0;padding-top:0}.step .peek,.qc .peek{margin:12px 0 4px}/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}</style>
+<!-- quick checks v1 -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a><div class="app">
@@ -264,7 +265,7 @@ INSERT INTO orders VALUES
 (107,4,60,'shipped'),(108,5,150,'cancelled');</code></pre></div>
   <p>Eight orders: five shipped, two cancelled, one pending. Total amount 1,050.</p>
 
-  <h2>The query</h2>
+  <div class="card pad qc"><details class="peek"><summary class="sumrow">See the orders table<span class="chev" aria-hidden="true">›</span></summary><div class="scroll"><table><tr><th>order_id</th><th>customer_id</th><th>amount</th><th>status</th></tr><tr><td>101</td><td>1</td><td>120</td><td>shipped</td></tr><tr><td>102</td><td>1</td><td>80</td><td>shipped</td></tr><tr><td>103</td><td>2</td><td>200</td><td>cancelled</td></tr><tr><td>104</td><td>2</td><td>50</td><td>shipped</td></tr><tr><td>105</td><td>3</td><td>300</td><td>shipped</td></tr><tr><td>106</td><td>4</td><td>90</td><td>pending</td></tr><tr><td>107</td><td>4</td><td>60</td><td>shipped</td></tr><tr><td>108</td><td>5</td><td>150</td><td>cancelled</td></tr></table></div></details></div><h2>The query</h2>
   <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT
   COUNT(*)                                          AS all_orders,
   COUNT(CASE WHEN status = 'shipped'   THEN 1 END)  AS shipped,
@@ -277,7 +278,7 @@ FROM orders;</code></pre></div>
   </table></div>
   <p>One pass over the table, four answers, and every one of them respects whatever <code>WHERE</code> clause you add later. That is the practical advantage over three separate queries: the filters can never drift apart.</p>
 
-  <h2>The ELSE that breaks it</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>What does <code>SUM(CASE WHEN status = 'shipped' THEN amount END)</code> return on this table?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">610</button><button type="button" class="opt" data-ok="0">1,050</button><button type="button" class="opt" data-ok="0">5</button></div><p class="why" role="status" hidden data-why="120 + 80 + 50 + 300 + 60 = 610. 1,050 is every order, and 5 is the count of shipped orders."></p></div></div><h2>The ELSE that breaks it</h2>
   <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>COUNT(CASE WHEN status = 'shipped' THEN 1 END)          -- 5, correct
 COUNT(CASE WHEN status = 'shipped' THEN 1 ELSE 0 END)   -- 8, wrong</code></pre></div>
   <p>A <code>CASE</code> with no matching <code>WHEN</code> and no <code>ELSE</code> returns NULL, and <code>COUNT</code> skips NULLs. Write <code>ELSE 0</code> and every row now produces a zero, which is a value, so <code>COUNT</code> counts all eight.</p>
@@ -294,7 +295,7 @@ COUNT(CASE WHEN status = 'shipped' THEN 1 ELSE 0 END)   -- 8, wrong</code></pre>
 
   <div class="note"><strong>The check that catches it.</strong> Your conditional counts should add up to the total, once every category is covered. Here 5 shipped plus 2 cancelled plus 1 pending equals 8. If a conditional count equals the total exactly, look for an <code>ELSE</code>.</div>
 
-  <h2>Rates, in the same query</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>What does <code>COUNT(CASE WHEN status = 'shipped' THEN 1 ELSE 0 END)</code> return?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">8</button><button type="button" class="opt" data-ok="0">5</button><button type="button" class="opt" data-ok="0">3</button></div><p class="why" role="status" hidden data-why="COUNT counts every non-NULL value, and 0 is a value. Drop the ELSE, or switch to SUM."></p></div></div><h2>Rates, in the same query</h2>
   <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT
   COUNT(*) AS orders,
   COUNT(CASE WHEN status = 'shipped' THEN 1 END) AS shipped,
@@ -305,7 +306,7 @@ FROM orders;
   <p>The <code>100.0</code> matters. In databases with integer division, <code>5 / 8</code> is 0, and the rate comes back as zero for every row. Multiply by a decimal first, or cast one side.</p>
   <p>Guard the denominator too. <code>COUNT(*)</code> cannot be zero when a row exists, but a conditional denominator can be, and a division by zero either errors or returns NULL depending on the engine. <code>NULLIF(denominator, 0)</code> makes the behaviour the same everywhere.</p>
 
-  <h2>Combined with GROUP BY</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>What does <code>100.0 * COUNT(CASE WHEN status = 'shipped' THEN 1 END) / COUNT(*)</code> return?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">62.5</button><button type="button" class="opt" data-ok="0">0.625</button><button type="button" class="opt" data-ok="0">62</button></div><p class="why" role="status" hidden data-why="5 shipped out of 8 orders is 62.5 percent. The 100.0 keeps the division from rounding to a whole number."></p></div></div><h2>Combined with GROUP BY</h2>
   <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT customer_id,
        COUNT(*) AS orders,
        COUNT(CASE WHEN status = 'shipped'   THEN 1 END) AS shipped,
@@ -433,5 +434,6 @@ addEventListener('hashchange',hash);hash();
   sync();
 })();
 </script>
+<script>/* guide quick check v1 */(()=>{document.querySelectorAll(".opts").forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));o.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const ok=b.dataset.ok==="1";k.forEach(x=>x.classList.remove("right","wrong"));b.classList.add(ok?"right":"wrong");const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?"Correct. "+w.dataset.why:"Not quite. Reread this step and try again."}})})();</script>
 </body>
 </html>

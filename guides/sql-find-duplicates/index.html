@@ -203,7 +203,8 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
 .scroll{border-radius:8px}.scroll table{margin:0}
 [hidden]{display:none!important}
 /* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
-</style>
+/* guide quick checks v1 (2026-12-01) */ .qc{margin:14px 0}.qc .check{border-top:0;padding-top:0}.step .peek,.qc .peek{margin:12px 0 4px}/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}</style>
+<!-- quick checks v1 -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a><div class="app">
@@ -351,7 +352,7 @@ FROM customers;</code></pre></div>
     <p>Fourteen rows, eleven distinct ids, so three rows are extra copies of something. This is the query I run on every table anyone hands me, before any join and before any report, because it takes about ten seconds and it changes what I trust. It does not tell you which rows are the copies. It tells you whether the hunt is needed at all, and 14 against 11 says yes.</p>
 
     <div class="note"><strong>Run the test on the join key especially.</strong> If you are about to join on <code>customer_id</code> and this table has 14 rows for 11 ids, the join will multiply rows and every count downstream will be quietly wrong. Ten seconds here saves an afternoon there.</div>
-  </div>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>The table has 14 rows and 11 distinct customer_id values. How many rows are extra copies?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">3</button><button type="button" class="opt" data-ok="0">11</button><button type="button" class="opt" data-ok="0">14</button></div><p class="why" role="status" hidden data-why="14 minus 11. That number is the target every later step should account for."></p></div></div>
 
   <div class="step card pad">
     <h2>3. List the duplicates with GROUP BY and HAVING</h2>
@@ -388,7 +389,7 @@ HAVING COUNT(*) > 1;</code></pre></div>
     </table></div>
 
     <p>Notice what changed. Customer 105 vanished from this result, because her two rows differ on city, so they never land in the same bucket. Say why the two queries disagree about 105, in your own words, before reading on. If you can explain it, you have the whole method: the <code>GROUP BY</code> list is your definition of duplicate, written as code.</p>
-  </div>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>Grouping by every column finds 103 but not 105. Why?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">105's two rows differ in one column</button><button type="button" class="opt" data-ok="0">105 has only one row</button><button type="button" class="opt" data-ok="0">HAVING skips the second group</button></div><p class="why" role="status" hidden data-why="105 has two rows, but one says Dallas and one says Fort Worth. Grouping by every column only finds exact copies."></p></div></div>
 
   <div class="step card pad">
     <h2>4. See the full duplicate rows, not just the summary</h2>
@@ -450,7 +451,7 @@ ORDER BY customer_id, copy_number;</code></pre></div>
     <p>Here is the fork on keep-versus-delete, because it is a real decision. Deleting extras makes the table clean but destroys the evidence, and if your keeper rule was wrong, the right row is gone. Marking extras keeps every row and adds a column that says which one the reports should use. Marking costs one column. Deleting costs the ability to change your mind. That is why working analysts mark first and delete rarely: filter reports to <code>copy_number = 1</code> and you get every benefit of the delete with none of the risk. Notice the marking rule is visible in the query: for 105, <code>ORDER BY signup_date</code> made the newer Fort Worth row the extra. If the business says newest wins, flip the order to <code>signup_date DESC</code> and the keeper flips too. The rule is code, so it can be reviewed and argued with.</p>
 
     <p>The window function family goes much further than this one trick, and <a href="../sql-window-functions/">window functions</a> walks through it properly. If you want the pattern in your fingers rather than your bookmarks, <a href="../../drill/">type the query yourself</a> a few times in the SQL Drill.</p>
-  </div>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>With <code>ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY signup_date)</code>, which rows do you keep?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">copy_number = 1</button><button type="button" class="opt" data-ok="0">copy_number &gt; 1</button><button type="button" class="opt" data-ok="0">The rows with the highest copy_number</button></div><p class="why" role="status" hidden data-why="Each customer_id restarts at 1, so 1 marks one keeper per customer and everything above 1 is an extra."></p></div></div>
 
   <div class="step card pad">
     <h2>6. The delete pattern, stated once, with the guard rails</h2>
@@ -679,5 +680,6 @@ addEventListener('hashchange',hash);hash();
   sync();
 })();
 </script>
+<script>/* guide quick check v1 */(()=>{document.querySelectorAll(".opts").forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));o.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const ok=b.dataset.ok==="1";k.forEach(x=>x.classList.remove("right","wrong"));b.classList.add(ok?"right":"wrong");const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?"Correct. "+w.dataset.why:"Not quite. Reread this step and try again."}})})();</script>
 </body>
 </html>

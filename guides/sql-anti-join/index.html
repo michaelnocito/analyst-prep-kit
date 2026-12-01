@@ -209,7 +209,8 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
 .scroll{border-radius:8px}.scroll table{margin:0}
 [hidden]{display:none!important}
 /* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
-</style>
+/* guide quick checks v1 (2026-12-01) */ .qc{margin:14px 0}.qc .check{border-top:0;padding-top:0}.step .peek,.qc .peek{margin:12px 0 4px}/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}</style>
+<!-- quick checks v1 -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a><div class="app">
@@ -269,7 +270,7 @@ INSERT INTO orders VALUES
   <p>Read the order rows and the answer is there. Customers 1, 2, 3, 5 and 8 appear. Customers 4, 6 and 7 do not, which is Diaz, Fowler and Grant. So the right answer to "who never ordered" is three people.</p>
   <p>One more thing to notice, because the whole page turns on it: order 108 has a <code>NULL</code> customer. A web form let it through, or an import dropped the key. This is not a contrived row. Lookup tables and foreign key columns in real warehouses hold <code>NULL</code> all the time.</p>
 
-  <h2>NOT EXISTS, the one to default to</h2>
+  <div class="card pad qc"><details class="peek"><summary class="sumrow">See the customers and orders tables<span class="chev" aria-hidden="true">›</span></summary><p class="eyebrow">customers</p><div class="scroll"><table><tr><th>customer_id</th><th>name</th><th>city</th></tr><tr><td>1</td><td>Alvarez</td><td>North</td></tr><tr><td>2</td><td>Brennan</td><td>North</td></tr><tr><td>3</td><td>Cho</td><td>South</td></tr><tr><td>4</td><td>Diaz</td><td>South</td></tr><tr><td>5</td><td>Ellis</td><td>North</td></tr><tr><td>6</td><td>Fowler</td><td>South</td></tr><tr><td>7</td><td>Grant</td><td>North</td></tr><tr><td>8</td><td>Hale</td><td>South</td></tr></table></div><p class="eyebrow">orders</p><div class="scroll"><table><tr><th>order_id</th><th>customer_id</th><th>amount</th><th>status</th></tr><tr><td>101</td><td>1</td><td>120</td><td>completed</td></tr><tr><td>102</td><td>1</td><td>80</td><td>completed</td></tr><tr><td>103</td><td>2</td><td>50</td><td>cancelled</td></tr><tr><td>104</td><td>3</td><td>300</td><td>completed</td></tr><tr><td>105</td><td>5</td><td>90</td><td>completed</td></tr><tr><td>106</td><td>5</td><td>40</td><td>cancelled</td></tr><tr><td>107</td><td>8</td><td>200</td><td>completed</td></tr><tr><td>108</td><td>NULL</td><td>60</td><td>completed</td></tr></table></div></details></div><h2>NOT EXISTS, the one to default to</h2>
   <p>Before the query: how many rows should this return?</p>
   <p>Three, as worked out above. <code>NOT EXISTS</code> gets it.</p>
   <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT c.name
@@ -282,7 +283,7 @@ WHERE NOT EXISTS (SELECT 1
   <p>The <code>SELECT 1</code> looks strange the first time. It is there because <code>EXISTS</code> never looks at what the subquery selected. It only asks whether any row came back at all, so the 1 is a placeholder. You can write <code>SELECT *</code> or <code>SELECT o.order_id</code> and get exactly the same result and the same plan.</p>
   <p>The condition that links the two tables lives inside the subquery. That is what makes it a correlated subquery: it runs against each customer row rather than once for the whole query. If your key is two columns, both go in there, joined with <code>AND</code>.</p>
 
-  <h2>NOT IN, and the single NULL that empties it</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>Using the two tables above, which customers have no orders at all?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Diaz, Fowler, Grant</button><button type="button" class="opt" data-ok="0">Brennan, Diaz, Fowler, Grant</button><button type="button" class="opt" data-ok="0">Diaz, Fowler, Grant, Hale</button></div><p class="why" role="status" hidden data-why="Brennan has a cancelled order and Hale has a completed one, so both have orders."></p></div></div><h2>NOT IN, and the single NULL that empties it</h2>
   <p>First: the same question with <code>NOT IN</code>. One order row has a <code>NULL</code> customer. What do you expect to come back?</p>
   <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name
 FROM customers
@@ -300,7 +301,7 @@ WHERE customer_id NOT IN (SELECT customer_id
   <p>It works today, and it goes on working until the day somebody writes the same query without the guard. That is the argument for <code>NOT EXISTS</code> as a habit rather than as a rescue. It needs no guard, so there is nothing for the next person to forget.</p>
   <div class="note"><strong><code>NOT IN</code> against a written out list is fine.</strong> <code>WHERE status NOT IN ('cancelled','refunded')</code> has no subquery and no <code>NULL</code> to meet, so it behaves exactly as it reads. The trap is <code>NOT IN</code> against a column, because a column can hold <code>NULL</code> and a list you typed cannot.</div>
 
-  <h2>LEFT JOIN with IS NULL, the older way</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>Order 108 has a NULL customer_id. How many rows does <code>WHERE customer_id NOT IN (SELECT customer_id FROM orders)</code> return?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">0</button><button type="button" class="opt" data-ok="0">3</button><button type="button" class="opt" data-ok="0">8</button></div><p class="why" role="status" hidden data-why="NOT IN against a list holding a NULL can never be true, so every row drops. Add WHERE customer_id IS NOT NULL to the subquery, or use NOT EXISTS."></p></div></div><h2>LEFT JOIN with IS NULL, the older way</h2>
   <p>Before the query: a <code>LEFT JOIN</code> keeps every customer and fills the order columns with <code>NULL</code> when there is no match. So which customers have <code>NULL</code> in <code>o.order_id</code> afterwards?</p>
   <p>The three who never ordered. That is the whole trick, and it gives the right answer here.</p>
   <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT c.name
@@ -336,7 +337,7 @@ WHERE NOT EXISTS (SELECT 1 FROM orders o
 -- Brennan, Diaz, Fowler, Grant</code></pre></div>
   <p>Picture your own two tables for a moment. If you joined them and counted the rows, would the count go up? If it would, the <code>LEFT JOIN</code> version is doing extra work it then has to undo, which is the next section.</p>
 
-  <h2>The three side by side</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>To list customers with no completed order using LEFT JOIN, where does <code>status = 'completed'</code> go?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">In the ON clause</button><button type="button" class="opt" data-ok="0">In the WHERE clause</button><button type="button" class="opt" data-ok="0">In the SELECT list</button></div><p class="why" role="status" hidden data-why="In ON, it decides what counts as a match, so Brennan shows up. In WHERE, it removes the unmatched rows you were looking for."></p></div></div><h2>The three side by side</h2>
   <div class="scroll"><table>
     <tr><th>Written as</th><th>Rows returned</th><th>Breaks when</th><th>Extra care needed</th></tr>
     <tr><td><code>NOT EXISTS</code></td><td>3</td><td>It does not</td><td>None</td></tr>
@@ -480,5 +481,6 @@ addEventListener('hashchange',hash);hash();
   sync();
 })();
 </script>
+<script>/* guide quick check v1 */(()=>{document.querySelectorAll(".opts").forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));o.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const ok=b.dataset.ok==="1";k.forEach(x=>x.classList.remove("right","wrong"));b.classList.add(ok?"right":"wrong");const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?"Correct. "+w.dataset.why:"Not quite. Reread this step and try again."}})})();</script>
 </body>
 </html>

@@ -203,7 +203,8 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
 .scroll{border-radius:8px}.scroll table{margin:0}
 [hidden]{display:none!important}
 /* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
-</style>
+/* guide quick checks v1 (2026-12-01) */ .qc{margin:14px 0}.qc .check{border-top:0;padding-top:0}.step .peek,.qc .peek{margin:12px 0 4px}/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}</style>
+<!-- quick checks v1 -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a><div class="app">
@@ -339,7 +340,7 @@ GROUP BY PrimaryGenre;</code></pre></div>
     <p>The reason is that <code>Name</code> is at the wrong grain. It describes one game, and the row now describes a genre. When you genuinely want the top name per group, that is a different tool, and it is the subject of <a href="../sql-window-functions/">window functions</a>.</p>
 
     <p>Grouping by more than one column works the same way, with a finer bucket. <code>GROUP BY PrimaryGenre, ReleaseYear</code> makes one row per genre per year, and both of those columns are then safe to select.</p>
-  </div>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>Why is <code>SELECT PrimaryGenre, Name, AVG(PctPositive) ... GROUP BY PrimaryGenre</code> wrong?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Name is neither grouped nor aggregated</button><button type="button" class="opt" data-ok="0">AVG needs its own GROUP BY</button><button type="button" class="opt" data-ok="0">PrimaryGenre must come last</button></div><p class="why" role="status" hidden data-why="A genre holds many names, and one output row has room for one. PostgreSQL errors; SQLite picks one quietly."></p></div></div>
 
   <div class="step card pad">
     <h2>3. WHERE against HAVING, and why the order is forced</h2>
@@ -374,7 +375,7 @@ ORDER BY avg_rating DESC;</code></pre></div>
     <p>Both filters in one query, and they are doing different jobs. The <code>WHERE</code> line says a game needs enough reviews for its own rating to mean anything, which drops the catalogue from 82,956 games to 10,507. The <code>HAVING</code> line says a genre needs enough games for its average to mean anything.</p>
 
     <div class="note"><strong>Prefer WHERE when you have the choice.</strong> Filtering early means fewer rows to sort into buckets, so the query is faster. Use <code>HAVING</code> for the conditions that genuinely cannot be checked until the group exists.</div>
-  </div>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>You want only genres with at least 500 games. Which line?</b></p><div class="opts"><button type="button" class="opt" data-ok="1"><code>HAVING COUNT(*) &gt;= 500</code></button><button type="button" class="opt" data-ok="0"><code>WHERE COUNT(*) &gt;= 500</code></button><button type="button" class="opt" data-ok="0"><code>WHERE TotalReviews &gt;= 500</code></button></div><p class="why" role="status" hidden data-why="WHERE runs on single rows before groups exist. A condition on a group count belongs in HAVING."></p></div></div>
 
   <div class="step card pad">
     <h2>4. The small-group problem, and the line that fixes it</h2>
@@ -428,7 +429,7 @@ ORDER BY avg_rating DESC;</code></pre></div>
     <p>The number 500 is a judgement, not a fact, and it has to be defensible. Pick it from the data rather than from taste, write down why, and check whether the ranking survives a different choice. <a href="../data-driven-thresholds/">Choosing thresholds from the data</a> covers how to do that honestly.</p>
 
     <p>Now picture the last summary query you shipped. If you added <code>HAVING COUNT(*) &gt;= 30</code> to it, would the top of the result change? That is the hinge of this guide, and for most real reports the answer is yes.</p>
-  </div>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>Accounting tops the genre ratings at 79.5. What is wrong with that result?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">It averages only 11 games</button><button type="button" class="opt" data-ok="0">Accounting is not a game genre</button><button type="button" class="opt" data-ok="0">AVG ignores the NULL ratings</button></div><p class="why" role="status" hidden data-why="A handful of games can swing an average. HAVING COUNT(*) &gt;= 500 keeps only genres big enough to trust."></p></div></div>
 
   <div class="step card pad">
     <h2>5. The full before and after</h2>
@@ -650,5 +651,6 @@ addEventListener('hashchange',hash);hash();
   sync();
 })();
 </script>
+<script>/* guide quick check v1 */(()=>{document.querySelectorAll(".opts").forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));o.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const ok=b.dataset.ok==="1";k.forEach(x=>x.classList.remove("right","wrong"));b.classList.add(ok?"right":"wrong");const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?"Correct. "+w.dataset.why:"Not quite. Reread this step and try again."}})})();</script>
 </body>
 </html>

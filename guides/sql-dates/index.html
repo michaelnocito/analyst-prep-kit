@@ -203,7 +203,8 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
 .scroll{border-radius:8px}.scroll table{margin:0}
 [hidden]{display:none!important}
 /* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
-</style>
+/* guide quick checks v1 (2026-12-01) */ .qc{margin:14px 0}.qc .check{border-top:0;padding-top:0}.step .peek,.qc .peek{margin:12px 0 4px}/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}</style>
+<!-- quick checks v1 -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a><div class="app">
@@ -383,7 +384,7 @@ WHERE order_date &gt;= DATE '2026-03-01' AND order_date &lt; DATE '2026-04-01'</
     <p>So adopt the second form as a habit even where the first would work. <strong>Greater than or equal to the start, strictly less than the start of the next period.</strong> It is correct for dates and for timestamps, it needs no knowledge of how many days the month has, and it never needs a <code>23:59:59</code> in it, which is the other common patch and is wrong by a second.</p>
 
     <p>Build the boundary as a real date literal, <code>DATE '2026-03-01'</code>, rather than a bare string, so the engine compares dates to dates instead of guessing.</p>
-  </div>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>order_date holds times as well as dates. Which filter keeps every order placed on March 31?</b></p><div class="opts"><button type="button" class="opt" data-ok="1"><code>&gt;= '2026-03-01' AND &lt; '2026-04-01'</code></button><button type="button" class="opt" data-ok="0"><code>BETWEEN '2026-03-01' AND '2026-03-31'</code></button><button type="button" class="opt" data-ok="0"><code>= '2026-03'</code></button></div><p class="why" role="status" hidden data-why="BETWEEN stops at midnight on March 31, so later times that day drop out. The half-open range never misses a time."></p></div></div>
 
   <div class="step card pad">
     <h2>5. Date arithmetic, and where two engines disagree</h2>
@@ -467,7 +468,7 @@ ORDER BY month;
     <p>Three parts of that query are worth naming, because they are the pattern rather than the specifics. <code>generate_series</code> makes the calendar; the equivalent in Postgres is the same function without the <code>UNNEST</code>, and in engines without it you keep a small dates table. <code>LEFT JOIN</code> from the calendar to the data, never the other way round, so the calendar decides which rows exist. And <code>COALESCE(..., 0)</code> turns the resulting null into the zero you actually mean, deliberately, in one place.</p>
 
     <p>The same arithmetic and the same trap in a spreadsheet is <a href="../excel-month-over-month/">the Excel version of this page</a>, and the <code>LAG</code> mechanics on their own are in <a href="../sql-month-over-month/">month-over-month with LAG</a>.</p>
-  </div>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>There are no April orders. What does a GROUP BY month query show for April?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">No April row at all</button><button type="button" class="opt" data-ok="0">An April row with 0</button><button type="button" class="opt" data-ok="0">An April row with NULL</button></div><p class="why" role="status" hidden data-why="GROUP BY only makes groups from rows that exist. Build a list of months and LEFT JOIN to get April as 0."></p></div></div>
 
   <div class="step card pad">
     <h2>7. SQLite has no date type</h2>
@@ -520,7 +521,7 @@ FROM ( SELECT DATE_TRUNC('month', order_date) AS month,
 ORDER BY m.month;</code></pre></div>
 
     <p>Group and order by the date, format at the last possible moment. That single rule covers the month-name sort, the year-number merge from section three, and most of what goes wrong between a query and a chart.</p>
-  </div>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>You group by <code>strftime(order_date, '%b')</code> and ORDER BY 1. What order do Jan, Feb, Mar and May come back in?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Feb, Jan, Mar, May</button><button type="button" class="opt" data-ok="0">Jan, Feb, Mar, May</button><button type="button" class="opt" data-ok="0">May, Mar, Feb, Jan</button></div><p class="why" role="status" hidden data-why="Month names are text, so they sort alphabetically. Sort by the real date and show the name."></p></div></div>
 
   <h2>The full before and after</h2>
 
@@ -742,5 +743,6 @@ addEventListener('hashchange',hash);hash();
   sync();
 })();
 </script>
+<script>/* guide quick check v1 */(()=>{document.querySelectorAll(".opts").forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));o.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const ok=b.dataset.ok==="1";k.forEach(x=>x.classList.remove("right","wrong"));b.classList.add(ok?"right":"wrong");const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?"Correct. "+w.dataset.why:"Not quite. Reread this step and try again."}})})();</script>
 </body>
 </html>
