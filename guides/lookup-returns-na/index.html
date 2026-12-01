@@ -240,7 +240,8 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
 .scroll{border-radius:8px}.scroll table{margin:0}
 [hidden]{display:none!important}
 /* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
-</style>
+/* guide quick checks v1 (2026-12-01) */ .qc{margin:14px 0}.qc .check{border-top:0;padding-top:0}.step .peek,.qc .peek{margin:12px 0 4px}/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}</style>
+<!-- quick checks v1 -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a><div class="app">
@@ -266,7 +267,7 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
     <tr><td>Is it in the list at all?</td><td><code>=COUNTIF(range,A2)</code></td><td>0 confirms not found, more than 1 means duplicates</td></tr>
   </table></div>
 
-  <h2>The six causes</h2>
+  <div class="card pad qc"><details class="peek"><summary class="sumrow">See four keys to diagnose<span class="chev" aria-hidden="true">›</span></summary><div class="scroll"><table><tr><th>Row</th><th>Key in report</th><th>Key in master</th><th>LEN report</th><th>LEN master</th><th>=A=B</th></tr><tr><td>2</td><td>North</td><td>North</td><td>5</td><td>5</td><td>TRUE</td></tr><tr><td>3</td><td>South + one trailing space</td><td>South</td><td>6</td><td>5</td><td>FALSE</td></tr><tr><td>4</td><td>1024 (number)</td><td>1024 (text)</td><td>4</td><td>4</td><td>FALSE</td></tr><tr><td>5</td><td>West + CHAR(160)</td><td>West</td><td>5</td><td>4</td><td>FALSE</td></tr></table></div></details><div class="check"><span class="eyebrow">Quick check</span><p><b>Row 4: both keys show 1024, same length, and <code>=A=B</code> is FALSE. What is the cause?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">One is a number, the other is text</button><button type="button" class="opt" data-ok="0">A trailing space</button><button type="button" class="opt" data-ok="0">Different letter case</button></div><p class="why" role="status" hidden data-why="Same characters, different type. Text left-aligns and numbers right-align, which is the tell."></p></div></div><h2>The six causes</h2>
   <h3>1. Trailing or leading spaces</h3>
   <p>By far the most common. <code>"North "</code> is not <code>"North"</code>. <code>LEN</code> shows 6 against 5. Fix the data with <code>TRIM</code> in a helper column, then paste values over the original. Fixing it in the formula, <code>=XLOOKUP(TRIM(A2),...)</code>, only cleans one side and leaves the underlying data still dirty for the next person.</p>
 
@@ -295,12 +296,12 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
 
   <div class="note"><strong>The pattern of the errors is a clue.</strong> All rows failing means the type or the range is wrong. Scattered failures mean dirty data on those keys. Failures only at the bottom mean an unlocked range. Failures only for new values mean the value genuinely is not there, which is a finding rather than a bug.</div>
 
-  <h2>When #N/A is the correct answer</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>TRIM fixes row 3 but not row 5. Why?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Row 5 ends in CHAR(160), a non-breaking space</button><button type="button" class="opt" data-ok="0">TRIM only removes leading spaces</button><button type="button" class="opt" data-ok="0">Row 5 is a number</button></div><p class="why" role="status" hidden data-why="TRIM removes only character 32. Use SUBSTITUTE(A2,CHAR(160),&quot; &quot;) first, then TRIM."></p></div></div><h2>When #N/A is the correct answer</h2>
   <p>Sometimes the key really is missing: a new customer, a discontinued product, a typo in the source system. That is information, and it should be reported rather than hidden. Handle it explicitly:</p>
   <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>=XLOOKUP(A2, Ids, Names, "NOT IN MASTER")</code></pre></div>
   <p>A visible label can be filtered, counted and sent back to whoever owns the data. A zero cannot, and it will be summed into a total by somebody who does not know it was a placeholder. That distinction is the whole argument in <a href="../excel-iferror/">IFERROR</a>.</p>
 
-  <h2>How to apply this to your own work</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>The key really is missing from the master. What is the better fallback?</b></p><div class="opts"><button type="button" class="opt" data-ok="1"><code>=XLOOKUP(A2,Ids,Names,"NOT IN MASTER")</code></button><button type="button" class="opt" data-ok="0"><code>=IFERROR(XLOOKUP(A2,Ids,Names),0)</code></button><button type="button" class="opt" data-ok="0"><code>=IFERROR(XLOOKUP(A2,Ids,Names),"")</code></button></div><p class="why" role="status" hidden data-why="A visible label can be filtered, counted and sent back to the data owner. A 0 gets summed into a total."></p></div></div><h2>How to apply this to your own work</h2>
   <ol>
     <li>Put the equality test in a spare cell before you change anything. It saves the twenty minutes people spend rewriting a formula that was already correct.</li>
     <li>Clean keys on import, not in formulas. <code>TRIM</code> plus the <code>CHAR(160)</code> substitution, once, on the way in.</li>
@@ -410,5 +411,6 @@ addEventListener('hashchange',hash);hash();
   sync();
 })();
 </script>
+<script>/* guide quick check v1 */(()=>{document.querySelectorAll(".opts").forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));o.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const ok=b.dataset.ok==="1";k.forEach(x=>x.classList.remove("right","wrong"));b.classList.add(ok?"right":"wrong");const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?"Correct. "+w.dataset.why:"Not quite. Reread this step and try again."}})})();</script>
 </body>
 </html>

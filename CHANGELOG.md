@@ -9,6 +9,17 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.6.0] — 2026-12-01 — Quick checks on 12 Excel guides
+- 12 older Excel guides (SUMIFS, INDEX MATCH, the IF family, IFERROR, IFS,
+  COUNT/COUNTA/COUNTBLANK, absolute references, band lookups, text
+  functions, SUMPRODUCT, dynamic arrays, lookup #N/A) now have 3 quick checks
+  each, with feedback, placed in the step they test.
+- Four of them gain a practice table to answer from: the Orders table on
+  SUMPRODUCT and dynamic arrays, a six-game sample on the IF family, and four
+  mismatched keys on lookup #N/A.
+- Code inside a picked quick check answer is now readable in dark mode on
+  all 32 guides with quick checks.
+
 ## [4.5.1] — 2026-12-01 — 44px guide buttons
 - Every guide's Colors, Got it and Copy buttons, and the guide index filter
   chips, are now at least 44px tall (they were 36px).
