@@ -9,6 +9,10 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.5.1] — 2026-12-01 — 44px guide buttons
+- Every guide's Colors, Got it and Copy buttons, and the guide index filter
+  chips, are now at least 44px tall (they were 36px).
+
 ## [4.5.0] — 2026-12-01 — Project Studio rebuilt, Job Simulator and Path archived
 - Project Studio rebuilt in the Candy design (v2.0.0): one task per screen
   for Scope, Plan, Build and Present, Part 9 of Rio's story, and the same
