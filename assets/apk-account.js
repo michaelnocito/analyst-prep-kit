@@ -22,7 +22,7 @@
 
     const style = document.createElement('style');
     style.textContent = '#apkAccount{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;margin:6px 16px;font-size:13px;font-weight:700;color:var(--muted,#566)}'
-      + '#apkAccount[hidden]{display:none}#apkAccount button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--card,#fff);color:var(--ink,#203040);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,80,.12)}'
+      + '#apkAccount[hidden]{display:none}#apkAccount button{min-height:44px;padding:0 14px;border:0;border-radius:999px;background:var(--card,#fff);color:var(--ink,#203040);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,80,.12)}'
       + '#authModal .auth-modal{color-scheme:light;color:#203040;border-radius:18px;text-align:left}#authModal input{font-size:16px;color:#203040;background:#fff}#authModal h2{color:#1a1a1a}';
     document.head.appendChild(style);
 
