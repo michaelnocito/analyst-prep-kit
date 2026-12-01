@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- guides/sql-temp-tables-vs-views/index.html · Candy design N + site-standards v01 (2026-12-01): restyled by tools/candy-guide-restyle.py v01. No faces on guides. -->
 <!-- GA owner opt-out: load any page with ?ga=off to stop being counted, ?ga=on to undo. -->
 <script>
   (function () {
@@ -23,6 +24,8 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
+  gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'] });
   gtag('config', 'G-6C09BL3WH1');
 </script>
 <!-- Google AdSense (Auto ads). Overlay formats (anchor, side rail, vignette)
@@ -30,7 +33,7 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7244244607936879"
      crossorigin="anonymous"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Temp Table vs View in SQL: A Saved Answer or a Saved Question — Analyst Prep Kit</title>
 <meta name="description" content="A view re-runs its query every time you read it; a temp table holds the result. Measured: 467.6 ms against 0.0 ms, and one of them was still right after the data changed.">
 <link rel="canonical" href="https://michaelnocito.github.io/analyst-prep-kit/guides/sql-temp-tables-vs-views/">
@@ -41,42 +44,6 @@
 <meta property="og:url" content="https://michaelnocito.github.io/analyst-prep-kit/guides/sql-temp-tables-vs-views/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-temp-tables-vs-views.png">
-<style>
-  :root{--bg:#F5F7F8;--ink:#09090B;--muted:#52525B;--accent:#0E7490;--line:#E4E7EA;--card:#FFFFFF;--warn:#B45309}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
-  main{max-width:760px;margin:0 auto;padding:40px 22px 80px}
-  a{color:var(--accent)}
-  h1{font-size:32px;line-height:1.25;margin:10px 0 6px}
-  h2{font-size:21px;margin:40px 0 10px}
-  h3{font-size:17px;margin:26px 0 6px}
-  .meta{color:var(--muted);font-size:14px;margin-bottom:20px}
-  .crumb{font-size:14px}
-  .note{background:#E0F2F7;border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:15px;margin:18px 0}
-  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0}
-  .step h2{margin:0 0 8px;font-size:19px}
-  code{background:#F1F3F5;border-radius:5px;padding:1px 6px;font-size:14.5px}
-  pre{background:#18181B;color:#F5F7F8;border-radius:12px;padding:16px 18px;overflow-x:auto;font-size:14.5px;line-height:1.6}
-  pre code{background:none;color:inherit;padding:0}
-  table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
-  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-  th{background:#E0F2F7}
-  .cta{background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:18px 20px;margin:34px 0}
-  .cta a.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:10px;padding:10px 18px;font-weight:600;margin-top:8px}
-  footer{border-top:1px solid var(--line);margin-top:48px;padding-top:18px;font-size:14px;color:var(--muted)}
-  .book{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:16px 20px;margin:26px 0;font-size:15px;line-height:1.6}
-  .book strong{display:block;margin-bottom:8px}
-  .book p{margin:0;font-size:14px;color:var(--muted)}
-  .book a.booklink{display:inline-block;margin-top:12px;font-weight:600;color:var(--accent);text-decoration:none}
-  .book a.booklink:hover{text-decoration:underline}
-  .toc{font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 20px}
-  .toc ol{margin:6px 0 4px;padding-left:22px}
-  .refs{font-size:14.5px;color:var(--muted);padding-left:20px}
-  .refs li{margin:6px 0}
-  .figure{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:18px 0;overflow-x:auto}
-  .figure svg{display:block;width:100%;height:auto;min-width:640px}
-  .figure figcaption{color:var(--muted);font-size:14px;margin-top:10px}
-</style>
 <!-- SEO:JSONLD:START -->
 <script type="application/ld+json">
 {
@@ -131,15 +98,124 @@
 }
 </script>
 <!-- SEO:JSONLD:END -->
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Nunito:wght@600;700;800&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--fa:#94b8f5;--fb:#3f7be0;--fc:#2a5fc0;--fink:#fff;--fsoft:#e3ecfc;--fdeep:#1d4590;--bg:#fff;--card:#fff;--ink:#203040;--muted:#5a6b7a;--line:#d7e3ea;--sep:#eef3f6;--chipbg:#eef5f8;--tile:var(--fsoft);--tdeep:var(--fdeep);--warm:#fff3dc;--warm-ink:#8a5a00;--code:#f3f8fb;--shadow:0 2px 8px rgba(20,50,80,.08);--round:"Varela Round","Nunito",system-ui,sans-serif;--sans:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Cousine",ui-monospace,Consolas,monospace;color-scheme:light}
+html[data-theme="dark"]{--bg:#16182a;--card:#222540;--ink:#f1f3fb;--muted:#aab0c8;--line:#353a5e;--sep:#2d3152;--chipbg:#2b2f50;--tile:color-mix(in srgb,var(--fb) 22%,#222540);--tdeep:var(--fa);--warm:#3a3020;--warm-ink:#ffd27a;--code:#1b1e36;--shadow:0 2px 8px rgba(0,0,0,.3);color-scheme:dark}
+html[data-theme="dark"][data-flavor="black"]{--tdeep:#e4e4e8;--tile:#2c2c33}html[data-theme="dark"][data-flavor="slate"]{--tdeep:#c9d4df}
+html[data-flavor="matrix"]{--bg:#020a04;--card:#07140b;--ink:#b8ffcc;--muted:#5fd98a;--line:#14542a;--sep:#0c2e17;--chipbg:#0b2414;--tile:#0b2414;--tdeep:#4dff88;--warm:#0b2414;--warm-ink:#7dffa6;--code:#03100a;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--bg);scroll-padding:12px 0 110px}body{margin:0;color:var(--ink);font:600 16px/1.55 var(--sans);background:linear-gradient(var(--tile),var(--bg) 260px) no-repeat;background-color:var(--bg);-webkit-text-size-adjust:100%}
+a{color:var(--tdeep)}button{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--fb);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}.brand{flex:1;font:20px var(--round);color:var(--tdeep)}
+.pill{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 2px 6px rgba(20,50,80,.1)}
+.xbtn{width:36px;height:36px;border:0;border-radius:50%;background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(20,50,80,.1);cursor:pointer}
+.palette{display:flex;align-items:center;flex-wrap:wrap;margin:0 16px 4px;padding:6px 10px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.dot{width:26px;height:32px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}.dot span{width:16px;height:16px;border-radius:50%}.dot[aria-pressed="true"] span{outline:2px solid var(--tdeep);outline-offset:2px}.fname{flex:1;margin-left:6px;font-size:13px;color:var(--muted)}
+main{flex:1;padding:6px 16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--round);font-weight:400;line-height:1.2}h1{font-size:28px;margin:0}h2{font-size:20px;margin:8px 0 0}h3{font-size:17px;margin:6px 0 0}p{margin:0}ul,ol{margin:0;padding-left:20px}li{margin:3px 0}
+.intro{display:flex;gap:12px;align-items:flex-start}.intro>div:first-child{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.spot{width:64px;height:64px;flex:none;border-radius:18px;background:var(--tile);display:flex;align-items:center;justify-content:center}
+.eyebrow{font-size:12px;font-weight:800;color:var(--tdeep)}.meta{font-size:13px;color:var(--muted)}.label{font-size:12px;font-weight:800;color:var(--muted)}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow)}.pad{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.raised{box-shadow:0 4px 0 color-mix(in srgb,var(--fb) 28%,var(--line)),0 3px 12px rgba(20,50,80,.1)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--tile);border-radius:14px;padding:10px}.stat b{display:block;font:400 21px var(--round);color:var(--tdeep)}.stat span{font-size:11px;font-weight:800;color:var(--muted)}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+.rowbtn{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 14px;border-radius:18px}.press:active{transform:translateY(3px)}
+.rowicon{width:38px;height:38px;flex:none;border-radius:12px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);display:flex;align-items:center;justify-content:center;font:18px var(--round)}
+.rowtext{flex:1;display:flex;flex-direction:column;min-width:0;font-weight:800;font-size:15px}.rowtext small{font-size:12px;color:var(--muted);font-weight:700}
+.chev{font-size:24px;color:var(--muted)}details[open]>summary .chev{transform:rotate(90deg)}
+.rowbody{padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+code{font-family:var(--mono);font-size:.9em;background:var(--code);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+.codebox{background:var(--code);border-radius:12px;min-width:0}.copy{float:right;margin:6px;border:0;border-radius:999px;background:var(--card);font-size:12px;font-weight:800;padding:5px 12px;cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;clear:both}pre code{padding:0;background:none;font-size:13px;overflow-wrap:normal}
+.warmnote{padding:10px 12px;border-radius:12px;background:var(--warm);color:var(--warm-ink);font-size:14px}
+.check{border-top:2px solid var(--sep);padding-top:10px;display:flex;flex-direction:column;gap:8px}.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:11px 14px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;font-weight:700}
+.opt.right{border-color:#7cc242;background:#e4f5d3;color:#203040}.opt.wrong{border-color:#e44a6c;background:#fde6ec;color:#203040}.why{font-size:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--sep);vertical-align:top}th{font-size:12px;color:var(--muted)}
+.guidefoot{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:8px;text-align:center}
+.dock{position:sticky;bottom:0;z-index:5;display:flex;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 18px rgba(20,50,80,.1);padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+.go{flex:1;min-height:54px;border:0;border-radius:999px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);font-weight:800;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 18px;text-align:center}
+/* candy color tip v1: first-visit callout under the open palette strip */
+.palhint{position:relative;display:flex;align-items:center;gap:10px;margin:8px 16px 6px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--warm);color:var(--warm-ink);font-size:13px;font-weight:700;line-height:1.35}
+.palhint::before{content:"";position:absolute;top:-5px;left:24px;width:12px;height:12px;background:var(--warm);transform:rotate(45deg);border-radius:2px}
+.palhint>span{flex:1;min-width:0;position:relative}
+.palhint button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,80,.12);position:relative}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}.peek{margin-top:8px;border-radius:12px;background:var(--tile)}.peek>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-weight:800;font-size:14px;cursor:pointer;list-style:none}.peek>summary::-webkit-details-marker{display:none}.peek[open]>summary .chev{transform:rotate(90deg)}.peek .scroll{padding:0 8px 8px}
+    /* site-standards v01 (2026-11-30): skip link, breadcrumb, site footer, privacy choices, dock scroll padding */
+    html{scroll-padding-bottom:calc(var(--dockh,96px) + 16px)}
+    .skip{position:absolute;left:12px;top:-80px;z-index:50;padding:10px 16px;border-radius:999px;background:var(--card);color:var(--tdeep);font-weight:800;box-shadow:var(--shadow);text-decoration:none}
+    .skip:focus{position:static;display:inline-block;margin:8px 16px 0}
+    main:focus{outline:none}
+    .top:has(>.crumb){flex-wrap:wrap;row-gap:0}
+    .crumb{flex-basis:100%;margin:-8px 0 -6px}
+    .crumb ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:800;flex-wrap:wrap}
+    .crumb a{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--tdeep);text-decoration:none}
+    .crumb a:hover{text-decoration:underline}
+    .crumb [aria-current]{color:var(--muted)}
+    .crumb .sep{color:var(--muted)}
+    .sitefoot{margin-top:6px;padding:14px 4px 4px;border-top:1px solid var(--line)}
+    .sitefoot h2{margin:0 0 4px;font-family:var(--sans);font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+    .sitefoot ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px}
+    .sitefoot li a,.sitefoot li button{display:flex;align-items:center;min-height:44px;width:100%;padding:0 4px;border:0;background:none;color:var(--tdeep);font:inherit;font-weight:800;font-size:14px;text-align:left;text-decoration:none;cursor:pointer}
+    .sitefoot li a:hover,.sitefoot li button:hover{text-decoration:underline}
+    .sitefoot .wide{grid-column:1/-1}
+    .sitefoot .legal{margin:8px 4px 0;font-size:12px;color:var(--muted)}
+    .choices{margin:6px 0 4px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+    .choices h3{margin:0;font-family:var(--round);font-weight:400;font-size:20px}
+    .choices p{margin:0;font-size:14px}
+    .choices .note{color:var(--muted)}
+    .gaswitch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;width:100%;padding:8px 12px;border:0;border-radius:14px;background:var(--tile);color:var(--ink);font:inherit;font-weight:800;text-align:left;cursor:pointer}
+    .gaswitch .knob{width:46px;height:28px;flex:none;border-radius:999px;background:var(--pe);position:relative}
+    .gaswitch .knob::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+    .gaswitch[aria-checked="true"] .knob{background:var(--fb)}
+    .gaswitch[aria-checked="true"] .knob::after{left:21px}
+    @media (max-width:340px){.sitefoot ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:560px) and (max-height:700px){.crumb{margin:-12px 0 -8px}.crumb a{min-height:26px}}
+:root{--accent:var(--tdeep)}.top{padding-top:calc(14px + env(safe-area-inset-top))}
+td code{white-space:nowrap;overflow-wrap:normal;font-size:12.5px;padding:0;background:none}
+html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fb)"]{fill:#8a8a95}html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fa)"]{fill:#c4c4cc}
+pre code{white-space:pre}
+/* candy-guide-restyle v01 (2026-12-01): old-template guide components in Candy design N */
+:root{--good:#1f7a4d;--bad:#b3392f;--pe:#e3e9ee}html[data-theme="dark"],html[data-flavor="matrix"]{--good:#8fdc6a;--bad:#ff9db4;--pe:#353a5e}
+.mast{display:block}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lead{color:var(--muted);font-size:16px}
+main>h2{margin-top:12px}main li{margin:4px 0}
+.step{gap:10px}.step>h2{margin:0}.step h3{margin-top:6px}
+.note{background:var(--tile);border-radius:14px;padding:12px 14px;font-size:15px}
+.toc,.series,.role,.seriesnav,.book{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;font-size:15px}
+.toc ol,.series ol{margin-top:6px}
+.refs{font-size:14px;color:var(--muted)}.refs li{margin-bottom:6px}
+.book{border-left:5px solid var(--fb)}.book strong{display:block;margin-bottom:6px}.book p{font-size:14px;color:var(--muted)}.book a.booklink{display:inline-flex;align-items:center;min-height:44px;font-weight:800}
+figure{margin:0}.figure{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:12px;overflow-x:auto}
+figure svg{display:block;width:100%;height:auto;background:#fff;border-radius:12px}.figure svg{min-width:620px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;background:#fff}
+figcaption,.figcap{font-size:13.5px;color:var(--muted);margin-top:8px}
+.seriesnav{border-top:5px solid var(--fb)}.seriesnav .up{font-size:12px;font-weight:800;color:var(--tdeep);text-transform:uppercase;letter-spacing:.08em}
+.seriesnav a.next{display:block;font:20px/1.3 var(--round);text-decoration:none;margin:4px 0}.seriesnav .then{font-size:14px;color:var(--muted);margin-top:8px}
+.role .pay{background:var(--tile);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}.role .next{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;font-size:14px}.role p{margin:6px 0}
+.directive{background:var(--tile);border-left:5px solid var(--fb);border-radius:14px;padding:12px 14px}
+p.check,div.check:not(:has(.opts)){border-left:3px solid var(--fb);border-top:0;padding:2px 0 2px 12px;color:var(--muted);font-size:15px}.check b{color:var(--tdeep)}
+.bad{color:var(--bad)}.good{color:var(--good)}
+blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var(--muted);font-style:italic}
+.band{display:inline-block;border-radius:5px;padding:1px 9px;font-size:14px;font-weight:700}.swatch td{text-align:center;font-weight:700}.swatch td[style*="background"]{color:#203040}
+.practice h2{margin:0}
+.more .rel{list-style:none;margin:0;padding:0 14px 10px}.rel li{margin:0}.rel a{display:flex;align-items:center;min-height:44px;font-weight:800;text-decoration:none;border-top:1px solid var(--sep)}
+.app>.sitefoot{margin:6px 16px 12px}
+.scroll{border-radius:8px}.scroll table{margin:0}
+[hidden]{display:none!important}
+</style>
 </head>
 <body>
-<main>
-  <p class="crumb"><a href="../../">← All Kits</a> · <a href="../../sql/">SQL Kit</a> · <a href="../">All guides</a></p>
-  <h1>Temp Table vs View in SQL: A Saved Answer or a Saved Question</h1>
-  <p class="meta">One re-runs every time you look at it. The other does not, which is both the feature and the risk · Part of the <a href="../../">Analyst Prep Kit</a></p>
-  <p class="byline" style="color:#52525B;font-size:14px;margin:-2px 0 18px">By <a href="../../about.html" rel="author" style="color:#0E7490">Michael Nocito</a>, implementation analyst · Published <time datetime="2026-08-08">August 8, 2026</time></p>
-
-  <p>By the end of this page you can choose between a view, a temporary table and a CTE for any intermediate result, say what each one costs in time and in freshness, refresh a temp table in one statement, and explain why one of the two can be indexed and the other cannot. It is about twenty-five minutes, and every timing below was measured on a 400,000-row table.</p>
+<a class="skip" href="#main">Skip to content</a><div class="app">
+<header class="mast"><div class="top"><div data-site-crumb></div><span class="brand">Prep Kit</span><button class="xbtn" id="pal" type="button" aria-label="Colors" aria-expanded="true" aria-controls="palette"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></div>
+<div class="palette" id="palette" role="group" aria-label="Colors and light mode"></div>
+<div class="palhint" id="palhint" data-for="palette" role="note" hidden><span><b>New here?</b> Tap a color to make it yours. It follows you to every page.</span><button type="button" aria-label="Got it, hide the color tip">Got it</button></div>
+<p id="live" class="sr-only" aria-live="polite"></p></header>
+<main id="main" tabindex="-1">
+<div class="intro"><div><span class="eyebrow">Guide · SQL</span><h1>Temp Table vs View in SQL: A Saved Answer or a Saved Question</h1><p class="lead">One re-runs every time you look at it. The other does not, which is both the feature and the risk · Part of the <a href="../../">Analyst Prep Kit</a></p><p class="meta">By <a href="../../about.html" rel="author">Michael Nocito</a>, implementation analyst · Published <time datetime="2026-08-08">August 8, 2026</time></p></div><span class="spot" aria-hidden="true"><svg width="52" height="52" viewBox="0 0 64 64"><ellipse cx="32" cy="16" rx="20" ry="7" fill="var(--fb)"/><path d="M12 16v32c0 4 9 7 20 7s20-3 20-7V16" fill="var(--card)" stroke="var(--fb)" stroke-width="3"/><path d="M12 30c0 4 9 7 20 7s20-3 20-7" fill="none" stroke="var(--fa)" stroke-width="3"/></svg></span></div>
+<p>By the end of this page you can choose between a view, a temporary table and a CTE for any intermediate result, say what each one costs in time and in freshness, refresh a temp table in one statement, and explain why one of the two can be indexed and the other cannot. It is about twenty-five minutes, and every timing below was measured on a 400,000-row table.</p>
 
   <p>Here is what to do today, on the query you keep re-running while exploring. If you are reading the same expensive aggregate more than twice, put it in a temporary table once and query that instead. Reading it went from 467.6 ms to effectively nothing in the measurements below, and the only thing you give up is freshness, which during a single analysis session you usually want frozen anyway.</p>
 
@@ -210,58 +286,58 @@
 
   <div class="note"><strong>Every number on this page was measured.</strong> A 400,000-row orders table in SQLite, with an aggregate saved once as a view and once as a temporary table, each read five times with the fastest run reported. The behaviour is the same in Postgres, MySQL and SQL Server; the syntax differences are noted where they matter.</div>
 
-  <div class="step">
+  <div class="step card pad">
     <h2>1. What each one is</h2>
 
     <p>Both are created from a <code>SELECT</code> and both are then queried like a table, which is exactly why they get confused.</p>
 
-    <pre><code>CREATE VIEW v_region AS
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>CREATE VIEW v_region AS
   SELECT region, COUNT(*) AS orders, SUM(units*unit_price) AS revenue
   FROM orders GROUP BY region;
 
 CREATE TEMP TABLE t_region AS
   SELECT region, COUNT(*) AS orders, SUM(units*unit_price) AS revenue
-  FROM orders GROUP BY region;</code></pre>
+  FROM orders GROUP BY region;</code></pre></div>
 
     <p>The difference is what got stored. The view stored the text of the query and nothing else; it holds no rows and takes no space. The temp table ran the query once and stored the rows that came out.</p>
 
     <p>Read either one and you get the same four rows:</p>
 
-    <pre><code>East  | 100000 | 86499255
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>East  | 100000 | 86499255
 North | 100000 | 33500090
 South | 100000 | 86999300
-West  | 100000 | 68000200</code></pre>
+West  | 100000 | 68000200</code></pre></div>
 
     <p>Identical output, and from here on everything about them differs.</p>
   </div>
 
-  <div class="step">
+  <div class="step card pad">
     <h2>2. The measurement</h2>
 
     <p>Before the explanation: reading four rows from each. Say whether you expect a difference worth caring about.</p>
 
-    <pre><code>SELECT * FROM v_region      467.6 ms
-SELECT * FROM t_region        0.0 ms</code></pre>
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT * FROM v_region      467.6 ms
+SELECT * FROM t_region        0.0 ms</code></pre></div>
 
     <p>Four rows either way. The view took nearly half a second because reading it means running a <code>GROUP BY</code> over 400,000 rows, every time. The temp table took no measurable time because the four rows are already sitting there.</p>
 
     <p>That gap compounds with use. Reading each of them ten times in a row:</p>
 
-    <pre><code>view        4688.8 ms
-temp table     0.2 ms</code></pre>
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>view        4688.8 ms
+temp table     0.2 ms</code></pre></div>
 
     <p>The view did the whole aggregate ten times. This is the concrete reason a dashboard built on a stack of views can be slow in a way that looks mysterious: each panel reads a view, each view runs its query, and a view built on another view runs both.</p>
 
     <p>Say out loud what you are actually paying for when you accept that cost. You are paying for the numbers to be current at the moment of reading, which is the next section.</p>
   </div>
 
-  <div class="step">
+  <div class="step card pad">
     <h2>3. The freshness trade, shown</h2>
 
     <p>One hundred new North orders are inserted into the base table. Neither the view nor the temp table is touched. Then both are read again.</p>
 
-    <pre><code>the view       North | 100100 | 33600090
-the temp table North | 100000 | 33500090</code></pre>
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>the view       North | 100100 | 33600090
+the temp table North | 100000 | 33500090</code></pre></div>
 
     <p>The view noticed. The temp table did not, and never will, because it is a copy of what the answer was at the moment it was made.</p>
 
@@ -270,75 +346,75 @@ the temp table North | 100000 | 33500090</code></pre>
     <p>The second case is underrated. If you run four queries against live data over an hour, they can legitimately disagree with each other, and you will spend the afternoon looking for a bug that is really the data arriving. Freezing the input at the start makes the whole analysis internally consistent, and that is a feature rather than staleness.</p>
   </div>
 
-  <div class="step">
+  <div class="step card pad">
     <h2>4. Refreshing a temp table</h2>
 
     <p>Being frozen is only a problem if you cannot easily unfreeze it, and you can. Two statements, and it is current again:</p>
 
-    <pre><code>DELETE FROM t_region;
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>DELETE FROM t_region;
 INSERT INTO t_region
   SELECT region, COUNT(*), SUM(units*unit_price) FROM orders GROUP BY region;
 
-the temp table after the refresh    North | 100100 | 33600090</code></pre>
+the temp table after the refresh    North | 100100 | 33600090</code></pre></div>
 
     <p>Now it matches the view. Which gives you the pattern that solves most of the tension on this page: <strong>refresh deliberately, at a moment you choose, and know when it happened.</strong> A temp table refreshed at the top of your script is a snapshot with a timestamp you can state, which is a much better thing to hand somebody than "it was live at whatever moment each query happened to run".</p>
 
     <p>Keep the defining query in one place rather than typing it twice. In practice that means writing the aggregate once, as a view, and having the temp table load from the view: the view is the definition and the temp table is today's copy of it. That combination is worth more than either alone.</p>
   </div>
 
-  <div class="step">
+  <div class="step card pad">
     <h2>5. Only one of them can be indexed</h2>
 
     <p>Before the explanation: both behave like tables in a query. Say whether you can put an index on each.</p>
 
-    <pre><code>CREATE INDEX ix_t ON t_region(region);      index created
-CREATE INDEX ix_v ON v_region(region);      views may not be indexed</code></pre>
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>CREATE INDEX ix_t ON t_region(region);      index created
+CREATE INDEX ix_v ON v_region(region);      views may not be indexed</code></pre></div>
 
     <p>The error message is the explanation. An index is a sorted structure over stored rows, and a view has no stored rows to sort. There is nothing to build.</p>
 
     <p>That matters more than it sounds when the intermediate result is large and you are going to join it to something. A temp table of a million rows with an index on the join key behaves like any other table; the same result as a view is re-derived on every join attempt and cannot be indexed at all. If you are doing anything repetitive with an intermediate result, that alone is often the deciding argument, and the rest of what indexes do is in <a href="../sql-indexing-for-analysts/">when to index a table</a>.</p>
   </div>
 
-  <div class="step">
+  <div class="step card pad">
     <h2>6. Scope: who else can see it</h2>
 
     <p>A view is a permanent object in the database. It appears in the catalogue, other people can query it, and it survives disconnection. A temporary table is private to your connection and disappears when you disconnect.</p>
 
     <p>Opening a second connection to the same database and asking for each of them:</p>
 
-    <pre><code>sees the view       : 4 rows
-sees the temp table : no such table: t_region</code></pre>
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>sees the view       : 4 rows
+sees the temp table : no such table: t_region</code></pre></div>
 
     <p>Both halves of that are useful. The view being shared is the point of a view: it is how a definition gets used consistently by several people instead of being re-typed slightly differently in each of their queries. The temp table being private is also the point: you can create, drop and recreate it freely without affecting anybody, and you cannot leave a mess behind, because it cleans itself up when you disconnect.</p>
 
     <p>The corollary catches people out. If your reporting tool opens a new connection per query, a temp table created in one query will not exist in the next. Where that is the case, the answer is usually a real table in a scratch schema rather than a temporary one.</p>
   </div>
 
-  <div class="step">
+  <div class="step card pad">
     <h2>7. CTE, temp table, view: which when</h2>
 
     <p>There is a third thing that does a similar-looking job, and choosing between all three is easier than it looks because they live on different timescales.</p>
 
-    <table>
+    <div class="scroll"><table>
       <tr><th></th><th>Lives for</th><th>Stores rows</th><th>Can be indexed</th><th>Shared</th></tr>
       <tr><td><strong>CTE</strong></td><td>One query</td><td>Usually not</td><td>No</td><td>No</td></tr>
       <tr><td><strong>Temp table</strong></td><td>Your session</td><td>Yes</td><td>Yes</td><td>No</td></tr>
       <tr><td><strong>View</strong></td><td>Forever</td><td>No</td><td>No</td><td>Yes</td></tr>
-    </table>
+    </table></div>
 
     <p>The rule of thumb that follows: use a <strong>CTE</strong> when the intermediate result is needed once, inside one statement, which is most of the time and is what <a href="../sql-ctes/#sql-subqueries">named steps</a> are for. Use a <strong>temp table</strong> when several statements need the same intermediate result, or when it is expensive and you will read it repeatedly, or when you need it to hold still. Use a <strong>view</strong> when other people, or other queries, need the same definition and must always get the current answer.</p>
 
     <p>One case is worth calling out because it is common and slow. A CTE referenced three times inside one query may be computed three times, depending on the engine. If it is expensive and used more than once, that is a temp table, not a CTE.</p>
   </div>
 
-  <div class="step">
+  <div class="step card pad">
     <h2>8. Materialised views, which are both</h2>
 
     <p>A materialised view is a view that stores its rows: a defined query, kept in the catalogue like a view, with the result written down like a table. It can be indexed, it is shared, and it is stale until refreshed.</p>
 
-    <pre><code>-- PostgreSQL
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>-- PostgreSQL
 CREATE MATERIALIZED VIEW mv_region AS SELECT ... ;
-REFRESH MATERIALIZED VIEW mv_region;</code></pre>
+REFRESH MATERIALIZED VIEW mv_region;</code></pre></div>
 
     <p>That is the combination most reporting setups actually want: the definition lives in one place, everybody reads the same object, reads are fast, and a scheduled refresh decides how fresh "fresh" means. The cost is that somebody has to own the refresh, and a materialised view nobody refreshes is the worst of all worlds, because it looks like a live object and is not.</p>
 
@@ -352,15 +428,15 @@ REFRESH MATERIALIZED VIEW mv_region;</code></pre>
   <p>Same job: an analysis that reads a regional aggregate several times.</p>
 
   <h3>Before</h3>
-  <pre><code>CREATE VIEW v_region AS SELECT region, COUNT(*), SUM(units*unit_price)
+  <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>CREATE VIEW v_region AS SELECT region, COUNT(*), SUM(units*unit_price)
                         FROM orders GROUP BY region;
 
 -- read it ten times over the course of the analysis
-4688.8 ms of aggregation, and the numbers can move between reads</code></pre>
+4688.8 ms of aggregation, and the numbers can move between reads</code></pre></div>
   <p>Half a second per read, ten times, plus the risk that step one and step seven of the same analysis disagree because rows arrived in between. Neither problem announces itself.</p>
 
   <h3>After</h3>
-  <pre><code>-- the definition, once, shared, always current for anyone who needs that
+  <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>-- the definition, once, shared, always current for anyone who needs that
 CREATE VIEW v_region AS SELECT region, COUNT(*) AS orders,
        SUM(units*unit_price) AS revenue FROM orders GROUP BY region;
 
@@ -369,13 +445,13 @@ CREATE TEMP TABLE t_region AS SELECT * FROM v_region;
 CREATE INDEX ix_t ON t_region(region);
 
 -- ten reads
-0.2 ms total, and every step of the analysis sees identical numbers</code></pre>
+0.2 ms total, and every step of the analysis sees identical numbers</code></pre></div>
 
   <p>The definition is still in one place and still shared. The reading is instant. The numbers hold still for the length of the session, and a refresh is two statements when you want them to move.</p>
 
   <p>The claim, and it is why the distinction is worth ten minutes: <strong>the same four rows cost 467.6 ms from a view and nothing from a temp table, and after a hundred rows arrived only one of the two changed, which is the feature you are choosing between rather than a bug in either.</strong></p>
 
-  <div class="step">
+  <div class="step card pad">
     <h2>Edge cases worth knowing</h2>
 
     <p>Six that come up.</p>
@@ -422,7 +498,7 @@ CREATE INDEX ix_t ON t_region(region);
 
   <p>This is the retrieval sheet. Cover the right column, work down the left, and say each answer out loud before you check it.</p>
 
-  <table>
+  <div class="scroll"><table>
     <tr><th>Thing</th><th>What it does</th></tr>
     <tr><td>A view</td><td>Stores the query. No rows, no space.</td></tr>
     <tr><td>A temp table</td><td>Stores the rows the query returned, once.</td></tr>
@@ -441,7 +517,7 @@ CREATE INDEX ix_t ON t_region(region);
     <tr><td>Pick a view</td><td>A definition other people use and must be current.</td></tr>
     <tr><td>Materialised view</td><td>Both: stored rows, shared, indexable, stale until refreshed.</td></tr>
     <tr><td>Views on views</td><td>Every layer re-runs. The usual cause of a slow reporting layer.</td></tr>
-  </table>
+  </table></div>
 
   <div class="note"><strong>The one habit to keep.</strong> Snapshot into a temp table at the start of any analysis with more than two steps, and write down the time you took it. Internal consistency across your own queries is worth more than each of them being individually current, and the timestamp is what turns a frozen copy from staleness into a stated fact. If an intermediate result misbehaves in a way this page does not cover, there is a general <a href="../technical-tenacity/">diagnosis loop for being stuck</a>.</div>
 
@@ -458,20 +534,94 @@ CREATE INDEX ix_t ON t_region(region);
     <strong>You need the intermediate result twice and there are three ways to keep it.</strong>
     <p><em>SQL for Analysts</em> is 458 pages, temp tables, views and CTEs compared on what they cost and how long they last.</p>
     <a class="booklink" href="https://michaelnocito.gumroad.com/l/sql-for-analysts?utm_source=analyst-prep-kit&utm_medium=guide&utm_campaign=sql-for-analysts" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','guide_book_click',{kit:'guide-sql-temp-tables-vs-views'})">Download the free guide here &rarr;</a>
-    <p class="tipline" style="font-size:13px;color:var(--muted,#52525B);margin:10px 0 0;line-height:1.6">Always free. Help keep the lights on: <a href="https://michaelnocito.gumroad.com/" target="_blank" rel="noopener">tip the author on Gumroad</a> if it helped.</p>
   </div>
-
-  <div class="cta">
-    <strong>Practice choosing between the three.</strong>
-    <p style="margin:6px 0 0">The <a href="../../sql/">SQL Kit</a> gives you the repetitions: intermediate results to place, snapshots to refresh, and views to read the definitions of, plus flash cards on which of the three can be indexed, shared or frozen. You now own the method; the kit is the practice. Nothing to install, no account needed.</p>
-    <a class="btn" href="../../sql/">Open the SQL Kit →</a>
-  </div>
-
-  <footer>
-    <a href="../../">← Analyst Prep Kit</a> · <a href="../sql-ctes/#sql-subqueries">Subquery vs CTE</a> · <a href="../sql-ctes/">SQL CTEs</a> · <a href="../sql-indexing-for-analysts/">When to Index a Table</a> · <a href="../handle-large-datasets/">Handle Large Datasets</a> · <a href="../sql-running-total/">Running Total in SQL</a> · <a href="../sql-dates/">SQL Date Functions</a> · <a href="../sql-group-by-having/">GROUP BY and HAVING</a> · <a href="../sql-joins/">SQL JOINs</a> · <a href="../../sql/">SQL Kit</a> · <a href="../sql-foundations/">SQL Foundations</a> · <a href="../export-sql-results-to-excel/">Export SQL Results to Excel</a> · <a href="../defining-metrics/">Defining Metrics</a> · <a href="../technical-tenacity/">Technical Tenacity</a> · <a href="../../projects/">Portfolio Projects</a>
-  
-    <p class="trust" style="margin:14px 0 0;font-size:14px"><a href="../../about.html">About the author</a> · <a href="../../contact.html">Contact</a> · <a href="../../privacy.html">Privacy</a> · <a href="../../terms.html">Terms</a></p>
-  </footer>
+  <div class="card pad practice"><span class="eyebrow">Practice</span><h2>Practice choosing between the three.</h2><p>The <a href="../../sql/">SQL Kit</a> has short lessons where you write real queries against practice tables in your browser and get instant feedback. Nothing to install, no account needed.</p></div>
+  <details class="card more"><summary class="rowbtn press"><span class="rowtext"><span>Related guides and kits</span><small>14 links</small></span><span class="chev" aria-hidden="true">›</span></summary><ul class="rel"><li><a href="../sql-ctes/#sql-subqueries">Subquery vs CTE</a></li><li><a href="../sql-ctes/">SQL CTEs</a></li><li><a href="../sql-indexing-for-analysts/">When to Index a Table</a></li><li><a href="../handle-large-datasets/">Handle Large Datasets</a></li><li><a href="../sql-running-total/">Running Total in SQL</a></li><li><a href="../sql-dates/">SQL Date Functions</a></li><li><a href="../sql-group-by-having/">GROUP BY and HAVING</a></li><li><a href="../sql-joins/">SQL JOINs</a></li><li><a href="../../sql/">SQL Kit</a></li><li><a href="../sql-foundations/">SQL Foundations</a></li><li><a href="../export-sql-results-to-excel/">Export SQL Results to Excel</a></li><li><a href="../defining-metrics/">Defining Metrics</a></li><li><a href="../technical-tenacity/">Technical Tenacity</a></li><li><a href="../../projects/">Portfolio Projects</a></li></ul></details>
 </main>
+<div data-site-footer></div>
+<div class="dock"><a class="go" href="../../sql/">Open the SQL Kit</a></div>
+</div>
+<script>window.SITE_NAV = {crumb:['Guides','../','Temp Table vs View in SQL']};</script>
+<script>
+/* site-standards v01 (2026-11-30): breadcrumb, site footer with Privacy choices, dock height for scroll padding.
+   Page sets window.SITE_NAV = {crumb:[label, href, current], links:[[label, href], ...], ver:'x'} before this runs. */
+(function () {
+  var HUB = 'https://michaelnocito.github.io/analyst-prep-kit/';
+  var cfg = window.SITE_NAV || {};
+  var open = false;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function gaOff() { try { return localStorage.getItem('gaOptOut') === '1'; } catch (e) { return false; } }
+  var BACK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+  window.siteCrumb = function () {
+    var c = (cfg.crumb || ['Analyst Prep Kit', HUB, document.title]).slice();
+    if (c[2] === '@h1') { var h = document.querySelector('main h1'); c[2] = h ? h.textContent.trim() : 'Guide'; }
+    return '<nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="' + esc(c[1]) + '">' + BACK + esc(c[0]) + '</a></li><li class="sep" aria-hidden="true">/</li><li aria-current="page">' + esc(c[2]) + '</li></ol></nav>';
+  };
+  window.siteFooter = function () {
+    var links = cfg.only ? cfg.links : (cfg.links || []).concat([['All kits', HUB], ['Guides', HUB + 'guides/'], ['About', HUB + 'about.html'], ['Contact', HUB + 'contact.html'], ['Privacy', HUB + 'privacy.html'], ['Terms', HUB + 'terms.html']]);
+    return '<footer class="sitefoot" aria-labelledby="sitefoot-h"><h2 id="sitefoot-h">' + esc(cfg.title || 'Analyst Prep Kit') + '</h2><nav aria-label="Site"><ul>' +
+      links.map(function (l) { return '<li><a href="' + esc(l[1]) + '">' + esc(l[0]) + '</a></li>'; }).join('') +
+      '<li class="wide"><button type="button" data-site="choices" aria-expanded="' + open + '" aria-controls="site-choices">Privacy choices</button></li></ul></nav>' +
+      '<div class="choices" id="site-choices"' + (open ? '' : ' hidden') + '><h3>Privacy choices</h3>' +
+      '<p>This site counts visits with Google Analytics so we can see which lessons help. It never sees your answers. Your progress stays on this device unless you sign in.</p>' +
+      '<button type="button" class="gaswitch" role="switch" data-site="ga" aria-checked="' + !gaOff() + '"><span>Count my visits</span><span class="knob" aria-hidden="true"></span></button>' +
+      '<p class="note">This choice applies on this device to every page of the site, starting with the next page you open. Cookies and ads are covered in the <a href="' + esc(cfg.privacy || HUB + 'privacy.html') + '">privacy policy</a>.</p></div>' +
+      '<p class="legal">Free to use. Names and data are fictional. © 2026 Michael Nocito' + (cfg.ver ? ' · v' + esc(cfg.ver) : '') + '</p></footer>';
+  };
+  function say(t) { var l = document.getElementById('live'); if (l) l.textContent = t; }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-site]'); if (!b) return;
+    if (b.dataset.site === 'choices') {
+      open = !open; var p = document.getElementById('site-choices'); if (p) p.hidden = !open; b.setAttribute('aria-expanded', String(open));
+    } else if (b.dataset.site === 'ga') {
+      var on = b.getAttribute('aria-checked') !== 'true';
+      try { if (on) localStorage.removeItem('gaOptOut'); else localStorage.setItem('gaOptOut', '1'); } catch (err) {}
+      b.setAttribute('aria-checked', String(on)); say(on ? 'Visits will be counted' : 'Visits will not be counted');
+    }
+  });
+  function dockH() { var d = document.querySelector('.dock'); if (d) document.documentElement.style.setProperty('--dockh', d.offsetHeight + 'px'); }
+  function fill() {
+    document.querySelectorAll('[data-site-crumb]').forEach(function (el) { el.outerHTML = window.siteCrumb(); });
+    document.querySelectorAll('[data-site-footer]').forEach(function (el) { el.outerHTML = window.siteFooter(); });
+  }
+  function scrollers() { document.querySelectorAll('pre').forEach(function (p) { if (p.scrollWidth > p.clientWidth + 1 && !p.hasAttribute('tabindex')) p.tabIndex = 0; }); }
+  function watch() { fill(); dockH(); scrollers(); var d = document.querySelector('.dock'); if (d && window.ResizeObserver) new ResizeObserver(dockH).observe(d); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+})();
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const F=[['aqua','Aqua','#6fd3ee','#1aa3c7','#0f86a8','#fff','#dff3fa','#0a5f78'],['tangerine','Tangerine','#ffc27a','#ff9a2e','#e57d10','#4a2400','#ffefdc','#9a4a00'],['grape','Grape','#c3a4ea','#8b5cc4','#6d3fa8','#fff','#efe6fa','#4d2a80'],['lime','Lime','#b5e58a','#7cc242','#5ea52a','#1f3d0c','#eaf7dc','#2f6b0f'],['strawberry','Strawberry','#f7a0b3','#e44a6c','#c8304f','#fff','#fde6ec','#8f1d36'],['blueberry','Blueberry','#94b8f5','#3f7be0','#2a5fc0','#fff','#e3ecfc','#1d4590'],['black','Black','#5c5c66','#2b2b31','#111114','#fff','#ececef','#18181b'],['slate','Slate','#a3b1bf','#5f6f80','#435160','#fff','#e8edf2','#2f3b48'],['matrix','Matrix','#4dff88','#00c853','#00872f','#001a08','#0b2414','#4dff88']];
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let t={};try{t=JSON.parse(get('candy.theme.v1'))||{}}catch(e){}
+const isM=m=>m==='light'||m==='dark';
+let fl=F.some(f=>f[0]===t.flavor)?t.flavor:'blueberry',cm=isM(t.mode)?t.mode:null;
+let mode=cm||(isM(get('apk-theme'))?get('apk-theme'):(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+const save=()=>put('candy.theme.v1',JSON.stringify(cm?{flavor:fl,mode:cm}:{flavor:fl}));
+function paint(){const f=F.find(x=>x[0]===fl),r=document.documentElement;r.dataset.theme=mode;r.dataset.flavor=fl;['--fa','--fb','--fc','--fink','--fsoft','--fdeep'].forEach((k,i)=>r.style.setProperty(k,f[i+2]));
+$$('.dot').forEach(d=>d.setAttribute('aria-pressed',d.dataset.f===fl));$('.fname').textContent=f[1];$('#lights').textContent=mode==='dark'?'☀':'☾';$('#lights').setAttribute('aria-pressed',mode==='dark')}
+$('#palette').innerHTML=F.map(f=>`<button class="dot" type="button" data-f="${f[0]}" aria-label="${f[1]}"><span style="background:linear-gradient(160deg,${f[2]},${f[3]})"></span></button>`).join('')+'<span class="fname"></span><button class="xbtn" type="button" id="lights" aria-label="Dark mode"></button>';
+$('#pal').onclick=()=>{const p=$('#palette');p.hidden=!p.hidden;$('#pal').setAttribute('aria-expanded',!p.hidden)};
+$('#palette').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lights'){mode=cm=mode==='dark'?'light':'dark';put('apk-theme',mode)}else fl=b.dataset.f;save();paint();const l=$('#live');if(l)l.textContent=b.id==='lights'?(mode==='dark'?'Dark mode on':'Dark mode off'):F.find(x=>x[0]===fl)[1]};
+paint();
+$$('.copy').forEach(b=>b.onclick=()=>{const c=b.nextElementSibling,txt=c.textContent;const fail=()=>{const s=getSelection(),r=document.createRange();r.selectNodeContents(c);s.removeAllRanges();s.addRange(r);b.textContent='Selected'};
+try{navigator.clipboard.writeText(txt).then(()=>b.textContent='Copied',fail)}catch(e){fail()}setTimeout(()=>b.textContent='Copy',2000)});
+function scrollers(){$$('.scroll,.figure,pre').forEach(p=>{if(p.scrollWidth>p.clientWidth&&!p.hasAttribute('tabindex')){p.tabIndex=0;p.setAttribute('role','region');p.setAttribute('aria-label',p.tagName==='PRE'?'Code, scrolls sideways':p.classList.contains('figure')?'Figure, scrolls sideways':'Table, scrolls sideways')}})}
+scrollers();addEventListener('resize',scrollers);addEventListener('load',scrollers);if(document.fonts)document.fonts.ready.then(scrollers);
+function hash(){if(!location.hash)return;let el=null;try{el=document.querySelector(location.hash)}catch(e){}if(!el)return;const d=el.closest('details');if(d&&!d.open){d.open=true;el.scrollIntoView()}}
+addEventListener('hashchange',hash);hash();
+})();
+/* candy color tip v1: shown under the open palette until the visitor taps Got it or picks a color/mode. Shared key candy.hint.v1 = "1". */
+(function(){
+  var K='candy.hint.v1',h=document.getElementById('palhint');if(!h)return;
+  var pid=h.getAttribute('data-for')||'palette',seen=false;
+  try{seen=localStorage.getItem(K)==='1'}catch(e){}
+  function sync(){var p=document.getElementById(pid),show=!seen&&!!p&&!p.hidden&&p.offsetParent!==null;
+    if(p&&p.nextElementSibling!==h)p.after(h);if(h.hidden===show)h.hidden=!show}
+  function done(){if(seen)return;seen=true;try{localStorage.setItem(K,'1')}catch(e){}sync()}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&(h.contains(b)||b.closest('#'+pid)))done()},true);
+  if(window.MutationObserver)new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});
+  sync();
+})();
+</script>
 </body>
 </html>
