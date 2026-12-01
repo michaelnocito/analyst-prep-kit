@@ -9,6 +9,24 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.0.0] — 2026-12-01 — Python, Power BI and Tableau kits rebuilt
+- Python, Power BI and Tableau kits rebuilt in the Candy design, matching
+  the Excel and SQL kits: 32, 30 and 30 lessons. Every lesson has an
+  analogy, a Say it out loud prompt, write items in Blocks, Fill and Type,
+  and a Find the bug item. Answers are graded on the result, on the
+  practice data and a hidden variant, so a typed value cannot pass.
+- Python code runs in the page (Pyodide). Power BI measures run on a
+  built-in DAX engine; Tableau calculated fields on a built-in engine with
+  LOD expressions and table calculations.
+- Each kit adds a goal project (12 steps), Check the Claim (5 claims),
+  a Free Lab and My data, and continues Rio's story (Parts 3 to 5).
+- Progress in the old Python, Power BI and Tableau kits does not carry
+  over (new save keys). Old pages are in 99_Archive/.
+- Viz Drill restyled in Candy as the Tableau Kit's free practice area:
+  palette, one column, Back and Next step in the dock, 44px targets,
+  breadcrumb, footer and Privacy choices. Tip wording removed.
+- Hub: kit cards and progress read the new save keys and counts.
+
 ## [3.29.0] — 2026-11-30 — Site navigation and privacy choices
 - New site standard (skip link, breadcrumb, site footer, Privacy choices)
   on the SQL kit, Excel kit, SQL Drill, the hub, the guides index and the
