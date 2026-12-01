@@ -300,6 +300,7 @@ mark{background:color-mix(in srgb,var(--fa) 50%,transparent);color:inherit;borde
 .alt{padding:10px 18px;border:0;border-radius:999px;background:var(--card);font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(20,50,80,.12);color:var(--ink)}
 .empty{padding:20px;text-align:center;color:var(--muted)}
 .lock{display:inline-flex;align-items:center;gap:4px}
+h1[tabindex="-1"]:focus:not(:focus-visible){outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:360px){h1{font-size:23px}.prompt{font-size:19px}.stat b{font-size:19px}}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
@@ -2788,7 +2789,7 @@ function drawTeach() {
     draw();
   }
   $("[data-begin]").addEventListener("click", () => { RUN.phase = "ask"; window.scrollTo(0, 0); drawAsk(); });
-  view().focus({ preventScroll: true });
+  screenFocus();
 }
 function recap(c) {
   const d = document.createElement("div"); d.innerHTML = c.explain || "";
@@ -2835,6 +2836,7 @@ function drawAsk() {
   else ACTIVE = fn(q, body, api);
   drawAskDock();
   api.changed();
+  screenFocus();
 }
 function drawAskDock() {
   dock('<button type="button" class="go gloss" id="checkBtn" disabled>' + esc(ACTIVE.verb) + "</button>");
@@ -2893,6 +2895,18 @@ function wireCommon() {
 /* ============ 9. router + keyboard ============ */
 let CURRENT = "home";
 const TITLES = { home: "Home", notes: "Notes", session: "Lesson", done: "Complete", lab: "Free Lab", capstone: "Goal", claims: "Check the Claim", progress: "Progress", achievements: "Achievements", mydata: "My data" };
+/* kit_focus v01 */
+let FIRST_ROUTE = true;
+function screenFocus() {   /* every screen gets one h1; focus moves to it when a screen opens (not on first load) */
+  const v = view(); if (!v) return;
+  let h = document.querySelector("h1");
+  if (!h) { const t = document.querySelector(".top-title"); h = document.createElement("h1"); h.className = "sr";
+    h.textContent = (t && t.textContent.trim()) || TITLES[CURRENT] || document.title; v.prepend(h); }
+  h.tabIndex = -1;
+  if (FIRST_ROUTE) return;
+  const a = document.activeElement;
+  if (!a || a === document.body || a === v || !document.contains(a)) h.focus({ preventScroll: true });
+}
 function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
 function route() {
   if (!COURSE) { views.missing(); return; }
@@ -2905,6 +2919,7 @@ function route() {
   if (CURRENT !== "mydata") UI.csv = null;
   if (CURRENT === "notes") views.notes(parts[1]);
   else views[CURRENT]();
+  screenFocus(); FIRST_ROUTE = false;
   document.title = "Excel Kit · " + (CURRENT === "session" && RUN ? RUN.title : TITLES[CURRENT]);
   if (CURRENT !== "session") window.scrollTo(0, 0);
 }
