@@ -9,6 +9,19 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.3.0] — 2026-12-01 — Final Exam rebuilt
+- Final Exam rebuilt in the Candy design as a 12-lesson review, two per
+  tool: Excel, SQL, Python, Tableau, Stats and Power BI.
+- Excel and Stats answers are formulas graded on the result, on the
+  practice data and a hidden variant. SQL, Python, Tableau and DAX are
+  build-the-code-in-order, pick and find-the-bug items.
+- Adds a goal project (The Final Review, 12 steps), Check the Claim (5
+  claims), Free Lab, My data and Part 8 of Rio's story. Old #exam-<subject>
+  and #study links open that tool's section.
+- The hub's Exam badge on each kit now shows that tool's review lessons.
+  Old Final Exam answers do not carry over. The old page is in
+  99_Archive/final/.
+
 ## [4.2.0] — 2026-12-01 — Interview kit rebuilt
 - Interview kit rebuilt in the Candy design: 30 lessons in 8 units covering
   how rounds work, STAR stories, behavioral themes, funnels and metrics,
