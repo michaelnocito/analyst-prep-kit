@@ -9,6 +9,19 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.2.0] — 2026-12-01 — Interview kit rebuilt
+- Interview kit rebuilt in the Candy design: 30 lessons in 8 units covering
+  how rounds work, STAR stories, behavioral themes, funnels and metrics,
+  estimation, the take-home, hard moments and what to do afterward.
+- Number work (story results, funnel rates, estimates, take-home checks) is
+  written as Excel formulas and graded on the result on the practice sheets
+  and a hidden variant. Stories are put-in-order items.
+- Adds a goal project (Ace the Take-home, 12 steps), Check the Claim (5
+  claims from a peer's take-home deck), Free Lab, My data and Part 7 of
+  Rio's story.
+- Progress in the old Interview kit does not carry over (new save key). The
+  old page is in 99_Archive/interview/.
+
 ## [4.1.0] — 2026-12-01 — Stats kit rebuilt
 - Stats kit rebuilt in the Candy design: 30 lessons in 8 units, from kinds
   of data and the mean to p-values and A/B tests. Learners write real Excel
