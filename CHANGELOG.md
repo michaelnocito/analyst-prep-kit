@@ -9,6 +9,13 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.15.0] — 2026-12-02 — Quick checks on 12 more guides
+- 3 quick checks each, placed in the section they test, on checking your
+  work, circular findings, dashboard build order, label columns, sorting
+  bars, exporting SQL results to Excel, the three folder setup guides, free
+  practice datasets, Git for analysts, and gross, operating and net margin.
+  Answers come from each guide's own text.
+
 ## [4.14.0] — 2026-12-02 — Quick checks on 12 more guides
 - 3 quick checks each, placed in the section they test, on budget vs actual
   variance, building a risk index, choosing a chart, choosing an analyst
