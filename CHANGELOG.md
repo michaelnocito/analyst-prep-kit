@@ -9,6 +9,14 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.9.0] — 2026-12-02 — Quick checks on 12 more Excel guides
+- 3 quick checks each, placed in the step they test, on pivot tables, pivot
+  percentages, month over month, Remove Duplicates, cleaning messy data,
+  tables, Paste Special, the sum-of-ID trap, data validation, conditional
+  formatting, custom number formats, and VLOOKUP vs XLOOKUP.
+- Month over month, tables and conditional formatting gain the Orders table
+  to answer from.
+
 ## [4.8.0] — 2026-12-02 — Quick checks on 7 SQL and 5 pandas guides
 - 3 quick checks each, placed in the step they test, on SQL cohorts,
   foundations, funnels, indexing, month over month, reconciliation and temp
