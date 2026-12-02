@@ -203,7 +203,8 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
 .scroll{border-radius:8px}.scroll table{margin:0}
 [hidden]{display:none!important}
 /* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
-</style>
+/* guide quick checks v1 (2026-12-01) */ .qc{margin:14px 0}.qc .check{border-top:0;padding-top:0}.step .peek,.qc .peek{margin:12px 0 4px}/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}</style>
+<!-- quick checks v1 -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a><div class="app">
@@ -378,7 +379,7 @@ ORDER BY month;</code></pre></div>
     <p>Once last month sits beside this month, growth is plain arithmetic on one row: revenue minus prev_revenue, divided by prev_revenue. But look closely at that output first. Two of the five rows already contain this page's remaining traps. January's prev_revenue is NULL. And May's prev_revenue is 360, which is March's number. Both get their own section.</p>
 
     <p>The <code>ORDER BY month</code> inside the parentheses is not decoration. LAG has no idea what a month is. It only knows "the row before this one in the order I was given." Sort by the wrong column and LAG will cheerfully hand you the revenue of some unrelated row.</p>
-  </div>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>In the table above, what is prev_revenue for 2025-02?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">250</button><button type="button" class="opt" data-ok="0">NULL</button><button type="button" class="opt" data-ok="0">300</button></div><p class="why" role="status" hidden data-why="LAG reads the row before, which is January at 250. Only the first row gets NULL."></p></div></div>
 
   <div class="step card pad">
     <h2>4. Two quiet traps: integer division and the NULL first month</h2>
@@ -394,7 +395,7 @@ ORDER BY month;</code></pre></div>
     <p>That returns 20.0 for February instead of 0. <code>CAST(revenue AS REAL)</code> does the same job if you prefer it spelled out.</p>
 
     <p>The second quiet trap is January. Its prev_revenue is NULL, because LAG reached up from the first row and found nothing there. NULL is SQL's marker for unknown, a hole where a value would go, and <a href="../sql-null/">NULL in SQL</a> is a whole guide on how those holes behave. Here the behavior is actually merciful: arithmetic with NULL yields NULL, so January's growth prints as NULL rather than as a fake number. Leave it that way. A NULL first month is the honest answer, because growth from before your data started is genuinely unknown. The only mistake is "fixing" it to zero, which claims flat growth you have no evidence for.</p>
-  </div>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>Why write <code>100.0 *</code> instead of <code>100 *</code> in the growth formula?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">To stop integer division from rounding the result</button><button type="button" class="opt" data-ok="0">To show a percent sign</button><button type="button" class="opt" data-ok="0">To handle the NULL first month</button></div><p class="why" role="status" hidden data-why="Two whole numbers divide to a whole number in some engines. 100.0 makes the math decimal."></p></div></div>
 
   <div class="step card pad">
     <h2>5. The missing-month trap, shown actually happening</h2>
@@ -468,7 +469,7 @@ ORDER BY c.month;</code></pre></div>
     </table></div>
 
     <p>Now the story is true. April fell 100%, to nothing. May's growth is NULL because a percentage climb from zero is undefined, and NULL is the honest way to print undefined. The fake single-month 30.6% drop is gone, replaced by what actually happened: a collapse and a restart.</p>
-  </div>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>April has no orders. Without a calendar, what does May get compared with?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">March</button><button type="button" class="opt" data-ok="0">April, as 0</button><button type="button" class="opt" data-ok="0">Nothing, it shows NULL</button></div><p class="why" role="status" hidden data-why="LAG compares adjacent rows, and there is no April row. That gives -30.6% against March instead of a true month-on-month figure."></p></div></div>
 
   <div class="step card pad">
     <h2>6. The full before and after</h2>
@@ -691,5 +692,6 @@ addEventListener('hashchange',hash);hash();
   sync();
 })();
 </script>
+<script>/* guide quick check v1 */(()=>{document.querySelectorAll(".opts").forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));o.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const ok=b.dataset.ok==="1";k.forEach(x=>x.classList.remove("right","wrong"));b.classList.add(ok?"right":"wrong");const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?"Correct. "+w.dataset.why:"Not quite. Reread this step and try again."}})})();</script>
 </body>
 </html>

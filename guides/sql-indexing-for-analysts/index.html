@@ -203,7 +203,8 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
 .scroll{border-radius:8px}.scroll table{margin:0}
 [hidden]{display:none!important}
 /* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
-</style>
+/* guide quick checks v1 (2026-12-01) */ .qc{margin:14px 0}.qc .check{border-top:0;padding-top:0}.step .peek,.qc .peek{margin:12px 0 4px}/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}</style>
+<!-- quick checks v1 -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a><div class="app">
@@ -390,7 +391,7 @@ WHERE strftime('%Y-%m', order_date) = '2026-03'                 488.8 ms</code><
     <p><strong>A leading wildcard.</strong> <code>LIKE 'Nor%'</code> can in principle use a sorted index, because everything starting with those three letters sits together. <code>LIKE '%orth'</code> cannot, in any engine, because a sorted list gives no starting point for an unknown prefix. On the engine used here neither form used the index and both scanned, at around 80 to 96 ms, while plain equality on the same column ran as a SEARCH in 16.0 ms. The rule to take away: an equality or a prefix range is index-friendly, and text matching in the middle of a value is a different problem needing a different kind of index.</p>
 
     <p><strong>A type mismatch.</strong> Comparing an indexed number to a quoted string, or an indexed string to a number, makes the engine convert one side per row, which is a function on the column wearing a disguise. If a query is unexpectedly scanning, check that both sides of the comparison are the same type before checking anything else.</p>
-  </div>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>There is an index on order_date. Which filter can use it?</b></p><div class="opts"><button type="button" class="opt" data-ok="1"><code>order_date &gt;= '2026-03-01' AND order_date &lt; '2026-04-01'</code></button><button type="button" class="opt" data-ok="0"><code>strftime('%Y-%m', order_date) = '2026-03'</code></button><button type="button" class="opt" data-ok="0"><code>order_date || '' = '2026-03-01'</code></button></div><p class="why" role="status" hidden data-why="Wrapping the column in a function or an expression hides it from the index. Compare the bare column to a range."></p></div></div>
 
   <div class="step card pad">
     <h2>6. Composite indexes and the leftmost rule</h2>
@@ -406,7 +407,7 @@ WHERE product = 'Desk'                         SCAN                            7
     <p>That is the <strong>leftmost prefix rule</strong>, and it is the single most useful thing to know about composite indexes. An index on <code>(a, b, c)</code> serves queries on <code>a</code>, on <code>a and b</code>, and on <code>a, b and c</code>. It does nothing for a query on <code>b</code> alone.</p>
 
     <p>Which gives a practical ordering rule: put the column you always filter on first, and the one you sometimes add second. If you genuinely need both directions, that is two indexes, and now you are back in section four deciding whether the write cost is worth it.</p>
-  </div>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>The index is on (region, product). Which WHERE still scans the whole table?</b></p><div class="opts"><button type="button" class="opt" data-ok="1"><code>product = 'Desk'</code></button><button type="button" class="opt" data-ok="0"><code>region = 'North'</code></button><button type="button" class="opt" data-ok="0"><code>region = 'North' AND product = 'Desk'</code></button></div><p class="why" role="status" hidden data-why="The leftmost rule: a composite index helps only when the filter starts with its first column."></p></div></div>
 
   <div class="step card pad">
     <h2>7. Selectivity: the same index, 130 times apart</h2>
@@ -426,7 +427,7 @@ WHERE is_returned = 1      10,000 rows       0.9 ms</code></pre></div>
     <p>The identical index, on the identical column, is excellent for the rare value and nearly pointless for the common one. This is why "index every column" is bad advice: an index on a flag that is 98% one value pays the full write cost and earns almost nothing on the query people actually run.</p>
 
     <p>It is also why engines keep statistics about the distribution of values, and why a query that was fast last month can be slow today without anybody changing it: the data changed shape, and the optimiser now makes a different choice.</p>
-  </div>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>When does an index help most?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">When the filter matches a small share of rows</button><button type="button" class="opt" data-ok="0">When the filter matches most rows</button><button type="button" class="opt" data-ok="0">When the column has two values</button></div><p class="why" role="status" hidden data-why="Matching 74 rows took 0.2 ms; matching 499,157 took 26.1 ms on the same index."></p></div></div>
 
   <div class="step card pad">
     <h2>8. What to index, and what not to</h2>
@@ -654,5 +655,6 @@ addEventListener('hashchange',hash);hash();
   sync();
 })();
 </script>
+<script>/* guide quick check v1 */(()=>{document.querySelectorAll(".opts").forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));o.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const ok=b.dataset.ok==="1";k.forEach(x=>x.classList.remove("right","wrong"));b.classList.add(ok?"right":"wrong");const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?"Correct. "+w.dataset.why:"Not quite. Reread this step and try again."}})})();</script>
 </body>
 </html>

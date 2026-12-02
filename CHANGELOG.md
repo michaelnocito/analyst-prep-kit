@@ -9,6 +9,13 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.8.0] — 2026-12-02 — Quick checks on 7 SQL and 5 pandas guides
+- 3 quick checks each, placed in the step they test, on SQL cohorts,
+  foundations, funnels, indexing, month over month, reconciliation and temp
+  tables vs views, and on pandas duplicates, groupby, merge,
+  pct_change/cumsum and read_csv.
+- pct_change/cumsum gains the Orders table to answer from.
+
 ## [4.7.0] — 2026-12-01 — Quick checks on 12 SQL guides
 - 12 older SQL guides (aliasing, anti-joins, COUNT with CASE WHEN, COUNT,
   CTEs, dates, duplicates, GROUP BY and HAVING, LIKE, running totals, CASE
