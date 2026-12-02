@@ -9,6 +9,13 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.16.0] — 2026-12-02 — Quick checks on 12 more guides
+- 3 quick checks each, placed in the section they test, on importing a CSV
+  into Power BI, installing Power BI Desktop, Python and Tableau Public,
+  liquidity and leverage ratios, migration emails, migration file hygiene,
+  NPV, operations analytics, pie chart alternatives, practicing SQL online
+  and Python practice drills. Answers come from each guide's own text.
+
 ## [4.15.0] — 2026-12-02 — Quick checks on 12 more guides
 - 3 quick checks each, placed in the section they test, on checking your
   work, circular findings, dashboard build order, label columns, sorting
