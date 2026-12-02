@@ -9,6 +9,12 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.10.0] — 2026-12-02 — Quick checks on 9 Power BI and 3 Excel guides
+- 3 quick checks each, placed in the step they test, on CALCULATE, measures
+  vs columns, refresh and alerts, row-level security, slicers and
+  interactions, star schema, SUM vs SUMX, SWITCH TRUE and time intelligence,
+  and on Excel Power Query, slicers and the KPI row.
+
 ## [4.9.0] — 2026-12-02 — Quick checks on 12 more Excel guides
 - 3 quick checks each, placed in the step they test, on pivot tables, pivot
   percentages, month over month, Remove Duplicates, cleaning messy data,
