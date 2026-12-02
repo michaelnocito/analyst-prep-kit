@@ -209,7 +209,8 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
 .scroll{border-radius:8px}.scroll table{margin:0}
 [hidden]{display:none!important}
 /* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
-</style>
+/* guide quick checks v1 (2026-12-01) */ .qc{margin:14px 0}.qc .check{border-top:0;padding-top:0}.step .peek,.qc .peek{margin:12px 0 4px}/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}</style>
+<!-- quick checks v1 -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a><div class="app">
@@ -272,7 +273,7 @@ FROM orders o LEFT JOIN refunds r ON r.order_id = o.order_id
 WHERE o.status = 'completed';                                   -- 13</code></pre></div>
   <p>That one comparison decides it. If the second number grew, the join fanned out and every SUM or AVG over the left table's columns is suspect. If it held, the join is safe and you move on.</p>
 
-  <h2>Check 2: look for NULL in every filter</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>A LEFT JOIN to refunds turns 11 completed orders into 13 rows. What happens to SUM(o.amount)?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Two orders are counted twice</button><button type="button" class="opt" data-ok="0">Nothing, a LEFT JOIN keeps the sum</button><button type="button" class="opt" data-ok="0">It drops the refunded orders</button></div><p class="why" role="status" hidden data-why="That is fan-out: 2,105 instead of 1,605. Compare the row count before and after the join."></p></div></div><h2>Check 2: look for NULL in every filter</h2>
   <p>The next request was "the same revenue, excluding staff accounts". The assistant wrote:</p>
   <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT SUM(amount)
 FROM orders
@@ -289,7 +290,7 @@ WHERE o.status = 'completed'
                   WHERE s.customer_id = o.customer_id);   -- 1,395</code></pre></div>
   <p>The reviewer's habit: for every column a filter touches, ask what happens to that filter when the column is NULL. The same blindness sinks <code>= NULL</code>, which is covered in <a href="../sql-null/">NULL in SQL</a>.</p>
 
-  <h2>Check 3: ask where the filter sits, WHERE or HAVING</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>The subquery behind NOT IN returns one NULL. What does the query return?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">No rows</button><button type="button" class="opt" data-ok="0">A slightly smaller total</button><button type="button" class="opt" data-ok="0">An error</button></div><p class="why" role="status" hidden data-why="Every comparison with NULL is unknown, so no row passes. Use NOT EXISTS."></p></div></div><h2>Check 3: ask where the filter sits, WHERE or HAVING</h2>
   <p>The request was "customers who spent more than 400 on completed orders". Which condition should remove rows before the grouping, and which should test the finished totals?</p>
   <p>The assistant's version:</p>
   <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT c.name, SUM(o.amount) AS total
@@ -322,7 +323,7 @@ SELECT AVG(cust_avg) FROM (
   <p>Version A returns <strong>145.91</strong>. Version B returns <strong>152.50</strong>. Neither is broken. They divide by different things. A divides the total by eleven orders. B averages five per-customer averages, which hands a customer with three small orders the same weight as a customer with two large ones.</p>
   <p>Which one is right depends entirely on the question. "What does a typical order look like" is A. "What does a typical customer's order look like" is B. The assistant picked one without asking, because it had to pick something. The reviewer's question is always the same: <em>divided by what?</em> If you cannot answer it from the query, the query is not done. The same trap in spreadsheet form is in <a href="../excel-pivot-percentages/">percentages and pivot tables</a>.</p>
 
-  <h2>Check 5: make the AI read the query back</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>AVG over orders gives 145.91. AVG of per-customer averages gives 152.50. Which is broken?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Neither, they divide by different things</button><button type="button" class="opt" data-ok="0">The 145.91</button><button type="button" class="opt" data-ok="0">The 152.50</button></div><p class="why" role="status" hidden data-why="One averages orders, the other averages customers. Name the denominator the question asks for."></p></div></div><h2>Check 5: make the AI read the query back</h2>
   <p>The four checks above are mechanical. The last one catches everything else, and it uses the assistant itself.</p>
   <p>Ask it to restate, clause by clause, what the query does and why each clause serves the question you asked. Not a summary. One line per clause, in the query's own order. A wrong paraphrase points at the wrong clause with surprising reliability, because the model has to commit to a claim about each piece instead of describing the whole.</p>
   <p>This is the same read-out-loud block from <a href="../sql-teaching-comments/">the teaching-comment format</a>, used as a review tool. The reviewed query from Check 1 looks like this when it carries its comment:</p>
@@ -473,5 +474,6 @@ addEventListener('hashchange',hash);hash();
   sync();
 })();
 </script>
+<script>/* guide quick check v1 */(()=>{document.querySelectorAll(".opts").forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));o.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const ok=b.dataset.ok==="1";k.forEach(x=>x.classList.remove("right","wrong"));b.classList.add(ok?"right":"wrong");const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?"Correct. "+w.dataset.why:"Not quite. Reread this step and try again."}})})();</script>
 </body>
 </html>

@@ -9,6 +9,12 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.17.0] — 2026-12-02 — Quick checks on the last 7 older guides
+- 3 quick checks each on report vs analysis, reviewing AI-written SQL,
+  multi-value columns, stacked vs grouped bars, a blank Tableau view,
+  technical tenacity and what data analysis is. All 139 older guides now
+  carry quick checks.
+
 ## [4.16.0] — 2026-12-02 — Quick checks on 12 more guides
 - 3 quick checks each, placed in the section they test, on importing a CSV
   into Power BI, installing Power BI Desktop, Python and Tableau Public,
