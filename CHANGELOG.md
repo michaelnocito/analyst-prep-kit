@@ -9,6 +9,12 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.13.0] — 2026-12-02 — Quick checks on 12 data migration guides
+- 3 quick checks each, placed in the section they test, on what a data
+  migration is, the eight stages, kickoff and scope, profiling, field
+  mapping, cleaning, the dry run, UAT, cutover, hypercare, pitfalls and
+  scope creep. Answers come from each guide's own text.
+
 ## [4.12.0] — 2026-12-02 — Quick checks on 12 statistics guides
 - 3 quick checks each, placed in the step they test, on A/B testing,
   confidence intervals, correlation vs causation, mean vs median, p-values,
