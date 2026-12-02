@@ -9,6 +9,14 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.12.0] — 2026-12-02 — Quick checks on 12 statistics guides
+- 3 quick checks each, placed in the step they test, on A/B testing,
+  confidence intervals, correlation vs causation, mean vs median, p-values,
+  percentiles and outliers, standard deviation, moving averages, forecast
+  accuracy, data-driven thresholds, exploratory analysis and defining
+  metrics. Numbers were rechecked against the 16 practice orders.
+- Confidence intervals gains the orders table to answer from.
+
 ## [4.11.0] — 2026-12-02 — Quick checks on 12 Tableau guides
 - 3 quick checks each, placed in the section they test, on aliases,
   calculated fields, core concepts, dashboard sizing, extensions, filter
