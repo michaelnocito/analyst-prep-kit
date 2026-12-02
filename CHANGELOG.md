@@ -9,6 +9,14 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.14.0] — 2026-12-02 — Quick checks on 12 more guides
+- 3 quick checks each, placed in the section they test, on budget vs actual
+  variance, building a risk index, choosing a chart, choosing an analyst
+  role, connecting Excel, Python and Tableau to data, contribution margin
+  and break-even, data quality checks, deduplicating customers, entity
+  resolution and Excel chart design. Answers come from each guide's own
+  text and tables.
+
 ## [4.13.0] — 2026-12-02 — Quick checks on 12 data migration guides
 - 3 quick checks each, placed in the section they test, on what a data
   migration is, the eight stages, kickoff and scope, profiling, field

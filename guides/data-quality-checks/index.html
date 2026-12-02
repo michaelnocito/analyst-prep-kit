@@ -240,7 +240,8 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
 .scroll{border-radius:8px}.scroll table{margin:0}
 [hidden]{display:none!important}
 /* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
-</style>
+/* guide quick checks v1 (2026-12-01) */ .qc{margin:14px 0}.qc .check{border-top:0;padding-top:0}.step .peek,.qc .peek{margin:12px 0 4px}/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}</style>
+<!-- quick checks v1 -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a><div class="app">
@@ -260,7 +261,7 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
   <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) FROM orders;</code></pre></div>
   <p>Compare with the source system's own count. This is the single most valuable check and the most often skipped. It catches truncated files, failed loads, and a filter somebody added last month. The Excel version of the same trap is in <a href="../handle-large-datasets/#excel-row-limit">the row limit</a>: a file cut at 1,048,576 rows looks entirely normal.</p>
 
-  <h2>2. Is the key actually unique</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>Which check is the most valuable and the most often skipped?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Row count against the source system</button><button type="button" class="opt" data-ok="0">Category drift</button><button type="button" class="opt" data-ok="0">Date sanity</button></div><p class="why" role="status" hidden data-why="It catches truncated files, failed loads and a filter somebody added last month."></p></div></div><h2>2. Is the key actually unique</h2>
   <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT order_id, COUNT(*) AS n
 FROM orders
 GROUP BY order_id
@@ -283,7 +284,7 @@ FROM orders;</code></pre></div>
 FROM orders;</code></pre></div>
   <p>Look for the placeholder values that systems use for missing: -1, 0, 999, 9999, and the date 1900-01-01. Each of those will be averaged into your results as if it were real. A quantity of 99,999 is not an outlier, it is a data entry convention.</p>
 
-  <h2>5. Date sanity</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>A quantity column holds 99,999. What is it most likely?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">A placeholder for missing</button><button type="button" class="opt" data-ok="0">A real outlier</button><button type="button" class="opt" data-ok="0">A bulk order</button></div><p class="why" role="status" hidden data-why="Systems use -1, 0, 999, 9999 and 1900-01-01 for missing. Each one gets averaged in as if it were real."></p></div></div><h2>5. Date sanity</h2>
   <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT MIN(order_dt), MAX(order_dt) FROM orders;
 
 SELECT strftime('%Y-%m', order_dt) AS month, COUNT(*)
@@ -297,7 +298,7 @@ WHERE NOT EXISTS (SELECT 1 FROM customers c
                   WHERE c.customer_id = o.customer_id);</code></pre></div>
   <p>Orphans vanish from any inner join, silently, taking their revenue with them. That is why two reports on the same data can differ by a few percent with neither being obviously wrong. <code>NOT EXISTS</code> rather than <code>NOT IN</code>, for the NULL reason in <a href="../sql-anti-join/">the anti-join</a>.</p>
 
-  <h2>7. Category drift</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>Orders whose customer is missing from the customers table. What happens in an inner join?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">They vanish silently, with their revenue</button><button type="button" class="opt" data-ok="0">The join raises an error</button><button type="button" class="opt" data-ok="0">They appear with blank names</button></div><p class="why" role="status" hidden data-why="That is why two reports on the same data can differ by a few percent. Count the orphans with NOT EXISTS."></p></div></div><h2>7. Category drift</h2>
   <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT region, COUNT(*) FROM orders GROUP BY region ORDER BY 2 DESC;</code></pre></div>
   <p>Read the whole list, including the small values at the bottom. New categories appear when a system is reconfigured; old ones stop appearing when a rename happens upstream. A grouped report will happily show two rows where there should be one, and it will look like a real split.</p>
 
@@ -429,5 +430,6 @@ addEventListener('hashchange',hash);hash();
   sync();
 })();
 </script>
+<script>/* guide quick check v1 */(()=>{document.querySelectorAll(".opts").forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));o.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const ok=b.dataset.ok==="1";k.forEach(x=>x.classList.remove("right","wrong"));b.classList.add(ok?"right":"wrong");const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?"Correct. "+w.dataset.why:"Not quite. Reread this step and try again."}})})();</script>
 </body>
 </html>

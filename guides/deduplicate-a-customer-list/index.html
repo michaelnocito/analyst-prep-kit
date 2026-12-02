@@ -240,7 +240,8 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
 .scroll{border-radius:8px}.scroll table{margin:0}
 [hidden]{display:none!important}
 /* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
-</style>
+/* guide quick checks v1 (2026-12-01) */ .qc{margin:14px 0}.qc .check{border-top:0;padding-top:0}.step .peek,.qc .peek{margin:12px 0 4px}/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}</style>
+<!-- quick checks v1 -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a><div class="app">
@@ -265,7 +266,7 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
   </table></div>
   <p>The third row is where damage is done. A rule that merges on email address alone will collapse two legitimate contacts into one and quietly lose a relationship that somebody in the business depends on.</p>
 
-  <h2>Survivorship rules, field by field</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>Same email, one billing contact, one site contact. Merge them?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">No, they are two relationships</button><button type="button" class="opt" data-ok="0">Yes, the email matches</button><button type="button" class="opt" data-ok="0">Yes, after review</button></div><p class="why" role="status" hidden data-why="A rule that merges on email alone collapses two real contacts and loses a relationship."></p></div></div><h2>Survivorship rules, field by field</h2>
   <p>Write these down before running anything. They are business decisions, not technical ones, and they need somebody to own them:</p>
   <div class="scroll"><table>
     <tr><th>Field</th><th>Rule</th><th>Why</th></tr>
@@ -296,12 +297,12 @@ HAVING COUNT(*) &gt; 1;</code></pre></div>
   <p><code>ROW_NUMBER</code> is the right function here rather than <code>RANK</code>, because a tie must still produce exactly one survivor. The tie-breaker on <code>customer_id</code> is what guarantees it, and it also makes the result reproducible, which matters when you re-run the job. The three ranking functions are compared in <a href="../sql-window-functions/#sql-rank-vs-dense-rank-vs-row-number">RANK vs DENSE_RANK vs ROW_NUMBER</a>.</p>
   <p>Then assemble the surviving values field by field, taking the first non-blank in your chosen order rather than everything from the surviving row.</p>
 
-  <h2>Never delete the losers</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>Why ROW_NUMBER instead of RANK?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">A tie must still produce exactly one survivor</button><button type="button" class="opt" data-ok="0">ROW_NUMBER is faster</button><button type="button" class="opt" data-ok="0">RANK does not allow PARTITION BY</button></div><p class="why" role="status" hidden data-why="RANK gives tied rows the same number, so two records could both come first."></p></div></div><h2>Never delete the losers</h2>
   <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>ALTER TABLE customers ADD COLUMN merged_into INT;
 ALTER TABLE customers ADD COLUMN merged_at    DATE;</code></pre></div>
   <p>Set <code>merged_into</code> on the losing rows and filter them out of reporting views. Everything keeps working: an old order pointing at customer 4102 still resolves, and it can be followed to the survivor. A deleted row leaves an orphan, and orphans are how a revenue total loses a few percent between two reports.</p>
 
-  <h2>The four checks that prove nothing was lost</h2>
+  <div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>What do you do with the losing records?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Set merged_into and filter them out of reporting views</button><button type="button" class="opt" data-ok="0">Delete them</button><button type="button" class="opt" data-ok="0">Move them to another table</button></div><p class="why" role="status" hidden data-why="Old orders still resolve and can be followed to the survivor. A deleted row leaves an orphan."></p></div></div><h2>The four checks that prove nothing was lost</h2>
   <ol>
     <li><strong>Record count.</strong> Active after plus merged equals total before. Exactly.</li>
     <li><strong>Revenue.</strong> Total revenue after equals total before, to the penny. Merging customers moves orders between parents; it never removes an order.</li>
@@ -427,5 +428,6 @@ addEventListener('hashchange',hash);hash();
   sync();
 })();
 </script>
+<script>/* guide quick check v1 */(()=>{document.querySelectorAll(".opts").forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));o.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const ok=b.dataset.ok==="1";k.forEach(x=>x.classList.remove("right","wrong"));b.classList.add(ok?"right":"wrong");const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?"Correct. "+w.dataset.why:"Not quite. Reread this step and try again."}})})();</script>
 </body>
 </html>
