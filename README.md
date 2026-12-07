@@ -12,7 +12,7 @@ A free, browser-based learning suite for the Excel and SQL skills you use at wor
 |---|---|---|
 | [SQL](sql/) | Joins, aggregation, window functions, CTEs, against a real in-browser SQLite database | Live `sql.js` query runner |
 | [Excel](excel/) | Formulas, PivotTables, lookup logic, data cleaning | Drag-and-drop Pivot Lab |
-| [SQL Drill](drill/) and [SQL Path](path/) | Short query practice and a guided route through SQL | One query at a time |
+| [SQL Drill](drill/) | Short query practice, one query at a time (the old SQL Path page redirects here) | One query at a time |
 | [Final Exam Kit](final/) | A 4-lesson review: two lessons each for Excel and SQL | Graded answers on real data, with a goal project and Check the Claim |
 
 ## How every lesson works
