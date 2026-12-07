@@ -5,6 +5,7 @@
   Version: 1
   Art: Rio is drawn with Open Peeps by Pablo Stanley (CC0 1.0), generated with DiceBear.
   Changelog (newest first)
+  v02  2026-12-07  Review fixes: Find the bug callout, no numbers on blocks, sample sheet on every question, pick-apply-fix-write ramp with a guided first write, obvious Lesson info toggle with a first-time callout, task above the answer, lessons in 2-minute rounds of three.
   v01  2026-11-30  Excel kit, built from the SQL kit shell v14. Formula engine inlined (engine.js), graded by result on the sheet and a hidden
                    variant; Show sheet card; Blocks, Fill and Type on every formula; PivotTable builder; Check the Claim with formulas;
                    Free Lab formula box; My data with formula challenges; goal project; Rio Part 2.
@@ -1635,14 +1636,21 @@ function newSession(type, extra) {
 const sessions = {
   lesson(cid) {
     const s = newSession("lesson", { cid, phase: "teach", title: concept(cid).name, wasNew: peek(cid).box < 0 });
-    s.queue = pickLessonSet(cid).map(x => slot(cid, x));
-    const gw = s.queue.find(sl => concept(cid).items[sl.qi].kind === "formula"); if (gw) gw.guided = true;   /* the first write is guided: Fill, with the hint open */
-    // quiet mixing: up to 2 older concepts that are due slip into the lesson
+    /* rounds: about 2 minutes each, three questions. The first round goes pick, apply, fix; the rest write. */
+    const main = pickLessonSet(cid).map(x => slot(cid, x));
+    const gw = main.find(sl => concept(cid).items[sl.qi].kind === "formula"); if (gw) gw.guided = true;   /* the first write is guided: Fill, with the hint open */
+    const rest = main.slice(3), groups = Math.ceil(rest.length / 3), rounds = [main.slice(0, 3)];
+    for (let g = 0, at = 0; g < groups; g++) { const n = Math.ceil((rest.length - at) / (groups - g)); rounds.push(rest.slice(at, at + n)); at += n; }
+    // quiet mixing: up to 2 older concepts that are due open round 2 and round 3 as a warm-up, or sit second in round 1
     const due = sched.dueList().filter(c => c !== cid).slice(0, 2);
     due.forEach((dc, k) => {
       const x = pickOne(dc); if (!x) return;
-      s.queue.splice(Math.min(2 + k * 2, s.queue.length), 0, slot(dc, x, true));
+      const r = rounds[k + 1] || rounds[0];
+      r.splice(r === rounds[0] ? Math.min(1 + k, r.length) : 0, 0, slot(dc, x, true));
     });
+    s.queue = [].concat.apply([], rounds);
+    s.ends = []; rounds.reduce((n, r) => { n += r.length; s.ends.push(n); return n; }, 0);
+    s.roundMark = { right: 0, answered: 0, gained: 0 };
     return s;
   },
   write() {
@@ -2533,6 +2541,7 @@ const views = {
     if (!RUN) return go("#/");
     if (RUN.phase === "done") return go("#/done");
     if (RUN.phase === "teach") return drawTeach();
+    if (RUN.phase === "round") return drawRound(Math.max(0, RUN.ends.findIndex(e => e >= RUN.at) - 1));
     drawAsk();
   },
   done() {
@@ -2814,7 +2823,7 @@ function drawTeach() {
   if (c.ponder) h += '<section class="say"><span class="ttl">' + ICON.megaphone + 'Say it out loud</span><span class="q">' + esc(c.ponder) + '</span><div id="sayBox"><button type="button" class="small-pill" style="background:var(--card)" data-say>Show answer</button></div></section>';
   if (c.guide && COURSE.guideBase) h += '<a class="guide" href="' + esc(COURSE.guideBase + c.guide.slug + "/") + '" target="_blank" rel="noopener">Read the guide: ' + esc(c.guide.title) + " " + ICON.ext + "</a>";
   view().innerHTML = h;
-  dock('<button type="button" class="soft" data-go="#/notes/' + RUN.cid + '" aria-label="Open notes for this lesson">Notes</button><button type="button" class="go gloss" data-primary data-begin>Start ' + n + (n === 1 ? " question" : " questions") + "</button>");
+  dock('<button type="button" class="soft" data-go="#/notes/' + RUN.cid + '" aria-label="Open notes for this lesson">Notes</button><button type="button" class="go gloss" data-primary data-begin>Start ' + (RUN.ends && RUN.ends.length > 1 ? "round 1 · " + RUN.ends[0] : n) + (n === 1 || (RUN.ends && RUN.ends[0] === 1) ? " question" : " questions") + "</button>");
   wireQuit(); wireCommon();
   const p = $("[data-say]"); if (p) p.addEventListener("click", () => { $("#sayBox").innerHTML = '<div class="a">' + esc(c.ponderAnswer) + "</div>"; });
   if (jc) {
@@ -2851,6 +2860,7 @@ function drawAsk() {
   else if (RUN.type === "write") label = "Write formulas · " + Math.min(RUN.at + 1, RUN.queue.length) + "/" + RUN.queue.length;
   else if (q.eyebrow) label = q.eyebrow;
   else label = (q.tag === "bug" ? "Find the bug" : sl.guided ? "Write it, guided" : KIND_LABEL[q.kind] || "Question");
+  if (RUN.type === "lesson" && RUN.ends && RUN.ends.length > 1 && RUN.at < RUN.ends[RUN.ends.length - 1]) label = "Round " + (RUN.ends.findIndex(e => RUN.at < e) + 1) + " of " + RUN.ends.length + " · " + label;
   if (sl.tries) label += " · Try again";
   const sub = sl.mixed ? '<span class="label">From an earlier lesson: ' + esc(concept(sl.cid).name) + "</span>" : "";
   const prompt = q.tag === "bug" ? q.prompt.replace(/^Find the bug\.\s*/, "") : q.prompt;
@@ -2922,7 +2932,30 @@ function advance() {
   if (!RUN || RUN.phase !== "feedback") return;
   RUN.at++;
   window.scrollTo(0, 0);
+  if (RUN.type === "lesson" && RUN.ends && RUN.ends.length > 1 && RUN.at < RUN.queue.length) {
+    const k = RUN.ends.indexOf(RUN.at);
+    if (k >= 0 && k < RUN.ends.length - 1) return drawRound(k);
+  }
   drawAsk();
+}
+/* a short milestone after each round, with a quick refresher before the next one */
+function drawRound(k) {
+  stopTimer();
+  RUN.phase = "round";
+  stepBar();
+  const c = concept(RUN.cid), m = RUN.roundMark, n = RUN.ends.length;
+  const right = RUN.right - m.right, tot = RUN.answered - m.answered, pts = RUN.gained - m.gained;
+  RUN.roundMark = { right: RUN.right, answered: RUN.answered, gained: RUN.gained };
+  const next = RUN.ends[k + 1] - RUN.ends[k], r = recap(c);
+  view().innerHTML = '<div class="stack" style="align-items:center;text-align:center;gap:8px;padding-top:12px">' + face("smile", 96) +
+    '<span class="eyebrow">Round ' + (k + 1) + " of " + n + ' done</span><h1 class="prompt">' + (right === tot ? "All " + tot + " right first try" : right + " of " + tot + " right first try") + "</h1>" +
+    '<p class="label">+' + pts + ' points. About 2 minutes. You can stop here or keep going.</p></div>' +
+    '<section class="card explain" style="margin-top:12px"><span class="h3">Quick refresher</span><p>' + esc(r.text) + "</p>" + (r.ex ? '<pre class="sample">' + hl(r.ex) + "</pre>" : "") + "</section>";
+  dock('<button type="button" class="soft" data-quit>Take a break</button><button type="button" class="go gloss" data-primary data-nextround>Round ' + (k + 2) + " · " + next + (next === 1 ? " question" : " questions") + "</button>");
+  Array.from(document.querySelectorAll("[data-quit]")).forEach(b => b.addEventListener("click", () => { stopTimer(); if (RUN && RUN.answered > 0) finishSession(); else { RUN = null; go("#/"); } }));
+  $("[data-nextround]").addEventListener("click", () => { window.scrollTo(0, 0); drawAsk(); });
+  say("Round " + (k + 1) + " done");
+  screenFocus();
 }
 function wireQuit() {
   const q = $("[data-quit]");
@@ -3054,6 +3087,7 @@ document.addEventListener("keydown", e => {
       if (e.key === "Enter" && tag !== "textarea" && (tag !== "button" || pickBtn)) { e.preventDefault(); submitAnswer(); return; }
       if (!typing && ACTIVE && ACTIVE.key && ACTIVE.key(e)) { e.preventDefault(); return; }
     }
+    if (RUN.phase === "round" && e.key === "Enter" && tag !== "button") { e.preventDefault(); drawAsk(); return; }
     if (RUN.phase === "feedback" && e.key === "Enter" && tag !== "button") { e.preventDefault(); advance(); return; }
     return;
   }
