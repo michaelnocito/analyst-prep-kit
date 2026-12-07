@@ -128,6 +128,8 @@ main{flex:1;padding:6px 16px 18px;display:flex;flex-direction:column;gap:12px;ou
 .textlink{background:none;border:0;padding:0;color:var(--tdeep);font-weight:800;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .small-pill{height:32px;padding:0 12px;border:0;border-radius:999px;background:var(--chipbg);color:var(--tdeep);font-weight:800;font-size:12px;cursor:pointer;flex:none}
 .small-pill.on{background:var(--warm);color:var(--warm-ink)}
+.small-pill.infobtn{height:40px;padding:0 14px;font-size:13px;background:var(--card);border:2px solid var(--b,#1aa3c7);color:var(--tdeep)}
+.small-pill.infobtn.on{background:var(--warm);border-color:var(--warm-ink);color:var(--warm-ink)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 /* dock */
 .dock{position:sticky;bottom:0;z-index:5;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 18px rgba(20,50,80,.1);padding:12px 16px calc(16px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
@@ -2850,13 +2852,16 @@ function drawAsk() {
   if (sl.tries) label += " · Try again";
   const sub = sl.mixed ? '<span class="label">From an earlier lesson: ' + esc(concept(sl.cid).name) + "</span>" : "";
   const prompt = q.tag === "bug" ? q.prompt.replace(/^Find the bug\.\s*/, "") : q.prompt;
-  view().innerHTML = '<div class="ask-head"><span class="eyebrow">' + esc(label) + "</span>" + (sl.cid ? '<button type="button" class="small-pill" data-info aria-expanded="false">Lesson info</button>' : "") + "</div>" +
+  view().innerHTML = '<div class="ask-head"><span class="eyebrow">' + esc(label) + "</span>" + (sl.cid ? '<button type="button" class="small-pill infobtn" data-info aria-expanded="false">Show lesson info</button>' : "") + "</div>" +
+    (sl.cid && !infoTipSeen ? '<div class="modetip" data-infotip role="note"><span><b>Need a reminder?</b> Tap Show lesson info any time to see the key idea and an example. Tap it again to hide it.</span><button type="button" data-own data-infotipok>Got it</button></div>' : "") +
     sub + '<div id="infoBox"></div>' + (q.tag === "bug" ? '<div class="bugcall" role="note"><b>You are finding a bug</b><span>The formula below has one mistake. Read the goal, then pick the fix.</span></div>' : "") + (q.kind === "claim" ? '<section class="claimcard"><span class="eyebrow">The claim · ' + esc((caseById(RUN.caseId) || {}).source || "Weekly update") + '</span><h1 class="prompt">' + esc(prompt) + "</h1></section>"
       : '<h1 class="prompt">' + esc(prompt) + "</h1>") + '<div id="qbody" class="stack" style="gap:10px"></div>';
   wireQuit();
   const info = $("[data-info]");
+  const tipOk = $("[data-infotipok]"); if (tipOk) tipOk.addEventListener("click", dropInfoTip);
   if (info) info.addEventListener("click", () => {
-    UI.info = !UI.info; info.classList.toggle("on", UI.info); info.setAttribute("aria-expanded", UI.info); info.textContent = UI.info ? "Hide info" : "Lesson info";
+    dropInfoTip();
+    UI.info = !UI.info; info.classList.toggle("on", UI.info); info.setAttribute("aria-expanded", UI.info); info.textContent = UI.info ? "Hide lesson info" : "Show lesson info";
     const c = concept(sl.cid), r = recap(c);
     $("#infoBox").innerHTML = UI.info ? '<section class="info"><b>' + esc(c.name) + "</b><span>" + esc(r.text) + "</span>" + (r.ex ? "<code>" + esc(r.ex) + "</code>" : "") +
       (noteOf[sl.cid] ? '<button type="button" class="textlink" style="align-self:flex-start;font-size:13px" data-go="#/notes/' + sl.cid + '">Full notes</button>' : "") + "</section>" : "";
@@ -2986,6 +2991,10 @@ function applyLook() {
   root.dataset.flavor = f.id;
   [["--fa", f.a], ["--fb", f.b], ["--fc", f.c], ["--fink", f.ink], ["--fsoft", f.soft], ["--fdeep", f.deep]].forEach(([k, v]) => st.setProperty(k, v));
 }
+const INFOTIP_KEY = "xl.infotip.v1";
+let infoTipSeen = false;
+try { infoTipSeen = localStorage.getItem(INFOTIP_KEY) === "1"; } catch (e) { /* ignore */ }
+function dropInfoTip() { infoTipSeen = true; try { localStorage.setItem(INFOTIP_KEY, "1"); } catch (e) { /* ignore */ } const t = $("[data-infotip]"); if (t) t.remove(); }
 const HINT_KEY = "candy.hint.v1";
 let hintSeen = false;
 try { hintSeen = localStorage.getItem(HINT_KEY) === "1"; } catch (e) { /* ignore */ }
