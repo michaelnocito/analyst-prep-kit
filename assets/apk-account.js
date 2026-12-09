@@ -11,7 +11,7 @@
   });
 
   async function start() {
-    await load('supabase_auth_sync.js?v=6');
+    await load('supabase_auth_sync.js?v=7');
     const box = document.createElement('div');
     box.id = 'authModal';
     box.innerHTML = await (await fetch(dir + 'auth_modal.html?v=4')).text();
@@ -39,7 +39,7 @@
 
     // Where are we? Kits keep the screen in the hash; the drill sets body[data-screen].
     // Focus screens (lessons, questions, results) show no account icon.
-    const top = document.querySelector('header.top');
+    const top = document.querySelector('header.top, header.topbar');
     const head = () => (location.hash || '#/').replace(/^#\/?/, '').split('/')[0];
     const showIcon = () => document.body.dataset.screen
       ? !['question', 'done', 'loading'].includes(document.body.dataset.screen)
