@@ -1,8 +1,7 @@
 /* Optional sign-in for pages that have no sign-in button of their own.
    One copy, loaded by every kit and app (other repos load it by its full address).
-   - Home card: "Save your progress" (signed out) or account details (signed in).
-   - Header pill: "Sign in" / "Signed in" on every screen except focus screens (lessons, results).
-   The session is shared by every page on this site, so signing in once covers them all. */
+   An account icon in the page header opens a small menu: Sign in (signed out), or email, Change password
+   and Log out (signed in). Hidden on lesson and result screens. The session is shared by every page on this site. */
 (function () {
   if (window.top !== window.self) return;
   const dir = new URL('.', document.currentScript.src).href;
@@ -25,76 +24,80 @@
     box.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAuthModal(); e.stopPropagation(); });
 
     const style = document.createElement('style');
-    style.textContent = '#apkAccount{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:10px 16px;padding:12px 16px;border-radius:18px;background:var(--card,#fff);color:var(--ink,#203040);box-shadow:0 1px 3px rgba(20,50,80,.12);font-size:14px;line-height:1.35}'
-      + '#apkAccount[hidden]{display:none}#apkAccount .apk-msg{flex:1 1 200px;min-width:0}#apkAccount .apk-msg b{display:block;font-size:15px}#apkAccount .apk-msg span{color:var(--muted,#566)}'
-      + '#apkAccount .apk-msg a{color:inherit;font-weight:700}#apkAccount .apk-btns{display:flex;flex-wrap:wrap;gap:8px}'
-      + '#apkAccount button,#apkPill{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--card,#fff);color:var(--ink,#203040);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,80,.18)}'
-      + '#apkAccount button.apk-main{background:linear-gradient(160deg,var(--fa,#6fd3ee),var(--fb,#1aa3c7) 60%,var(--fc,#0f86a8));color:var(--fink,#fff)}'
-      + '#apkPill{margin-left:auto;font-size:14px}#apkPill[hidden]{display:none}'
-      + '#apkAccount button:focus-visible,#apkPill:focus-visible{outline:3px solid #2a5fc0;outline-offset:2px}'
+    style.textContent = '#apkAcct{position:relative;display:inline-flex;margin-left:auto}#apkAcct[hidden]{display:none}'
+      + '#apkAcctBtn{position:relative;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:var(--card,#fff);color:var(--ink,#203040);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,80,.18)}'
+      + '#apkAcctBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'
+      + '#apkAcctBtn i{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#1f9d55;border:2px solid var(--card,#fff)}'
+      + '#apkAcctBtn:focus-visible,#apkAcctMenu button:focus-visible,#apkAcctMenu a:focus-visible{outline:3px solid #2a5fc0;outline-offset:2px}'
+      + '#apkAcctMenu{position:absolute;top:calc(100% + 8px);right:0;z-index:60;width:min(280px,calc(100vw - 32px));padding:14px;border-radius:16px;background:var(--card,#fff);color:var(--ink,#203040);box-shadow:0 8px 28px rgba(20,50,80,.28);font-size:14px;line-height:1.4;text-align:left}'
+      + '#apkAcctMenu[hidden]{display:none}#apkAcctMenu b{display:block;font-size:15px;overflow-wrap:anywhere}#apkAcctMenu p{margin:4px 0 12px;color:var(--muted,#566)}'
+      + '#apkAcctMenu button{display:block;width:100%;min-height:44px;margin-top:6px;padding:0 14px;border:0;border-radius:12px;background:var(--tile,#eef3f8);color:inherit;font:inherit;font-weight:800;cursor:pointer;text-align:center}'
+      + '#apkAcctMenu button.apk-main{background:linear-gradient(160deg,var(--fa,#6fd3ee),var(--fb,#1aa3c7) 60%,var(--fc,#0f86a8));color:var(--fink,#fff)}'
+      + '#apkAcctMenu a{display:inline-block;min-height:44px;line-height:44px;color:inherit;font-weight:700}'
       + '#authModal .auth-modal{color-scheme:light;color:#203040;border-radius:18px;text-align:left}#authModal input{font-size:16px;color:#203040;background:#fff}#authModal h2{color:#1a1a1a}';
     document.head.appendChild(style);
 
-    // Where are we? Kits keep the screen in the hash: "", "#/" and "#/unit/..." are Home;
-    // "session" and "done" are focus screens. The drill has no routes, so it keeps the older header check.
+    // Where are we? Kits keep the screen in the hash; the drill sets body[data-screen].
+    // Focus screens (lessons, questions, results) show no account icon.
     const top = document.querySelector('header.top');
-    const legacy = !!document.querySelector('[data-apk-account]');
     const head = () => (location.hash || '#/').replace(/^#\/?/, '').split('/')[0];
-    const legacyHome = legacy && (!location.hash || /^#\/?(home)?$/.test(location.hash)) && top ? top.textContent : null;
-    const isHome = () => legacy ? (legacyHome !== null ? top.textContent === legacyHome : !top) : ['', 'unit'].includes(head());
-    const isFocus = () => !legacy && ['session', 'done'].includes(head());
-
-    const bar = document.createElement('section');
-    bar.id = 'apkAccount';
-    bar.setAttribute('aria-label', 'Account');
-    const spot = document.querySelector('[data-apk-account], main');
-    if (spot) spot.parentNode.insertBefore(bar, spot); else document.body.prepend(bar);
-
-    const pill = document.createElement('button');
-    pill.type = 'button'; pill.id = 'apkPill'; pill.hidden = true;
+    const showIcon = () => document.body.dataset.screen
+      ? !['question', 'done', 'loading'].includes(document.body.dataset.screen)
+      : !['session', 'done'].includes(head());
 
     let user = null;
-    const place = () => {
-      bar.hidden = !isHome() || !bar.childNodes.length;
-      pill.hidden = legacy || isFocus() || !top;
-      if (top && !pill.hidden && !top.contains(pill)) top.appendChild(pill);
-    };
-    if (top) new MutationObserver(place).observe(top, { childList: true, subtree: legacy, characterData: legacy });
-    window.addEventListener('hashchange', place);
-
     try { user = await getCurrentUser(); } catch (e) { /* offline: offer sign in */ }
-    const button = (label, fn, main) => {
+
+    const wrap = document.createElement('span');
+    wrap.id = 'apkAcct';
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.id = 'apkAcctBtn';
+    btn.setAttribute('aria-label', user ? 'Account, signed in' : 'Account, signed out');
+    btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'apkAcctMenu');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>' + (user ? '<i aria-hidden="true"></i>' : '');
+    const menu = document.createElement('div');
+    menu.id = 'apkAcctMenu'; menu.hidden = true;
+    menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', 'Account');
+
+    const text = (tag, t) => { const e = document.createElement(tag); e.textContent = t; return e; };
+    const item = (label, fn, main) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.textContent = label; b.addEventListener('click', fn);
-      if (main) b.className = 'apk-main'; return b;
-    };
-    const msg = (title, text) => {
-      const m = document.createElement('div'); m.className = 'apk-msg';
-      const b = document.createElement('b'); b.textContent = title;
-      const s = document.createElement('span'); s.setAttribute('role', 'status'); s.textContent = text;
-      m.append(b, s); return { m, s };
+      b.type = 'button'; b.textContent = label; if (main) b.className = 'apk-main';
+      b.addEventListener('click', () => { close(); fn(); }); return b;
     };
     const privacy = document.createElement('a');
     privacy.href = new URL('../privacy.html', dir).href; privacy.textContent = 'Privacy';
-    const buttons = (...b) => { const d = document.createElement('div'); d.className = 'apk-btns'; d.append(...b); return d; };
-
     if (!user) {
-      const { m, s } = msg('Save your progress on every device', 'Signing in is optional. Everything works without it. ');
-      s.append(privacy);
-      bar.append(m, buttons(button('Sign in', () => openAuthModal(), true)));
-      pill.textContent = 'Sign in'; pill.addEventListener('click', () => openAuthModal());
-      return place();
+      menu.append(text('b', 'Save your progress'), text('p', 'Sign in to keep your progress on every device. Optional: everything works without it.'),
+        item('Sign in', () => openAuthModal(), true), privacy);
+    } else {
+      const status = text('p', 'Progress saves to your account.');
+      status.setAttribute('role', 'status');
+      document.addEventListener('apk-sync-status', (e) => {
+        status.textContent = e.detail === 'saved' ? 'Progress saved to your account.' : 'Couldn’t save to your account. Still saved on this device.';
+      });
+      menu.append(text('b', user.email || 'Signed in'), status, item('Change password', openChangePassword),
+        item('Log out', async () => { await signOut(); location.reload(); }));
     }
-    const { m, s } = msg('Signed in', 'Saving your progress to your account.');
-    document.addEventListener('apk-sync-status', (e) => {
-      s.textContent = e.detail === 'saved' ? 'Progress saved to your account.' : 'Couldn’t save to your account. Still saved on this device.';
+    wrap.append(btn, menu);
+
+    function close(back) { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (back) btn.focus(); }
+    btn.addEventListener('click', () => {
+      const open = menu.hidden; menu.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+      if (open) { const f = menu.querySelector('button'); if (f) f.focus(); }
     });
-    bar.append(m, buttons(button('Change password', openChangePassword),
-      button('Log out', async () => { await signOut(); location.reload(); })));
-    pill.textContent = 'Signed in';
-    pill.addEventListener('click', () => { location.hash = '#/'; setTimeout(() => bar.scrollIntoView({ block: 'center' }), 50); });
+    wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { e.stopPropagation(); close(true); } });
+    wrap.addEventListener('focusout', (e) => { if (!menu.hidden && !wrap.contains(e.relatedTarget) && e.relatedTarget) close(); });
+    document.addEventListener('click', (e) => { if (!menu.hidden && !wrap.contains(e.target)) close(); });
+
+    const place = () => {
+      wrap.hidden = !showIcon();
+      if (!wrap.hidden) { if (top && !top.contains(wrap)) top.appendChild(wrap); } else close();
+    };
+    if (top) new MutationObserver(place).observe(top, { childList: true });
+    window.addEventListener('hashchange', place);
     place();
-    if (window.apkCloud) window.apkCloud.sync(false);
+    if (user && window.apkCloud) window.apkCloud.sync(false);
   }
   const go = () => start().catch((e) => console.error('Sign-in unavailable:', e));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
