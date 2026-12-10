@@ -1,6 +1,6 @@
 /* guide-steps.js v1.0.0 (2026-12-10): "Watch it work" step animations for guide pages.
    One shared file for every guide. A guide step carries a JSON block:
-     <script type="application/json" data-guide-steps="STEP-ID">{...}</script>
+     <script type="application/json" data-guide-steps="STEP-ID">{...}<\/script>
    The player puts a "Watch it work" button where the block sits (above the
    result table, which stays for screen readers and copying).
    Frame format (shared with the Excel Sprint walkthrough, v1.20.0):
