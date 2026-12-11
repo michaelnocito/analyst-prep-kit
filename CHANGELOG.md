@@ -9,6 +9,17 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.18.1] — 2026-12-11 — Bot guard for Google Analytics
+- New `assets/ga-guard_v01.js`: switches GA off for visitors that look
+  automated (webdriver flag, headless or bot user agent), and holds the
+  page view until a person scrolls, clicks, taps, types or stays 3 seconds.
+- Every page with the GA tag now sets `send_page_view: false` in its config
+  line and loads the guard right after the tag. `404.html` uses an absolute
+  path so the guard loads at any missing URL.
+- `build_migration_guides.py` writes the same tag, so rebuilt guides keep it.
+- Why: Nov 13 to Dec 10, 2026, GA counted about 400 one-second Direct visits
+  from Singapore with no returning users. GA cannot clean past data.
+
 ## [4.18.0] — 2026-12-10 — "Watch it work" animations, starting with SQL joins
 - New shared player, `assets/guide-steps.js`: a "Watch it work" button on a
   guide step plays a short step-by-step animation of the code, with Back,

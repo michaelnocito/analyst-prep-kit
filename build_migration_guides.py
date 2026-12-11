@@ -117,8 +117,9 @@ def page(slug, h1, seo_title, desc, meta_line, body, refs):
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'G-6C09BL3WH1');
+  gtag('config', 'G-6C09BL3WH1', { send_page_view: false });
 </script>
+<script defer src="../../assets/ga-guard_v01.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%(seo)s &mdash; Analyst Prep Kit</title>
