@@ -9,6 +9,17 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.18.0] — 2026-12-10 — "Watch it work" animations, starting with SQL joins
+- New shared player, `assets/guide-steps.js`: a "Watch it work" button on a
+  guide step plays a short step-by-step animation of the code, with Back,
+  Pause, Next and Replay. Nothing moves until the button is pressed; with
+  reduced motion on, steps wait for Next. The result table stays under it.
+- Pilot on the SQL joins guide: an inner join pair by pair, the anti-join
+  that lists unmatched games, and how a join multiplies a total.
+- `tools/guide-steps/build.py` writes the frames by running the guide's own
+  SQL in SQLite and checks the result against the table on the page.
+  `tools/guide-steps/test.js` steps through every animation.
+
 ## [4.17.0] — 2026-12-02 — Quick checks on the last 7 older guides
 - 3 quick checks each on report vs analysis, reviewing AI-written SQL,
   multi-value columns, stacked vs grouped bars, a blank Tableau view,

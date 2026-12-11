@@ -1,0 +1,53 @@
+{
+  "guide": "sql-joins",
+  "setup": "CREATE TABLE games (AppID INTEGER, name TEXT, price REAL);\nINSERT INTO games VALUES (10,'Box Puzzle',3.0),(20,'Cave Crawl',7.0),(30,'Quiet Days',5.0);\nCREATE TABLE reviews (review_id INTEGER, app_id INTEGER, hours INTEGER, is_recommended TEXT);\nINSERT INTO reviews VALUES (1,10,900,'true'),(2,20,174,'true'),(3,20,96,'false'),(4,20,310,'true'),(5,99,5,'false');",
+  "steps": {
+    "pair-rule": {
+      "codebox": 0,
+      "title": "an inner join, pair by pair",
+      "grids": {
+        "games": { "label": "games", "sql": "SELECT AppID, name FROM games ORDER BY AppID" },
+        "reviews": { "label": "reviews", "sql": "SELECT review_id, app_id, hours FROM reviews ORDER BY review_id" },
+        "result": { "label": "result", "sql": "@code" }
+      },
+      "frames": [
+        { "cap": "Two tables go in: games has {rows:games} rows and reviews has {rows:reviews}.", "fx": ["FROM games AS g", "JOIN reviews AS r"], "upto": { "result": 0 }, "chip": "{rows:games} games, {rows:reviews} reviews" },
+        { "cap": "Take Box Puzzle, game 10. The `ON` condition looks for reviews whose app_id is 10.", "fx": ["ON g.AppID = r.app_id"], "upto": { "result": 0 }, "hl": [{ "t": "games", "rows": [2], "cls": "wr" }, { "t": "reviews", "cols": [2], "cls": "wr" }], "chip": "Looking for 10" },
+        { "cap": "One review matches, so one output row: Box Puzzle, {cell:result:2:2} hours.", "fx": ["SELECT g.name, r.hours"], "upto": { "result": 1 }, "hl": [{ "t": "games", "rows": [2], "cls": "wh" }, { "t": "reviews", "rows": [2], "cls": "wh" }, { "t": "result", "rows": [2], "cls": "wa" }], "chip": "1 row" },
+        { "cap": "Cave Crawl, game 20, matches three reviews. Each matching pair becomes its own row.", "fx": ["ON g.AppID = r.app_id"], "upto": { "result": 4 }, "hl": [{ "t": "games", "rows": [3], "cls": "wh" }, { "t": "reviews", "rows": [3, 4, 5], "cls": "wh" }, { "t": "result", "rows": [3, 4, 5], "cls": "wa" }], "chip": "3 rows" },
+        { "cap": "Quiet Days, game 30, has no review. An inner join drops it, with no error.", "upto": { "result": 4 }, "hl": [{ "t": "games", "rows": [4], "cls": "wm" }], "chip": "Dropped" },
+        { "cap": "The review for game 99 has no game, so it is dropped too.", "upto": { "result": 4 }, "hl": [{ "t": "reviews", "rows": [6], "cls": "wm" }], "chip": "Dropped" },
+        { "cap": "The result has {rows:result} rows: Box Puzzle once and Cave Crawl three times. The tables had {rows:games} and {rows:reviews}.", "show": ["result"], "fx": ["SELECT g.name, r.hours"], "chip": "{rows:result} rows", "final": true }
+      ]
+    },
+    "silent-delete": {
+      "codebox": 2,
+      "title": "the anti-join, finding what matched nothing",
+      "grids": {
+        "joined": { "label": "after the LEFT JOIN", "sql": "SELECT g.name, g.price, r.app_id FROM games AS g LEFT JOIN reviews AS r ON g.AppID = r.app_id ORDER BY g.AppID, r.review_id" },
+        "result": { "label": "result", "sql": "@code" }
+      },
+      "frames": [
+        { "cap": "A `LEFT JOIN` keeps every game. Matched games bring their review's app_id along.", "fx": ["LEFT JOIN reviews AS r ON g.AppID = r.app_id"], "upto": { "result": 0 }, "hl": [{ "t": "joined", "rows": [2, 3, 4, 5], "cls": "wh" }], "chip": "{rows:joined} rows" },
+        { "cap": "Quiet Days has no review, so its review columns are NULL.", "upto": { "result": 0 }, "hl": [{ "t": "joined", "rows": [6], "cls": "wr" }], "chip": "app_id is NULL" },
+        { "cap": "`WHERE r.app_id IS NULL` removes every matched row. A match always has a value there.", "fx": ["WHERE r.app_id IS NULL"], "upto": { "result": 0 }, "hl": [{ "t": "joined", "rows": [2, 3, 4, 5], "cls": "wm" }, { "t": "joined", "rows": [6], "cls": "wr" }], "chip": "Matches removed" },
+        { "cap": "What is left is the game an inner join would drop: {cell:result:2:1}.", "fx": ["SELECT g.name, g.price"], "show": ["result"], "hl": [{ "t": "result", "rows": [2], "cls": "wa" }], "chip": "{rows:result} game with no match", "final": true }
+      ]
+    },
+    "silent-multiply": {
+      "codebox": 0,
+      "title": "how a join multiplies a total",
+      "grids": {
+        "joined": { "label": "after the join", "sql": "SELECT g.name, g.price, r.hours FROM games AS g JOIN reviews AS r ON g.AppID = r.app_id ORDER BY g.AppID, r.review_id" },
+        "result": { "label": "result", "sql": "@code" }
+      },
+      "frames": [
+        { "cap": "The join makes one row per review. Cave Crawl's price, {cell:joined:3:2}, now sits on three rows.", "fx": ["FROM games AS g", "JOIN reviews AS r ON g.AppID = r.app_id"], "upto": { "result": 0 }, "hl": [{ "t": "joined", "rg": { "r1": 3, "c1": 2, "r2": 5, "c2": 2 }, "cls": "wr" }], "chip": "{cell:joined:3:2} three times" },
+        { "cap": "`GROUP BY` puts each game's rows into one group: Box Puzzle has one row, Cave Crawl has three.", "fx": ["GROUP BY g.AppID, g.name"], "upto": { "result": 0 }, "hl": [{ "t": "joined", "rows": [2], "cls": "wh" }, { "t": "joined", "rows": [3, 4, 5], "cls": "wr" }], "chip": "2 groups" },
+        { "cap": "`SUM(g.price)` adds the price once per row. Box Puzzle's group has one row: {cell:result:2:2}.", "fx": ["SUM(g.price)"], "upto": { "result": 1 }, "hl": [{ "t": "joined", "rg": { "r1": 2, "c1": 2, "r2": 2, "c2": 2 }, "cls": "wh" }, { "t": "result", "rows": [2], "cls": "wa" }], "chip": "{cell:result:2:2}" },
+        { "cap": "Cave Crawl's group has three rows, so the sum is {cell:joined:3:2} + {cell:joined:4:2} + {cell:joined:5:2} = {cell:result:3:2}. The game costs {cell:joined:3:2}.", "fx": ["SUM(g.price)"], "upto": { "result": 2 }, "hl": [{ "t": "joined", "rg": { "r1": 3, "c1": 2, "r2": 5, "c2": 2 }, "cls": "wm" }, { "t": "result", "rg": { "r1": 3, "c1": 2, "r2": 3, "c2": 2 }, "cls": "wm" }], "chip": "{cell:result:3:2}, not {cell:joined:3:2}" },
+        { "cap": "No error appears. The price was counted once per review. This is fan-out.", "show": ["result"], "chip": "Fan-out", "final": true }
+      ]
+    }
+  }
+}
