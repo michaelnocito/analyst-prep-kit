@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.20.0] — 2026-12-12 — References link in every footer
+- Every kept page now has a References link in its footer. It opens the
+  site-wide References page (michaelnocito.github.io/references/) at the
+  section for that page: Excel kit and Excel guides, SQL kit and SQL
+  guides, other guides, or Skill by Skill for the hub and legal pages.
+- The guide template (`tools/candy-guide/guide.js`) carries the link too,
+  so new guides get it.
+- Not changed: `99_Archive/`, `crosspost-src/`, redirect stubs.
+
 ## [4.19.0] — 2026-12-11 — New name: Skill by Skill
 - The site is now called Skill by Skill. Page titles, the home brand line,
   breadcrumbs, footers, structured data, the About, Contact, Privacy,
