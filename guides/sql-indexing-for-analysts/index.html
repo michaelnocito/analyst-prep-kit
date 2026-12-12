@@ -217,7 +217,7 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
 <p id="live" class="sr-only" aria-live="polite"></p></header>
 <main id="main" tabindex="-1">
 <div class="intro"><div><span class="eyebrow">Guide · SQL</span><h1>When to Index a Table: A Practical Guide for Analysts</h1><p class="lead">Read the plan, add the index, measure the difference · Part of <a href="../../">Skill by Skill</a></p><p class="meta">Content design by <a href="../../about.html" rel="author">Michael Nocito</a> &middot; Drafted with Claude (AI) · Published <time datetime="2026-08-08">August 8, 2026</time></p></div><span class="spot" aria-hidden="true"><svg width="52" height="52" viewBox="0 0 64 64"><ellipse cx="32" cy="16" rx="20" ry="7" fill="var(--fb)"/><path d="M12 16v32c0 4 9 7 20 7s20-3 20-7V16" fill="var(--card)" stroke="var(--fb)" stroke-width="3"/><path d="M12 30c0 4 9 7 20 7s20-3 20-7" fill="none" stroke="var(--fa)" stroke-width="3"/></svg></span></div>
-<p>By the end of this page you can tell whether a query is reading your whole table or jumping straight to what it needs, add an index that changes which of those happens, recognise the three common ways a query throws away an index it already has, and say what indexes cost so you can argue for one honestly. It is about twenty-five minutes, and every timing below was measured on half a million rows.</p>
+<p>By the end of this page you can tell whether a query is reading your whole table or jumping straight to what it needs, add an index that changes which of those happens, recognize the three common ways a query throws away an index it already has, and say what indexes cost so you can argue for one honestly. It is about twenty-five minutes, and every timing below was measured on half a million rows.</p>
 
   <p>Here is what to do today, on the query that is too slow. Put <code>EXPLAIN QUERY PLAN</code> in front of it, or <code>EXPLAIN</code> on Postgres and most others. If the answer contains the word <em>scan</em> against a large table, the engine is reading every row, and that is the fact worth having before you change anything.</p>
 
@@ -324,7 +324,7 @@ SCAN orders</code></pre></div>
 
     <p><strong>SEARCH</strong> means it went in through the index. The name of the index is right there, which is how you confirm the one you added is the one being used rather than a different one.</p>
 
-    <p>A third phrase turns up constantly and is worth recognising: <strong>COVERING INDEX</strong>. It means every column the query needed was inside the index, so the engine never had to go back to the table at all. That is the fastest case there is, and it is why an index that includes the column you are counting can outperform one that only includes the column you are filtering on.</p>
+    <p>A third phrase turns up constantly and is worth recognizing: <strong>COVERING INDEX</strong>. It means every column the query needed was inside the index, so the engine never had to go back to the table at all. That is the fastest case there is, and it is why an index that includes the column you are counting can outperform one that only includes the column you are filtering on.</p>
 
     <p>On Postgres the same three ideas read as <code>Seq Scan</code>, <code>Index Scan</code> and <code>Index Only Scan</code>. Different words, same distinction, and <code>EXPLAIN ANALYZE</code> there gives you the timings as well.</p>
   </div>
@@ -429,7 +429,7 @@ WHERE is_returned = 1      10,000 rows       0.9 ms</code></pre></div>
 
     <p>The identical index, on the identical column, is excellent for the rare value and nearly pointless for the common one. This is why "index every column" is bad advice: an index on a flag that is 98% one value pays the full write cost and earns almost nothing on the query people actually run.</p>
 
-    <p>It is also why engines keep statistics about the distribution of values, and why a query that was fast last month can be slow today without anybody changing it: the data changed shape, and the optimiser now makes a different choice.</p>
+    <p>It is also why engines keep statistics about the distribution of values, and why a query that was fast last month can be slow today without anybody changing it: the data changed shape, and the optimizer now makes a different choice.</p>
   <div class="check"><span class="eyebrow">Quick check</span><p><b>When does an index help most?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">When the filter matches a small share of rows</button><button type="button" class="opt" data-ok="0">When the filter matches most rows</button><button type="button" class="opt" data-ok="0">When the column has two values</button></div><p class="why" role="status" hidden data-why="Matching 74 rows took 0.2 ms; matching 499,157 took 26.1 ms on the same index."></p></div></div>
 
   <div class="step card pad">
@@ -481,14 +481,14 @@ time : 0.2 ms</code></pre></div>
 
   <p>Same nine rows, same 8,415. One statement, run once, and the cost is 25 MB of file, half a second of build time, and slower writes on a table that is loaded in batches anyway.</p>
 
-  <p>The claim, and it is the reason to read a plan before optimising anything: <strong>the query did not change, the data did not change, and the same result went from 90.9 ms to 0.2 ms because the engine stopped reading rows it was never going to return.</strong></p>
+  <p>The claim, and it is the reason to read a plan before optimizing anything: <strong>the query did not change, the data did not change, and the same result went from 90.9 ms to 0.2 ms because the engine stopped reading rows it was never going to return.</strong></p>
 
   <div class="step card pad">
     <h2>Edge cases worth knowing</h2>
 
     <p>Six that come up.</p>
 
-    <p><strong>The optimiser ignores your index on purpose.</strong> If it estimates that most of the table matches, a scan is genuinely cheaper than jumping around, and it will scan. That is usually correct, and when it is wrong it is because the statistics are stale.</p>
+    <p><strong>The optimizer ignores your index on purpose.</strong> If it estimates that most of the table matches, a scan is genuinely cheaper than jumping around, and it will scan. That is usually correct, and when it is wrong it is because the statistics are stale.</p>
 
     <p><strong>Stale statistics.</strong> Engines choose plans from summaries of the data that are refreshed periodically. After a big load, run the engine's update command, <code>ANALYZE</code> on both SQLite and Postgres, or the plan may be based on a table that no longer exists in that shape.</p>
 
@@ -505,7 +505,7 @@ time : 0.2 ms</code></pre></div>
 
   <p>The reason a lookup can go from ninety milliseconds to a fraction of one is that the two routes have different growth curves rather than different constants. Scanning is proportional to the number of rows: double the table and you double the time. Searching a sorted structure grows with the logarithm of the size, because each step discards a large fraction of what remains. The structure that made this practical for data on disk is the B-tree, designed to keep a large ordered index balanced and shallow so that any value can be reached in a handful of page reads even as the file grows (Bayer &amp; McCreight, 1972, <em>Acta Informatica</em>, 1(3), 173–189). Almost every index you will meet is a variation of it, and its shape is why the win gets bigger as the table gets bigger, not smaller.</p>
 
-  <p>The second half of the page is about the fact that having an index is not the same as using one. The database decides, per query, which route is cheaper, by estimating how many rows each option would touch and costing them; that estimate is why the same index is chosen for one value and ignored for another. The framework for making that decision, including the idea of estimating a condition's selectivity and choosing an access path from it, was set out early and is still the shape of what optimisers do (Selinger, Astrahan, Chamberlin, Lorie, &amp; Price, 1979, <em>Proceedings of the 1979 ACM SIGMOD International Conference on Management of Data</em>, 23–34). Section seven's 130-fold difference is that machinery working correctly, and section five's failures are it working correctly on an expression you did not mean to write.</p>
+  <p>The second half of the page is about the fact that having an index is not the same as using one. The database decides, per query, which route is cheaper, by estimating how many rows each option would touch and costing them; that estimate is why the same index is chosen for one value and ignored for another. The framework for making that decision, including the idea of estimating a condition's selectivity and choosing an access path from it, was set out early and is still the shape of what optimizers do (Selinger, Astrahan, Chamberlin, Lorie, &amp; Price, 1979, <em>Proceedings of the 1979 ACM SIGMOD International Conference on Management of Data</em>, 23–34). Section seven's 130-fold difference is that machinery working correctly, and section five's failures are it working correctly on an expression you did not mean to write.</p>
 
   <p>One note on the cheat sheet below. It is built to be covered and recalled rather than reread, because practice testing comes out ahead of restudying across a very large body of comparisons, including ones run in real courses rather than laboratories (Adesope, Trevisan, &amp; Sundararajan, 2017, <em>Review of Educational Research</em>, 87(3), 659–701).</p>
 
