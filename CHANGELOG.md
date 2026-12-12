@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.21.0] — 2026-12-12 — Check any guide's sources in one tap
+- References now has a page for each guide's sources
+  (michaelnocito.github.io/references/by-guide/). Every guide's footer
+  References link opens its own sources there, and the Excel kit, SQL kit
+  and SQL Drill open theirs.
+- Each guide with a reference list gets a line under it, "Check these
+  sources", that opens the same place with working links.
+- The guide template carries the new footer link.
+
 ## [4.20.2] — 2026-12-12 — Fix a doubled author list
 - The SQL indexing guide's Selinger et al. (1979) citation picked up a
   doubled author list in 4.20.1. It reads correctly again.
