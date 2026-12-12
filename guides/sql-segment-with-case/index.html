@@ -308,7 +308,7 @@ blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var
   <div class="step card pad">
     <h2>1. Get to one row per customer first</h2>
 
-    <p>Segmentation is about customers, and the transactions table is about purchases, so the first move is always an aggregate. Nothing about the labelling works until the grain is right.</p>
+    <p>Segmentation is about customers, and the transactions table is about purchases, so the first move is always an aggregate. Nothing about the labeling works until the grain is right.</p>
 
     <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT customer_id, COUNT(*) AS purchases, SUM(amount) AS spend,
        MAX(purchase_date) AS last_seen
@@ -382,7 +382,7 @@ Low  | 5 |  490</code></pre></div>
 Mid | 7 | 1940
 Low | 5 |  490</code></pre></div>
 
-    <p>Two rows, not three. High has not shrunk, it has ceased to exist: every customer who would have been High satisfied the 150 test first and was labelled Mid. There is no error, no warning, and no empty High row to notice, because a group with no rows produces no row.</p>
+    <p>Two rows, not three. High has not shrunk, it has ceased to exist: every customer who would have been High satisfied the 150 test first and was labeled Mid. There is no error, no warning, and no empty High row to notice, because a group with no rows produces no row.</p>
 
     <p>That last part is what makes this dangerous rather than merely wrong. A segment reporting zero would at least be visible on the page. A segment that is simply absent looks like a segmentation with two bands, and the totals still come to twelve customers and 2,430.</p>
 
@@ -409,7 +409,7 @@ NULL | 6 |  640</code></pre></div>
 
     <p>Two rules follow, and they are short. <strong>Always write an ELSE.</strong> And <strong>make the bands touch</strong>: if one ends at 150 the next begins at 150, expressed as <code>&gt;= 150</code>, so there is nowhere to fall between them.</p>
 
-    <p>A useful habit while the segmentation is still being developed: make the <code>ELSE</code> say <code>'check this'</code> rather than naming a real band. Then anything you did not anticipate arrives labelled as a question rather than quietly joining the bottom group.</p>
+    <p>A useful habit while the segmentation is still being developed: make the <code>ELSE</code> say <code>'check this'</code> rather than naming a real band. Then anything you did not anticipate arrives labeled as a question rather than quietly joining the bottom group.</p>
   <div class="check"><span class="eyebrow">Quick check</span><p><b>A CASE has no ELSE. What label does a customer get when no test passes?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">NULL</button><button type="button" class="opt" data-ok="0">'Low'</button><button type="button" class="opt" data-ok="0">An error</button></div><p class="why" role="status" hidden data-why="With no ELSE, CASE returns NULL, which then forms its own group. Add an ELSE so every row lands in a named segment."></p></div></div>
 
   <div class="step card pad">
@@ -476,7 +476,7 @@ C5       |    60 | Low   | Low    | yes</code></pre></div>
 
     <p>Customers going into the segmentation against customers coming out of it, and the same for the money. Equal on both counts means every customer landed in exactly one segment and no spend was created or lost.</p>
 
-    <p>Each failure on this page shows up here. A missing <code>ELSE</code> does not change the totals, because nulls still group, but it does add a segment named nothing, so check the segment list as well as the sums. A duplicated customer key inflates <code>customers_out</code>. A join added before the labelling inflates <code>spend_out</code>. And a filter applied inside the segmentation but not to the input makes <code>customers_out</code> smaller, which is the one people write on purpose and then forget.</p>
+    <p>Each failure on this page shows up here. A missing <code>ELSE</code> does not change the totals, because nulls still group, but it does add a segment named nothing, so check the segment list as well as the sums. A duplicated customer key inflates <code>customers_out</code>. A join added before the labeling inflates <code>spend_out</code>. And a filter applied inside the segmentation but not to the input makes <code>customers_out</code> smaller, which is the one people write on purpose and then forget.</p>
 
     <p>The related check is the one from section four: <strong>every segment you defined should appear in the output.</strong> Compare the number of distinct segments returned against the number of labels in your <code>CASE</code>. Fewer means one is unreachable.</p>
 
@@ -517,7 +517,7 @@ Low  | 5 |  490 | 20.2
 -- and the check
 customers 12 in, 12 out;  spend 2,430 in, 2,430 out;  3 segments defined, 3 returned</code></pre></div>
 
-  <p>Most restrictive condition first, an <code>ELSE</code> that catches everything, the labelling in a named step so it exists once, a share column so the numbers mean something, and a reconciliation.</p>
+  <p>Most restrictive condition first, an <code>ELSE</code> that catches everything, the labeling in a named step so it exists once, a share column so the numbers mean something, and a reconciliation.</p>
 
   <p>The claim, and it is why section four is the longest one: <strong>swapping two lines removed a whole customer tier from the report, and the totals still came to twelve customers and 2,430.</strong></p>
 
@@ -526,13 +526,13 @@ customers 12 in, 12 out;  spend 2,430 in, 2,430 out;  3 segments defined, 3 retu
 
     <p>Six worth knowing.</p>
 
-    <p><strong>Nulls in the column being banded.</strong> <code>NULL &gt;= 300</code> is unknown, not false, so a customer with no spend falls through every condition to the <code>ELSE</code> and is labelled Low as if they had spent a little. Test for it first: <code>WHEN spend IS NULL THEN 'unknown'</code>.</p>
+    <p><strong>Nulls in the column being banded.</strong> <code>NULL &gt;= 300</code> is unknown, not false, so a customer with no spend falls through every condition to the <code>ELSE</code> and is labeled Low as if they had spent a little. Test for it first: <code>WHEN spend IS NULL THEN 'unknown'</code>.</p>
 
     <p><strong>Customers with no transactions at all.</strong> They are not in the purchases table, so they are not in the segmentation. If the question is about all customers, start from the customer table and left join, or the churned ones are invisible.</p>
 
     <p><strong>The window the spend is measured over.</strong> A segmentation with no date filter uses all history, so a customer who was big three years ago outranks one who is big now. State the window in the segment name if it matters, as in "spend in the last twelve months".</p>
 
-    <p><strong>Segments that move on their own.</strong> With <code>NTILE</code>, a customer can drop a tier while spending exactly the same, because others rose. That is correct behaviour and it is a surprise in a monthly report unless the report says so.</p>
+    <p><strong>Segments that move on their own.</strong> With <code>NTILE</code>, a customer can drop a tier while spending exactly the same, because others rose. That is correct behavior and it is a surprise in a monthly report unless the report says so.</p>
 
     <p><strong>Ties at a boundary.</strong> <code>NTILE</code> splits by position, not by value, so two customers with identical spend can land in different tiers. If that is unacceptable, band by value instead, or use a ranking function that treats ties together.</p>
 
