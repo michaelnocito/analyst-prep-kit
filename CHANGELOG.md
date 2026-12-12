@@ -9,6 +9,13 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.21.1] — 2026-12-12 — Migration emails guide no longer leans on a retracted study
+- The deadline points in "The Emails That Keep a Migration Moving" no longer
+  cite Ariely and Wertenbroch (2002), which was retracted in September 2026.
+  Both now rest on plain reasoning: a date the client already agreed to is one
+  they can check for themselves. The source is gone from the guide's reference
+  list and from References.
+
 ## [4.21.0] — 2026-12-12 — Check any guide's sources in one tap
 - References now has a page for each guide's sources
   (michaelnocito.github.io/references/by-guide/). Every guide's footer
