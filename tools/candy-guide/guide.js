@@ -8,13 +8,13 @@
   function gaOff() { try { return localStorage.getItem('gaOptOut') === '1'; } catch (e) { return false; } }
   var BACK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
   window.siteCrumb = function () {
-    var c = (cfg.crumb || ['Analyst Prep Kit', HUB, document.title]).slice();
+    var c = (cfg.crumb || ['Skill by Skill', HUB, document.title]).slice();
     if (c[2] === '@h1') { var h = document.querySelector('main h1'); c[2] = h ? h.textContent.trim() : 'Guide'; }
     return '<nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="' + esc(c[1]) + '">' + BACK + esc(c[0]) + '</a></li><li class="sep" aria-hidden="true">/</li><li aria-current="page">' + esc(c[2]) + '</li></ol></nav>';
   };
   window.siteFooter = function () {
     var links = cfg.only ? cfg.links : (cfg.links || []).concat([['All kits', HUB], ['Guides', HUB + 'guides/'], ['About', HUB + 'about.html'], ['Contact', HUB + 'contact.html'], ['Privacy', HUB + 'privacy.html'], ['Terms', HUB + 'terms.html']]);
-    return '<footer class="sitefoot" aria-labelledby="sitefoot-h"><h2 id="sitefoot-h">' + esc(cfg.title || 'Analyst Prep Kit') + '</h2><nav aria-label="Site"><ul>' +
+    return '<footer class="sitefoot" aria-labelledby="sitefoot-h"><h2 id="sitefoot-h">' + esc(cfg.title || 'Skill by Skill') + '</h2><nav aria-label="Site"><ul>' +
       links.map(function (l) { return '<li><a href="' + esc(l[1]) + '">' + esc(l[0]) + '</a></li>'; }).join('') +
       '<li class="wide"><button type="button" data-site="choices" aria-expanded="' + open + '" aria-controls="site-choices">Privacy choices</button></li></ul></nav>' +
       '<div class="choices" id="site-choices"' + (open ? '' : ' hidden') + '><h3>Privacy choices</h3>' +

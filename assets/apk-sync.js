@@ -1,5 +1,5 @@
 /* ============================================================
-   Analyst Prep Kit — progress backup / restore (no backend).
+   Skill by Skill — progress backup / restore (no backend).
    All kits live on one origin, so their localStorage is shared —
    this hub-side tool exports every kit's progress as one code the
    user can copy to another device and import. Stopgap until real

@@ -4,7 +4,7 @@
 Restyles the four legal pages (about, contact, privacy, terms) into the
 Candy design N reading shell with the site-standards musts, reusing
 tools/candy-guide (guide.css, guide.js): skip link, header with breadcrumb
-"Analyst Prep Kit / <Page>", main#main, one h1, sections as cards, site
+"Skill by Skill / <Page>", main#main, one h1, sections as cards, site
 footer with Privacy choices, Consent Mode defaults. No faces (legal pages).
 Text is kept as written. Usage: python3 tools/candy-legal-restyle.py about.html ...
 """
@@ -16,8 +16,8 @@ g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g)
 PAGES = {  # file: (crumb label, eyebrow, description if missing)
  'about.html': ('About', 'About', None),
  'contact.html': ('Contact', 'Contact', None),
- 'privacy.html': ('Privacy', 'Legal', 'How the Analyst Prep Kit handles your data: progress stays in your browser, anonymous Google Analytics you can switch off, and how ads and cookies work.'),
- 'terms.html': ('Terms', 'Legal', 'Terms of use for the Analyst Prep Kit: free lessons, drills and guides for data analysts, provided as is with no outcome guarantee.'),
+ 'privacy.html': ('Privacy', 'Legal', 'How Skill by Skill handles your data: progress stays in your browser, anonymous Google Analytics you can switch off, and how ads and cookies work.'),
+ 'terms.html': ('Terms', 'Legal', 'Terms of use for Skill by Skill: free lessons, drills and guides for data analysts, provided as is with no outcome guarantee.'),
 }
 
 def convert(path):
@@ -55,14 +55,14 @@ def convert(path):
              + (f'<p class="meta">{meta}</p>' if meta else '') + '</div></div>')
     new_body = (
         '<body>\n<a class="skip" href="#main">Skip to content</a><div class="app">\n'
-        f'<header class="mast"><div class="top"><div data-site-crumb></div><span class="brand">Prep Kit</span>{g.PAL_BTN}</div>\n'
+        f'<header class="mast"><div class="top"><div data-site-crumb></div><span class="brand">Skill by Skill</span>{g.PAL_BTN}</div>\n'
         '<div class="palette" id="palette" role="group" aria-label="Colors and light mode"></div>\n'
         '<div class="palhint" id="palhint" data-for="palette" role="note" hidden><span><b>New here?</b> Tap a color to make it yours. It follows you to every page.</span><button type="button" aria-label="Got it, hide the color tip">Got it</button></div>\n'
         '<p id="live" class="sr-only" aria-live="polite"></p></header>\n'
         '<main id="main" tabindex="-1">\n' + intro + ('\n' + lead if lead else '') + out + '\n</main>\n'
         '<div data-site-footer></div>\n'
         '<div class="dock"><a class="go" href="./">All kits</a></div>\n'
-        "</div>\n<script>window.SITE_NAV = {crumb:['Analyst Prep Kit','./','" + label + "']};</script>\n"
+        "</div>\n<script>window.SITE_NAV = {crumb:['Skill by Skill','./','" + label + "']};</script>\n"
         f'<script>\n{g.JS}</script>\n</body>\n</html>\n')
     open(path, 'w', encoding='utf-8').write(head + new_body)
     return label

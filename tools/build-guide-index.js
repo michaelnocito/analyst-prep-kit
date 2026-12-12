@@ -268,7 +268,7 @@ for (const c of cards) {
     const g = fs.readFileSync(guideFile, 'utf8');
     const t = g.match(/<title>([\s\S]*?)<\/title>/i);
     const d = g.match(/<meta\s+name="description"\s+content="([\s\S]*?)"\s*\/?>/i);
-    pageTitle = t ? clean(t[1]).replace(/ — Analyst Prep Kit$/, '') : '';
+    pageTitle = t ? clean(t[1]).replace(/ — Skill by Skill$/, '') : '';
     metaDesc = d ? clean(d[1]) : '';
     if (!metaDesc) console.warn('  no meta description, weaker search: ' + slug);
 

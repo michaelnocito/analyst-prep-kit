@@ -1,4 +1,4 @@
-# Analyst Prep Kit
+# Skill by Skill
 
 A free, browser-based learning suite for the Excel and SQL skills you use at work. Two kits, no install, free to start, with optional sign-in to sync your progress across devices.
 
