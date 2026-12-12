@@ -1,6 +1,6 @@
 // ============================================================================
 // SUPABASE AUTH & PROGRESS SYNC LAYER
-// Analyst Prep Kit - Cross-Device Progress Sync
+// Skill by Skill - Cross-Device Progress Sync
 // ============================================================================
 
 // Configuration - REPLACE WITH YOUR PROJECT URL AND ANON KEY

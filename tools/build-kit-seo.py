@@ -220,7 +220,7 @@ KITS = {
     "final": {
         "h": "About the Final Exam Kit",
         "p": [
-            "A twenty-eight question exam across everything the Analyst Prep Kit covers: Excel, SQL, Python, Tableau, statistics, Power BI and the interview essentials.",
+            "A twenty-eight question exam across everything Skill by Skill covers: Excel, SQL, Python, Tableau, statistics, Power BI and the interview essentials.",
             "It ships with a study guide holding the bare basics of each area, so a wrong answer has somewhere to send you rather than just being marked wrong.",
         ],
         "units": ["Excel", "SQL", "Python", "Tableau", "Statistics", "Power BI", "Interview essentials"],

@@ -1,5 +1,5 @@
 /*
-  SQLED — the shared SQL editor for the Analyst Prep Kit.
+  SQLED — the shared SQL editor for Skill by Skill.
 
   Why this exists: every SQL box in the kit is a bare textarea, so a learner practising
   here builds none of the habits a real editor rewards. The point of this file is that

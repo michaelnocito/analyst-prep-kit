@@ -17,7 +17,7 @@ import sys
 OUT = "assets/social/sample-database-for-sql-practice.png"
 
 CARD = {
-    "kicker": "ANALYST PREP KIT",
+    "kicker": "SKILL BY SKILL",
     "title": ["Get a Sample Database", "to Practice SQL"],
     "subtitle": [
         "One CSV cannot teach you joins. Eleven linked",

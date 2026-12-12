@@ -140,7 +140,7 @@ def cover_png(path):
     def font(name, size):
         return ImageFont.truetype(FONTS + name, size)
 
-    d.text((100, 300), 'THE ANALYST PREP KIT', font=font('segoeuib.ttf', 40), fill='#0E7490')
+    d.text((100, 300), 'THE SKILL BY SKILL', font=font('segoeuib.ttf', 40), fill='#0E7490')
     y = 560
     for line in ['Running a', 'Data', 'Migration']:
         d.text((100, y), line, font=font('segoeuib.ttf', 130), fill='#111111')

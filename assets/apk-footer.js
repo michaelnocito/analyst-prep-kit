@@ -1,5 +1,5 @@
 /* ============================================================
-   Analyst Prep Kit — shared support footer.
+   Skill by Skill — shared support footer.
    Injects a Grain-styled footer (GitHub · All kits)
    into every kit page and fires a GA4 `support_click` event so we can
    see which kit drives donations. One line to include per kit:
@@ -69,7 +69,7 @@
     '<span class="apk-eco-sep">·</span>' +
     '<a href="../">← All kits</a>' +
     '<span class="apk-eco-tm">Power BI and Excel are trademarks of Microsoft; Tableau is a trademark of Salesforce. ' +
-    'Used for identification only. The Analyst Prep Kit is independent and not affiliated with or endorsed by these companies.</span>';
+    'Used for identification only. Skill by Skill is independent and not affiliated with or endorsed by these companies.</span>';
   document.body.appendChild(f);
 
   CROSS.forEach(function (c) {

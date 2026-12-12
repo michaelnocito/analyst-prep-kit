@@ -1,6 +1,6 @@
 ﻿# Changelog
 
-All notable changes to the Analyst Prep Kit. Loose Keep-a-Changelog
+All notable changes to Skill by Skill (formerly the Analyst Prep Kit). Loose Keep-a-Changelog
 conventions; semver where it makes sense for a static-site product:
 - `MAJOR.MINOR.PATCH`
 - PATCH = bug fixes only (no UX change)
@@ -8,6 +8,18 @@ conventions; semver where it makes sense for a static-site product:
 - MAJOR = structural changes that invalidate prior progress / URLs
 
 ---
+
+## [4.19.0] — 2026-12-11 — New name: Skill by Skill
+- The site is now called Skill by Skill. Page titles, the home brand line,
+  breadcrumbs, footers, structured data, the About, Contact, Privacy,
+  Terms and 404 pages, all guides, and the Excel, SQL, drill and final
+  kits use the new name.
+- The home page no longer says "Grain" (an old design-phase name).
+- Page builders (`tools/`, `build_migration_guides.py`,
+  `build_migration_ebook.py`) write the new name, so rebuilt pages keep it.
+- Not changed: the site address (`/analyst-prep-kit/`), saved progress,
+  lesson content about the grain of a table, `99_Archive/` and
+  `crosspost-src/`.
 
 ## [4.18.1] — 2026-12-11 — Bot guard for Google Analytics
 - New `assets/ga-guard_v01.js`: switches GA off for visitors that look

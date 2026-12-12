@@ -122,7 +122,7 @@ def page(slug, h1, seo_title, desc, meta_line, body, refs):
 <script defer src="../../assets/ga-guard_v01.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>%(seo)s &mdash; Analyst Prep Kit</title>
+<title>%(seo)s &mdash; Skill by Skill</title>
 <meta name="description" content="%(desc)s">
 <link rel="canonical" href="%(base)s/guides/%(slug)s/">
 <meta property="og:title" content="%(h1)s">
@@ -138,7 +138,7 @@ def page(slug, h1, seo_title, desc, meta_line, body, refs):
 <main>
   <p class="crumb"><a href="../../">&larr; All Kits</a> &middot; <a href="../">All Guides</a> &middot; <a href="../data-migration-stages/">Data Migration Series</a></p>
   <h1>%(h1)s</h1>
-  <p class="meta">%(meta)s &middot; Part of the <a href="../../">Analyst Prep Kit</a></p>
+  <p class="meta">%(meta)s &middot; Part of <a href="../../">Skill by Skill</a></p>
 
 %(body)s
 
@@ -148,7 +148,7 @@ def page(slug, h1, seo_title, desc, meta_line, body, refs):
 
   %(refs)s
   <footer>
-    <a href="../../">&larr; Analyst Prep Kit</a> &middot; %(others)s
+    <a href="../../">&larr; Skill by Skill</a> &middot; %(others)s
   </footer>
 </main>
 </body>

@@ -1,5 +1,5 @@
 -- ============================================================================
--- ANALYST PREP KIT - SUPABASE SCHEMA FOR CROSS-DEVICE PROGRESS SYNC
+-- SKILL BY SKILL - SUPABASE SCHEMA FOR CROSS-DEVICE PROGRESS SYNC
 -- ============================================================================
 
 -- Create user_progress table for storing lesson/drill completion state

@@ -197,7 +197,7 @@ def convert(path):
     short_js = short.replace('\\', '').replace("'", "\\'")
     new_body = (
         '<body>\n<a class="skip" href="#main">Skip to content</a><div class="app">\n'
-        f'<header class="mast"><div class="top"><div data-site-crumb></div><span class="brand">Prep Kit</span>{PAL_BTN}</div>\n'
+        f'<header class="mast"><div class="top"><div data-site-crumb></div><span class="brand">Skill by Skill</span>{PAL_BTN}</div>\n'
         '<div class="palette" id="palette" role="group" aria-label="Colors and light mode"></div>\n'
         '<div class="palhint" id="palhint" data-for="palette" role="note" hidden><span><b>New here?</b> Tap a color to make it yours. It follows you to every page.</span><button type="button" aria-label="Got it, hide the color tip">Got it</button></div>\n'
         '<p id="live" class="sr-only" aria-live="polite"></p></header>\n'
