@@ -9,6 +9,14 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.20.1] — 2026-12-12 — Guide citations match the published record
+- Corrected reference details in 12 guides: Rohrer and Taylor's journal
+  (Instructional Science), McKinney's pages (56–61), Cooper and Kaplan as
+  the HBR reprint, Agarwal et al.'s full title, Bayer and McCreight
+  ("indexes", E. M.), Selinger et al. as the authors of the 1979 access
+  path paper, full journal names for Fisher and Neyman, and Panko's 1998
+  journal named as it was then.
+
 ## [4.20.0] — 2026-12-12 — References link in every footer
 - Every kept page now has a References link in its footer. It opens the
   site-wide References page (michaelnocito.github.io/references/) at the
