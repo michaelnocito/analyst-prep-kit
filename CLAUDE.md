@@ -37,5 +37,6 @@ on the SQL comments merge ("C and update skills").
 - Review-pass pattern (Michael picked A, 2026-12-13): steps 2 and on open with one link-back line (`<p class="linkback">`) that ties the step to the one before.
 - Knowledge check options are of similar length, so the right answer never stands out as the longest. Write for business generalists ("a new teammate", not "a new analyst") and define a term like "schema" the first time it appears.
 - A step's number turns into a gray check once all its checks are answered right (in-page only, nothing saved).
+- No new guide animations (Michael, 2026-12-13, "B"): keep the one on SQL joins, build no more.
 - Result tables fit their content (`width:auto`), so a small query result looks small, not stretched across the page.
 - After the last check, a "That was enough for today" panel shows checks right on the first try and steps done, with "Keep going" (the kit) and "Stop here" (Guides). It is announced in a status region and has no motion under reduced motion.
