@@ -25,6 +25,8 @@ on the SQL comments merge ("C and update skills").
   anchors still work.
 - Every step ends with at least one knowledge check (`.check`), labeled
   "Knowledge check" or "Knowledge check 1 of 2".
+- Each check ends with a link "Not sure? Review “<part title>”" back to the
+  part of the step it tests.
 - The dock button walks the reader in order: step 1, step 1's checks,
   step 2, and so on ("Start step 1", "Knowledge check · step 1",
   "Next: step 2"). It follows the reader when they scroll, and it never
