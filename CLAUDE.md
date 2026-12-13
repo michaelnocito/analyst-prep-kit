@@ -23,8 +23,12 @@ on the SQL comments merge ("C and update skills").
 - About 10 steps per guide at most. Fold short related steps into one,
   with each folded part as `<h3 class="substep" id="old-step-id">` so old
   anchors still work.
-- The dock button only scrolls to the next step. It never closes the one
-  above.
+- Every step ends with at least one knowledge check (`.check`), labeled
+  "Knowledge check" or "Knowledge check 1 of 2".
+- The dock button walks the reader in order: step 1, step 1's checks,
+  step 2, and so on ("Start step 1", "Knowledge check · step 1",
+  "Next: step 2"). It follows the reader when they scroll, and it never
+  closes a step.
 - Merging guides: move the retired guide to 99_Archive/guides/<slug>/ and
   leave a redirect stub that points to the matching part of the merged
   guide (for example `../sql-comments/#teach`).
