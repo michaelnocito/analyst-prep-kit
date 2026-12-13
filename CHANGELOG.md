@@ -9,6 +9,12 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.23.0] — 2026-12-12 — SQL comment guides merged into one
+
+- Merged "SQL Teaching Comments" and "SQL COMMENT ON TABLE" into "SQL Comments: Hide Code, Explain Queries and Document Tables" (three parts, 20 steps).
+- Old addresses redirect to the matching part: /guides/sql-teaching-comments/ to #teach, /guides/sql-comment-on-table/ to #document-tables.
+- Retired pages moved to 99_Archive/guides/. Guides list, sitemap and search index updated (118 guides).
+
 ## [4.22.0] — 2026-12-12 — 39 low-traffic guides retired
 - Retired 39 guides that drew under 5 views in 90 days (Sep 13 to Dec 12,
   2026), plus Tableau, Power BI and Python guides under 20 views, to focus
