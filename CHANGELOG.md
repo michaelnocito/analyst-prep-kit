@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.22.0] — 2026-12-12 — 39 low-traffic guides retired
+- Retired 39 guides that drew under 5 views in 90 days (Sep 13 to Dec 12,
+  2026), plus Tableau, Power BI and Python guides under 20 views, to focus
+  the site on Excel and SQL practice. Each one moved to
+  `99_Archive/guides/` and its old address now redirects to the guides list.
+- The guides list drops to 120 guides. The Files and folders section is
+  gone, since all three of its guides were retired.
+- Sitemap and the guide search index no longer list the retired guides.
+
 ## [4.21.1] — 2026-12-12 — Migration emails guide no longer leans on a retracted study
 - The deadline points in "The Emails That Keep a Migration Moving" no longer
   cite Ariely and Wertenbroch (2002), which was retracted in September 2026.
