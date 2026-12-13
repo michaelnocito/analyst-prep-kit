@@ -13,3 +13,18 @@ other money wording for Michael's own products. This was removed on
 - Run `node tools/check-no-prices.js` before every commit. CI runs it too
   (`.github/workflows/no-prices.yml`) and fails on any price.
 - Money inside lesson content (revenue, unit_price, exam fees) is fine.
+
+## Guide layout (Michael, 2026-12-12)
+
+Guides should read straight through, like an article. Michael picked this
+on the SQL comments merge ("C and update skills").
+
+- Steps are open by default: `<details class="card step raised" id="..." open>`.
+- About 10 steps per guide at most. Fold short related steps into one,
+  with each folded part as `<h3 class="substep" id="old-step-id">` so old
+  anchors still work.
+- The dock button only scrolls to the next step. It never closes the one
+  above.
+- Merging guides: move the retired guide to 99_Archive/guides/<slug>/ and
+  leave a redirect stub that points to the matching part of the merged
+  guide (for example `../sql-comments/#teach`).
