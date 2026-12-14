@@ -9,6 +9,18 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.24.0] — 2026-12-14 — SQL kit: practice path on SELECT and WHERE
+- The SELECT & FROM and WHERE lessons are now a short practice path: Read it,
+  Pick it, Fix it and Build it (three questions each), then a locked Blank
+  page check typed from memory. 13 new questions, each checked on the kit's
+  SQL engine. Home has two optional Practice path tiles; every other lesson
+  works as before.
+- Read it questions open a sample table to look at; worked examples run on
+  sample data.
+- The kit now loads sql.js 1.12.0. Saved progress is kept.
+
+---
+
 ## [4.23.0] — 2026-12-14 — Excel kit 1.4: practice path on every lesson
 - Every Excel kit lesson is now a short practice path: Read it, Pick it,
   Fix it and Build it (three questions each), then a locked Blank page check
