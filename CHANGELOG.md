@@ -9,6 +9,16 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.25.0] — 2026-12-14 — Analyst Sprint retired
+- Home: the Practice arcade drops the two Analyst Sprint tiles (Excel and SQL);
+  it now holds SQL Drill.
+- The Sprint pages now redirect to the kits (prep-companion-apps 2.0.0): Excel
+  and SQL to the matching kit, the Sprint home and the Tableau Sprint to this
+  home page. Their last builds are archived, not deleted.
+- Privacy policy notes the Sprints are retired and archived.
+
+---
+
 ## [4.24.0] — 2026-12-14 — SQL kit: practice path on SELECT and WHERE
 - The SELECT & FROM and WHERE lessons are now a short practice path: Read it,
   Pick it, Fix it and Build it (three questions each), then a locked Blank
