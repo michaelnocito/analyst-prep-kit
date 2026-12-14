@@ -11,7 +11,7 @@
   });
 
   async function start() {
-    await load('supabase_auth_sync.js?v=7');
+    await load('supabase_auth_sync.js?v=8');
     const box = document.createElement('div');
     box.id = 'authModal';
     box.innerHTML = await (await fetch(dir + 'auth_modal.html?v=4')).text();
