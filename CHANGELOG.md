@@ -9,6 +9,18 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.23.0] — 2026-12-14 — Excel kit 1.4: practice path on every lesson
+- Every Excel kit lesson is now a short practice path: Read it, Pick it,
+  Fix it and Build it (three questions each), then a locked Blank page check
+  typed from memory. 231 new questions, each checked on the kit's formula
+  engine.
+- "How it works" replaces "Quick refresher"; explainers open with a line
+  that links back to the lesson before.
+- Answer boxes are easier to see on a phone; Fill blanks and the Type box
+  have darker borders and a "Your formula" label.
+
+---
+
 ## [4.22.0] — 2026-12-12 — 39 low-traffic guides retired
 - Retired 39 guides that drew under 5 views in 90 days (Sep 13 to Dec 12,
   2026), plus Tableau, Power BI and Python guides under 20 views, to focus
