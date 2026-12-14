@@ -43,9 +43,9 @@ On top of that, the kits space your practice: concepts you rate as shaky come ba
 
 ## Learn by playing
 
-The kit has companion games: the **[Analyst Sprint](https://michaelnocito.github.io/prep-companion-apps/)** series ([repo](https://github.com/michaelnocito/prep-companion-apps)) — ten-minute warm-up games matched unit-for-unit to the kits. Coach Srbina, a sales rep finding her analyst instincts, through the [Excel sprint](https://michaelnocito.github.io/prep-companion-apps/excel/) and the [SQL sprint](https://michaelnocito.github.io/prep-companion-apps/sql/), then come back here to go deeper.
+The Analyst Sprint games ([repo](https://github.com/michaelnocito/prep-companion-apps)) were retired on December 14, 2026. Their Excel and SQL lessons are now part of the kits, their old addresses redirect here, and the last builds are archived in that repo's `99_Archive/`.
 
-The hub's **Practice arcade** links the Excel and SQL games: [SQL Quest](https://michaelnocito.github.io/sql-quest/), both Sprints, [Spreadsheet Archaeology](https://michaelnocito.github.io/spreadsheet-archaeology/), and [SQL Dry Run](https://michaelnocito.github.io/sql-dry-run/).
+The hub's **Practice arcade** links [SQL Drill](drill/).
 
 ## Suggested order
 
