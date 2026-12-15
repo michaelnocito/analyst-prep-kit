@@ -9,6 +9,16 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.33.0] — 2026-12-15 — SQL dates guides merged into one
+
+### Changed
+- `guides/sql-dates/` is now version 3.0 and holds "Month-over-Month Growth in SQL". 10 open steps in 3 parts, 12 knowledge checks, each with a review link. Every query ran in SQLite on one 12-order practice table.
+- `guides/sql-month-over-month/` redirects to `sql-dates/#growth-formula`. Removed from the sitemap and the guide list.
+- The merged Excel IF, SQL Foundations, SQL JOINs and SQL CASE guides get their own page icons back. The merge had given them the SQL comments icon.
+
+### Archived
+- The old pages are in `99_Archive/guides/sql-dates_v2/` and `99_Archive/guides/sql-month-over-month/`.
+
 ## [4.32.0] — 2026-12-15 — SQL CASE guides merged into one
 
 ### Changed
