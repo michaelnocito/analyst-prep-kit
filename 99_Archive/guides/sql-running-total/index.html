@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- guides/sql-running-total/index.html · Candy design N + site-standards v01 (2026-12-01): restyled by tools/candy-guide-restyle.py v01. No faces on guides. -->
+<!-- GA owner opt-out: load any page with ?ga=off to stop being counted, ?ga=on to undo. -->
+<script>
+  (function () {
+    var localHost = location.protocol === 'file:' ||
+      /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
+      /^(192\.168\.|10\.)/.test(location.hostname);
+    var optedOut = false;
+    try {
+      var p = new URLSearchParams(location.search).get('ga');
+      if (p === 'off') localStorage.setItem('gaOptOut', '1');
+      else if (p === 'on') localStorage.removeItem('gaOptOut');
+      optedOut = localStorage.getItem('gaOptOut') === '1';
+    } catch (e) {}
+    if (localHost || optedOut) window['ga-disable-G-6C09BL3WH1'] = true;
+  })();
+</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6C09BL3WH1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'] });
+  gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']});
+  gtag('config', 'G-6C09BL3WH1', { send_page_view: false });
+</script>
+<script defer src="../../assets/ga-guard_v01.js"></script>
+<!-- Google AdSense (Auto ads). Overlay formats (anchor, side rail, vignette)
+     and Ad intents are switched OFF in the AdSense dashboard on purpose. -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7244244607936879"
+     crossorigin="anonymous"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Running Total in SQL: The Window Frame That Decides the Answer — Skill by Skill</title>
+<meta name="description" content="SUM OVER ORDER BY gives a running total, and the default frame quietly lumps ties together. ROWS against RANGE on real data, running totals per group, moving averages, and the check that catches it all.">
+<link rel="canonical" href="https://michaelnocito.github.io/analyst-prep-kit/guides/sql-running-total/">
+<meta property="og:title" content="Running Total in SQL: The Window Frame That Decides the Answer">
+<meta property="og:description" content="Two orders worth 440 each. The default frame reports 1,825 on both rows; ROWS reports 1,385 and 1,825. Same query except for one clause nobody types.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-running-total.png">
+<meta property="og:url" content="https://michaelnocito.github.io/analyst-prep-kit/guides/sql-running-total/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-running-total.png">
+<!-- SEO:JSONLD:START -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Running Total in SQL: The Window Frame That Decides the Answer",
+  "description": "SUM OVER ORDER BY gives a running total, and the default frame quietly lumps ties together. ROWS against RANGE on real data, running totals per group, moving averages, and the check that catches it all.",
+  "url": "https://michaelnocito.github.io/analyst-prep-kit/guides/sql-running-total/",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://michaelnocito.github.io/analyst-prep-kit/guides/sql-running-total/"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Michael Nocito",
+    "url": "https://michaelnocito.github.io"
+  },
+  "publisher": {"@type": "Organization", "name": "Skill by Skill", "url": "https://michaelnocito.github.io/analyst-prep-kit/"},
+  "inLanguage": "en",
+  "datePublished": "2026-08-08",
+  "dateModified": "2026-08-08",
+  "image": "https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-running-total.png"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Skill by Skill",
+      "item": "https://michaelnocito.github.io/analyst-prep-kit/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guides",
+      "item": "https://michaelnocito.github.io/analyst-prep-kit/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Running Total in SQL: The Window Frame That Decides the Answer",
+      "item": "https://michaelnocito.github.io/analyst-prep-kit/guides/sql-running-total/"
+    }
+  ]
+}
+</script>
+<!-- SEO:JSONLD:END -->
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Nunito:wght@600;700;800&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--fa:#94b8f5;--fb:#3f7be0;--fc:#2a5fc0;--fink:#fff;--fsoft:#e3ecfc;--fdeep:#1d4590;--bg:#fff;--card:#fff;--ink:#203040;--muted:#5a6b7a;--line:#d7e3ea;--sep:#eef3f6;--chipbg:#eef5f8;--tile:var(--fsoft);--tdeep:var(--fdeep);--warm:#fff3dc;--warm-ink:#8a5a00;--code:#f3f8fb;--shadow:0 2px 8px rgba(20,50,80,.08);--round:"Varela Round","Nunito",system-ui,sans-serif;--sans:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Cousine",ui-monospace,Consolas,monospace;color-scheme:light}
+html[data-theme="dark"]{--bg:#16182a;--card:#222540;--ink:#f1f3fb;--muted:#aab0c8;--line:#353a5e;--sep:#2d3152;--chipbg:#2b2f50;--tile:color-mix(in srgb,var(--fb) 22%,#222540);--tdeep:var(--fa);--warm:#3a3020;--warm-ink:#ffd27a;--code:#1b1e36;--shadow:0 2px 8px rgba(0,0,0,.3);color-scheme:dark}
+html[data-theme="dark"][data-flavor="black"]{--tdeep:#e4e4e8;--tile:#2c2c33}html[data-theme="dark"][data-flavor="slate"]{--tdeep:#c9d4df}
+html[data-flavor="matrix"]{--bg:#020a04;--card:#07140b;--ink:#b8ffcc;--muted:#5fd98a;--line:#14542a;--sep:#0c2e17;--chipbg:#0b2414;--tile:#0b2414;--tdeep:#4dff88;--warm:#0b2414;--warm-ink:#7dffa6;--code:#03100a;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--bg);scroll-padding:12px 0 110px}body{margin:0;color:var(--ink);font:600 16px/1.55 var(--sans);background:linear-gradient(var(--tile),var(--bg) 260px) no-repeat;background-color:var(--bg);-webkit-text-size-adjust:100%}
+a{color:var(--tdeep)}button{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--fb);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}.brand{flex:1;font:20px var(--round);color:var(--tdeep)}
+.pill{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 2px 6px rgba(20,50,80,.1)}
+.xbtn{width:36px;height:36px;border:0;border-radius:50%;background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(20,50,80,.1);cursor:pointer}
+.palette{display:flex;align-items:center;flex-wrap:wrap;margin:0 16px 4px;padding:6px 10px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.dot{width:26px;height:32px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}.dot span{width:16px;height:16px;border-radius:50%}.dot[aria-pressed="true"] span{outline:2px solid var(--tdeep);outline-offset:2px}.fname{flex:1;margin-left:6px;font-size:13px;color:var(--muted)}
+main{flex:1;padding:6px 16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--round);font-weight:400;line-height:1.2}h1{font-size:28px;margin:0}h2{font-size:20px;margin:8px 0 0}h3{font-size:17px;margin:6px 0 0}p{margin:0}ul,ol{margin:0;padding-left:20px}li{margin:3px 0}
+.intro{display:flex;gap:12px;align-items:flex-start}.intro>div:first-child{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.spot{width:64px;height:64px;flex:none;border-radius:18px;background:var(--tile);display:flex;align-items:center;justify-content:center}
+.eyebrow{font-size:12px;font-weight:800;color:var(--tdeep)}.meta{font-size:13px;color:var(--muted)}.label{font-size:12px;font-weight:800;color:var(--muted)}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow)}.pad{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.raised{box-shadow:0 4px 0 color-mix(in srgb,var(--fb) 28%,var(--line)),0 3px 12px rgba(20,50,80,.1)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--tile);border-radius:14px;padding:10px}.stat b{display:block;font:400 21px var(--round);color:var(--tdeep)}.stat span{font-size:11px;font-weight:800;color:var(--muted)}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+.rowbtn{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 14px;border-radius:18px}.press:active{transform:translateY(3px)}
+.rowicon{width:38px;height:38px;flex:none;border-radius:12px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);display:flex;align-items:center;justify-content:center;font:18px var(--round)}
+.rowtext{flex:1;display:flex;flex-direction:column;min-width:0;font-weight:800;font-size:15px}.rowtext small{font-size:12px;color:var(--muted);font-weight:700}
+.chev{font-size:24px;color:var(--muted)}details[open]>summary .chev{transform:rotate(90deg)}
+.rowbody{padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+code{font-family:var(--mono);font-size:.9em;background:var(--code);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+.codebox{background:var(--code);border-radius:12px;min-width:0}.copy{float:right;margin:6px;border:0;border-radius:999px;background:var(--card);font-size:12px;font-weight:800;padding:5px 12px;cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;clear:both}pre code{padding:0;background:none;font-size:13px;overflow-wrap:normal}
+.warmnote{padding:10px 12px;border-radius:12px;background:var(--warm);color:var(--warm-ink);font-size:14px}
+.check{border-top:2px solid var(--sep);padding-top:10px;display:flex;flex-direction:column;gap:8px}.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:11px 14px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;font-weight:700}
+.opt.right{border-color:#7cc242;background:#e4f5d3;color:#203040}.opt.wrong{border-color:#e44a6c;background:#fde6ec;color:#203040}.why{font-size:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--sep);vertical-align:top}th{font-size:12px;color:var(--muted)}
+.guidefoot{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:8px;text-align:center}
+.dock{position:sticky;bottom:0;z-index:5;display:flex;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 18px rgba(20,50,80,.1);padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+.go{flex:1;min-height:54px;border:0;border-radius:999px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);font-weight:800;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 18px;text-align:center}
+/* candy color tip v1: first-visit callout under the open palette strip */
+.palhint{position:relative;display:flex;align-items:center;gap:10px;margin:8px 16px 6px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--warm);color:var(--warm-ink);font-size:13px;font-weight:700;line-height:1.35}
+.palhint::before{content:"";position:absolute;top:-5px;left:24px;width:12px;height:12px;background:var(--warm);transform:rotate(45deg);border-radius:2px}
+.palhint>span{flex:1;min-width:0;position:relative}
+.palhint button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,80,.12);position:relative}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}.peek{margin-top:8px;border-radius:12px;background:var(--tile)}.peek>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-weight:800;font-size:14px;cursor:pointer;list-style:none}.peek>summary::-webkit-details-marker{display:none}.peek[open]>summary .chev{transform:rotate(90deg)}.peek .scroll{padding:0 8px 8px}
+    /* site-standards v01 (2026-11-30): skip link, breadcrumb, site footer, privacy choices, dock scroll padding */
+    html{scroll-padding-bottom:calc(var(--dockh,96px) + 16px)}
+    .skip{position:absolute;left:12px;top:-80px;z-index:50;padding:10px 16px;border-radius:999px;background:var(--card);color:var(--tdeep);font-weight:800;box-shadow:var(--shadow);text-decoration:none}
+    .skip:focus{position:static;display:inline-block;margin:8px 16px 0}
+    main:focus{outline:none}
+    .top:has(>.crumb){flex-wrap:wrap;row-gap:0}
+    .crumb{flex-basis:100%;margin:-8px 0 -6px}
+    .crumb ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:800;flex-wrap:wrap}
+    .crumb a{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--tdeep);text-decoration:none}
+    .crumb a:hover{text-decoration:underline}
+    .crumb [aria-current]{color:var(--muted)}
+    .crumb .sep{color:var(--muted)}
+    .sitefoot{margin-top:6px;padding:14px 4px 4px;border-top:1px solid var(--line)}
+    .sitefoot h2{margin:0 0 4px;font-family:var(--sans);font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+    .sitefoot ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px}
+    .sitefoot li a,.sitefoot li button{display:flex;align-items:center;min-height:44px;width:100%;padding:0 4px;border:0;background:none;color:var(--tdeep);font:inherit;font-weight:800;font-size:14px;text-align:left;text-decoration:none;cursor:pointer}
+    .sitefoot li a:hover,.sitefoot li button:hover{text-decoration:underline}
+    .sitefoot .wide{grid-column:1/-1}
+    .sitefoot .legal{margin:8px 4px 0;font-size:12px;color:var(--muted)}.sitefoot .legal a{display:inline-flex;align-items:center;min-height:24px}
+    .choices{margin:6px 0 4px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+    .choices h3{margin:0;font-family:var(--round);font-weight:400;font-size:20px}
+    .choices p{margin:0;font-size:14px}
+    .choices .note{color:var(--muted)}
+    .gaswitch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;width:100%;padding:8px 12px;border:0;border-radius:14px;background:var(--tile);color:var(--ink);font:inherit;font-weight:800;text-align:left;cursor:pointer}
+    .gaswitch .knob{width:46px;height:28px;flex:none;border-radius:999px;background:var(--pe);position:relative}
+    .gaswitch .knob::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+    .gaswitch[aria-checked="true"] .knob{background:var(--fb)}
+    .gaswitch[aria-checked="true"] .knob::after{left:21px}
+    @media (max-width:340px){.sitefoot ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:560px) and (max-height:700px){.crumb{margin:-12px 0 -8px}.crumb a{min-height:26px}}
+:root{--accent:var(--tdeep)}.top{padding-top:calc(14px + env(safe-area-inset-top))}
+td code{white-space:nowrap;overflow-wrap:normal;font-size:12.5px;padding:0;background:none}
+html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fb)"]{fill:#8a8a95}html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fa)"]{fill:#c4c4cc}
+pre code{white-space:pre}
+/* candy-guide-restyle v01 (2026-12-01): old-template guide components in Candy design N */
+:root{--good:#1f7a4d;--bad:#b3392f;--pe:#e3e9ee}html[data-theme="dark"],html[data-flavor="matrix"]{--good:#8fdc6a;--bad:#ff9db4;--pe:#353a5e}
+.mast{display:block}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lead{color:var(--muted);font-size:16px}
+main>h2{margin-top:12px}main li{margin:4px 0}
+.step{gap:10px}.step>h2{margin:0}.step h3{margin-top:6px}
+.note{background:var(--tile);border-radius:14px;padding:12px 14px;font-size:15px}
+.toc,.series,.role,.seriesnav,.book{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;font-size:15px}
+.toc ol,.series ol{margin-top:6px}
+.refs{font-size:14px;color:var(--muted)}.refs li{margin-bottom:6px}
+.book{border-left:5px solid var(--fb)}.book strong{display:block;margin-bottom:6px}.book p{font-size:14px;color:var(--muted)}.book a.booklink{display:inline-flex;align-items:center;min-height:44px;font-weight:800}
+figure{margin:0}.figure{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:12px;overflow-x:auto}
+figure svg{display:block;width:100%;height:auto;background:#fff;border-radius:12px}.figure svg{min-width:620px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;background:#fff}
+figcaption,.figcap{font-size:13.5px;color:var(--muted);margin-top:8px}
+.seriesnav{border-top:5px solid var(--fb)}.seriesnav .up{font-size:12px;font-weight:800;color:var(--tdeep);text-transform:uppercase;letter-spacing:.08em}
+.seriesnav a.next{display:block;font:20px/1.3 var(--round);text-decoration:none;margin:4px 0}.seriesnav .then{font-size:14px;color:var(--muted);margin-top:8px}
+.role .pay{background:var(--tile);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}.role .next{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;font-size:14px}.role p{margin:6px 0}
+.directive{background:var(--tile);border-left:5px solid var(--fb);border-radius:14px;padding:12px 14px}
+p.check,div.check:not(:has(.opts)){border-left:3px solid var(--fb);border-top:0;padding:2px 0 2px 12px;color:var(--muted);font-size:15px}.check b{color:var(--tdeep)}
+.bad{color:var(--bad)}.good{color:var(--good)}
+blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var(--muted);font-style:italic}
+.band{display:inline-block;border-radius:5px;padding:1px 9px;font-size:14px;font-weight:700}.swatch td{text-align:center;font-weight:700}.swatch td[style*="background"]{color:#203040}
+.practice h2{margin:0}
+.more .rel{list-style:none;margin:0;padding:0 14px 10px}.rel li{margin:0}.rel a{display:flex;align-items:center;min-height:44px;font-weight:800;text-decoration:none;border-top:1px solid var(--sep)}
+.app>.sitefoot{margin:6px 16px 12px}
+.scroll{border-radius:8px}.scroll table{margin:0}
+[hidden]{display:none!important}
+/* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
+/* guide quick checks v1 (2026-12-01) */ .qc{margin:14px 0}.qc .check{border-top:0;padding-top:0}.step .peek,.qc .peek{margin:12px 0 4px}/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}</style>
+<!-- quick checks v1 -->
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a><div class="app">
+<header class="mast"><div class="top"><div data-site-crumb></div><span class="brand">Skill by Skill</span><button class="xbtn" id="pal" type="button" aria-label="Colors" aria-expanded="true" aria-controls="palette"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></div>
+<div class="palette" id="palette" role="group" aria-label="Colors and light mode"></div>
+<div class="palhint" id="palhint" data-for="palette" role="note" hidden><span><b>New here?</b> Tap a color to make it yours. It follows you to every page.</span><button type="button" aria-label="Got it, hide the color tip">Got it</button></div>
+<p id="live" class="sr-only" aria-live="polite"></p></header>
+<main id="main" tabindex="-1">
+<div class="intro"><div><span class="eyebrow">Guide · SQL</span><h1>Running Total in SQL: The Window Frame That Decides the Answer</h1><p class="lead">One clause nobody types, and the two rows it gets wrong · Part of <a href="../../">Skill by Skill</a></p><p class="meta">Content design by <a href="../../about.html" rel="author">Michael Nocito</a> &middot; Drafted with Claude (AI) · Published <time datetime="2026-08-08">August 8, 2026</time></p></div><span class="spot" aria-hidden="true"><svg width="52" height="52" viewBox="0 0 64 64"><ellipse cx="32" cy="16" rx="20" ry="7" fill="var(--fb)"/><path d="M12 16v32c0 4 9 7 20 7s20-3 20-7V16" fill="var(--card)" stroke="var(--fb)" stroke-width="3"/><path d="M12 30c0 4 9 7 20 7s20-3 20-7" fill="none" stroke="var(--fa)" stroke-width="3"/></svg></span></div>
+<p>By the end of this page you can add a cumulative column to any ordered result, write the frame clause that says exactly which rows are being added, run separate totals for each group in one pass, turn the same shape into a moving average, and check the whole thing with one comparison. It is about twenty-five minutes, and every result below was run.</p>
+
+  <p>Here is what to do today. Find your running-total query and look for the words <code>ROWS BETWEEN</code>. If they are not there, you are using the default frame, and on any column with repeated values the default frame gives every tied row the same cumulative figure. Add <code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> and compare the two.</p>
+
+  <p>The short version: <code>SUM(x) OVER (ORDER BY y)</code> adds up a <em>frame</em> of rows that ends at the current one, and the frame clause is what decides where it ends.</p>
+
+  <p>The frame growing one row at a time is the idea, so it gets the picture.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 760 268" role="img" aria-labelledby="rtTitle rtDesc" xmlns="http://www.w3.org/2000/svg">
+      <title id="rtTitle">Each row's total is a frame that ends at that row</title>
+      <desc id="rtDesc">A single column of four stacked cells runs down the left of the picture, holding the values 2,630, then 2,245, then 2,585, then 2,430. To the right of that column stand four tall square brackets, side by side and getting progressively longer. The first bracket encloses only the top cell and has the number 2,630 printed at its foot. The second encloses the top two cells and reads 4,875. The third encloses the top three and reads 7,460. The fourth encloses all four and reads 9,890. Every bracket starts at the very top of the column and differs only in where it ends, so the picture shows one growing span rather than four different calculations, and the last bracket's figure is the total of the whole column.</desc>
+      <g font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+        <g stroke="#E4E7EA" fill="#E0F2F7">
+          <rect x="30" y="30" width="150" height="46"/>
+          <rect x="30" y="76" width="150" height="46"/>
+          <rect x="30" y="122" width="150" height="46"/>
+          <rect x="30" y="168" width="150" height="46"/>
+        </g>
+        <g font-size="16" fill="#09090B" text-anchor="end">
+          <text x="164" y="59">2,630</text><text x="164" y="105">2,245</text>
+          <text x="164" y="151">2,585</text><text x="164" y="197">2,430</text>
+        </g>
+
+        <g stroke="#0E7490" stroke-width="2.6" fill="none">
+          <path d="M226 30 L212 30 L212 76 L226 76"/>
+          <path d="M356 30 L342 30 L342 122 L356 122"/>
+          <path d="M486 30 L472 30 L472 168 L486 168"/>
+          <path d="M616 30 L602 30 L602 214 L616 214"/>
+        </g>
+        <g font-size="16" font-weight="700" fill="#0E7490" text-anchor="middle">
+          <text x="219" y="102">2,630</text>
+          <text x="349" y="148">4,875</text>
+          <text x="479" y="194">7,460</text>
+          <text x="609" y="240">9,890</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption>Four brackets, all starting at the top and ending one row lower each time. The running total is not four sums, it is one span that grows, and the last one has to equal the total of the column.</figcaption>
+  </figure>
+
+  <div class="toc">
+    <strong>What you'll learn</strong>
+    <ol>
+      <li>The one-line running total</li>
+      <li>What the frame actually is</li>
+      <li>ORDER BY is what makes it running</li>
+      <li>Ties, and the default frame that lumps them</li>
+      <li>A separate running total per group</li>
+      <li>A frame that slides: moving averages</li>
+      <li>The check that catches everything</li>
+      <li>Running counts and running share</li>
+      <li>The full before and after</li>
+      <li>Edge cases that break a running total</li>
+      <li>Why this works</li>
+      <li>Using this on your own project</li>
+      <li>The whole thing on one screen</li>
+    </ol>
+  </div>
+
+  <div class="note"><strong>Every result on this page is real.</strong> Sixteen orders, 9,890 in revenue, the same table used across this whole set of guides, loaded into DuckDB and queried. The dialect is close to PostgreSQL, so these transfer to Postgres, Redshift and Snowflake unchanged.</div>
+
+  <div class="step card pad">
+    <h2>1. The one-line running total</h2>
+
+    <p>Aggregate to the grain you want to accumulate at first. Here that is one row per month, which is the same starting point as any trend work and is covered in <a href="../sql-dates/">grouping by month</a>.</p>
+
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>2026-01-01 | 2630
+2026-02-01 | 2245
+2026-03-01 | 2585
+2026-05-01 | 2430</code></pre></div>
+
+    <p>Now the cumulative column.</p>
+
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT month, revenue,
+       SUM(revenue) OVER (ORDER BY month
+                          ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running
+FROM by_month
+ORDER BY month;
+
+2026-01-01 | 2630 | 2630
+2026-02-01 | 2245 | 4875
+2026-03-01 | 2585 | 7460
+2026-05-01 | 2430 | 9890</code></pre></div>
+
+    <p>Check by hand: 2,630 plus 2,245 is 4,875, plus 2,585 is 7,460, plus 2,430 is 9,890, which is the table's whole revenue. That last equality is not decoration; it is the test, and section seven makes it a habit.</p>
+
+    <p>Read the clause as a sentence: sum revenue, over the rows ordered by month, from the very beginning up to and including this row. That is what <code>UNBOUNDED PRECEDING</code> and <code>CURRENT ROW</code> mean, and once you can say it aloud the syntax stops needing to be looked up.</p>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>Monthly revenue is 2,630, 2,245, 2,585, 2,430. What is the running total in March?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">7,460</button><button type="button" class="opt" data-ok="0">2,585</button><button type="button" class="opt" data-ok="0">9,890</button></div><p class="why" role="status" hidden data-why="2,630 + 2,245 + 2,585 = 7,460. 9,890 is the total after May."></p></div></div>
+
+  <div class="step card pad">
+    <h2>2. What the frame actually is</h2>
+
+    <p>Before the explanation: a normal <code>SUM</code> with <code>GROUP BY</code> collapses rows. This one keeps all four. Say where the extra number is coming from.</p>
+
+    <p>From a <strong>frame</strong>: a set of rows defined relative to the row you are currently on. A window function walks the result once, and at each row it looks at a span of neighboring rows and computes something over them. The row itself is never collapsed, which is why you get sixteen rows out of sixteen rows in.</p>
+
+    <p>Three parts, in order, and all three are optional, which is where the trouble comes from.</p>
+
+    <div class="scroll"><table>
+      <tr><th>Part</th><th>What it decides</th><th>If you leave it out</th></tr>
+      <tr><td><code>PARTITION BY</code></td><td>Where the accumulation restarts</td><td>One partition: the whole result</td></tr>
+      <tr><td><code>ORDER BY</code></td><td>The sequence the frame moves along</td><td>No frame at all; every row sees everything</td></tr>
+      <tr><td><code>ROWS BETWEEN ...</code></td><td>Exactly which rows the frame covers</td><td>A default that is not the one you meant</td></tr>
+    </table></div>
+
+    <p>The rest of this page is those three, one at a time. If you want the wider tour of what else <code>OVER</code> can do, ranking and <code>LAG</code> and the rest, <a href="../sql-window-functions/">the window functions guide</a> is the place.</p>
+  </div>
+
+  <div class="step card pad">
+    <h2>3. ORDER BY is what makes it running</h2>
+
+    <p>Before the explanation: remove the <code>ORDER BY</code> from inside the <code>OVER</code>. Predict the four numbers.</p>
+
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT month, revenue, SUM(revenue) OVER () AS whole_thing
+FROM by_month ORDER BY month;
+
+2026-01-01 | 2630 | 9890
+2026-02-01 | 2245 | 9890
+2026-03-01 | 2585 | 9890
+2026-05-01 | 2430 | 9890</code></pre></div>
+
+    <p>The grand total, repeated four times. With no <code>ORDER BY</code> there is no sequence, so there is no "so far", and every row's frame is the entire partition. That is a genuinely useful thing, it is how you put a denominator beside every row, and it is not a running total.</p>
+
+    <p>Note also the <code>ORDER BY</code> at the end of the statement is a different thing entirely. That one sorts the output. The one inside <code>OVER</code> defines the accumulation order. They are often the same column and they do not have to be, and a query that sorts its output by one column while accumulating along another will produce a cumulative column that appears to jump about.</p>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>What does <code>SUM(revenue) OVER ()</code> show on each month row?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">9,890 on every row</button><button type="button" class="opt" data-ok="0">A running total</button><button type="button" class="opt" data-ok="0">That month's revenue</button></div><p class="why" role="status" hidden data-why="With no ORDER BY there is no frame to move along, so every row sees the whole result."></p></div></div>
+
+  <div class="step card pad">
+    <h2>4. Ties, and the default frame that lumps them</h2>
+
+    <p>This is the section that justifies the page. Order by revenue instead of month, so that ties exist: two orders are worth 440, two are worth 660 and two are worth 880. Compute the running total twice, once with the default frame and once with <code>ROWS</code>.</p>
+
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>order_id | revenue | default | ROWS
+    1004 |     240 |     240 |  240
+    1009 |     280 |     520 |  520
+    1007 |     425 |     945 |  945
+    1011 |     440 |    1825 | 1385
+    1016 |     440 |    1825 | 1825
+    1008 |     480 |    2305 | 2305
+    1014 |     510 |    2815 | 2815
+    1013 |     600 |    3415 | 3415
+    1003 |     660 |    4735 | 4075
+    1005 |     660 |    4735 | 4735
+    1006 |     680 |    5415 | 5415
+    1012 |     765 |    6180 | 6180
+    1002 |     850 |    7030 | 7030
+    1001 |     880 |    8790 | 7910
+    1015 |     880 |    8790 | 8790
+    1010 |    1100 |    9890 | 9890</code></pre></div>
+
+    <p>Look at the two 440 rows. The default says 1,825 on both. <code>ROWS</code> says 1,385 and then 1,825. Same for the two 660s and the two 880s: six of the sixteen rows disagree.</p>
+
+    <p>Neither is a bug. When you write <code>ORDER BY</code> in a window and leave the frame out, the standard default is <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>, and <code>RANGE</code> works on <em>values</em> rather than positions: current row means every row with the same ordering value as this one. So both 440s are inside each other's frame, and both get the total including both. <code>ROWS</code> works on positions, so current row means literally this row and no further.</p>
+
+    <p>Say out loud which one you want for a cumulative report. Almost always <code>ROWS</code>, because a reader scanning a running total expects each line to add its own value and no more. <code>RANGE</code> is the right answer when tied rows genuinely belong together, for instance a cumulative total by day where several orders share a date and you want each day's rows to show the day's closing figure.</p>
+
+    <p>The reason nobody notices is that on a unique ordering column the two are identical, which is why the month query in section one gave the same answer either way. Order by anything with repeats, and they diverge. Type the frame.</p>
+  </div>
+
+  <div class="step card pad">
+    <h2>5. A separate running total per group</h2>
+
+    <p><code>PARTITION BY</code> restarts the accumulation whenever the partition column changes.</p>
+
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT region, order_date, units*unit_price AS revenue,
+       SUM(units*unit_price) OVER (PARTITION BY region ORDER BY order_date
+                                   ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running
+FROM orders ORDER BY region, order_date;
+
+East  | 2026-01-19 |  660 |  660
+East  | 2026-02-09 |  680 | 1340
+East  | 2026-03-09 | 1100 | 2440
+East  | 2026-05-04 |  600 | 3040
+North | 2026-01-05 |  880 |  880
+North | 2026-01-26 |  240 | 1120
+North | 2026-02-16 |  425 | 1545
+North | 2026-03-16 |  440 | 1985
+North | 2026-05-11 |  510 | 2495
+...</code></pre></div>
+
+    <p>Each region starts again from its own first order, and each region's last running value is that region's total: East 3,040, North 2,495, South 2,670, West 1,685. Those four add to 9,890, so the partitions between them account for every row.</p>
+
+    <p>That is the same partition idea as a <code>GROUP BY</code>, with one difference worth stating plainly: <code>GROUP BY</code> replaces the rows with one row per group, and <code>PARTITION BY</code> keeps every row and adds a column. If you want both the detail and the group figure on the same line, this is the only one of the two that can do it.</p>
+  </div>
+
+  <div class="step card pad">
+    <h2>6. A frame that slides: moving averages</h2>
+
+    <p>Change where the frame starts and it stops being cumulative and starts sliding. <code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code> is a three-row window: this row and the two before it.</p>
+
+    <p>Run on the monthly series with a calendar, so the empty April is a real zero rather than a missing row:</p>
+
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>month      | revenue |    ma3 | running
+2026-01-01 |    2630 | 2630.00 |    2630
+2026-02-01 |    2245 | 2437.50 |    4875
+2026-03-01 |    2585 | 2486.67 |    7460
+2026-04-01 |       0 | 1610.00 |    7460
+2026-05-01 |    2430 | 1671.67 |    9890</code></pre></div>
+
+    <p>Check one: the three months ending March are 2,630, 2,245 and 2,585, which average to 2,486.67. And notice the first two rows: the frame cannot reach back beyond the start, so January's average is over one row and February's over two. That is usually fine and occasionally misleading, and if it matters you suppress the first rows rather than letting a one-row average look like a three-month one.</p>
+
+    <p>The running column not moving between March and April is the calendar doing its job: a month with no sales adds nothing, and it is visible as a flat step rather than as an absent row. That whole argument is <a href="../sql-dates/">the date guide's</a> and it applies to every frame on this page, because a frame counts rows and a missing month is a missing row.</p>
+
+    <p>Two other frames worth knowing by name. <code>ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING</code> accumulates from here to the end, which gives a remaining-balance column. And <code>ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING</code> centers the window on the current row, which is the honest smoother when you are not forecasting.</p>
+  </div>
+
+  <div class="step card pad">
+    <h2>7. The check that catches everything</h2>
+
+    <p>One comparison catches the frame bug, a wrong partition, a missing row and a duplicated row at once.</p>
+
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>last running value | grand total
+              9890 | 9890</code></pre></div>
+
+    <p>The final value of a cumulative column must equal the plain total of the column it accumulates. If it is higher, something is being counted twice, usually a join that multiplied rows. If it is lower, rows are missing before the window ever sees them, usually a filter or an inner join. If it is equal but the intermediate values look wrong, the frame is the suspect.</p>
+
+    <p>Write it as a query rather than doing it by eye, because "the last number looks about right" is not a check:</p>
+
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT (SELECT MAX(running) FROM r) AS last_running,
+       (SELECT SUM(units*unit_price) FROM orders) AS grand_total;</code></pre></div>
+
+    <p>Picture the cumulative report you send out most often. Is there anything on it that would tell you if its last row and its total had stopped agreeing?</p>
+  <div class="check"><span class="eyebrow">Quick check</span><p><b>What should the last running value equal?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">The grand total</button><button type="button" class="opt" data-ok="0">The largest month</button><button type="button" class="opt" data-ok="0">The average month</button></div><p class="why" role="status" hidden data-why="If the last running value and SUM of the column disagree, rows were dropped or double counted."></p></div></div>
+
+  <div class="step card pad">
+    <h2>8. Running counts and running share</h2>
+
+    <p>The same shape works on anything that can be aggregated, and two variants earn their place on almost any cumulative report.</p>
+
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>month      | orders | running_orders | pct_of_year
+2026-01-01 |      4 |              4 |        26.6
+2026-02-01 |      4 |              8 |        49.3
+2026-03-01 |      4 |             12 |        75.4
+2026-05-01 |      4 |             16 |       100.0</code></pre></div>
+
+    <p>The running count answers "how many so far", and it ends at 16, which is the row count of the table. The share column divides the running total by the grand total, and it is the one people actually read, because 75.4% of the year's revenue by March is a sentence and 7,460 is a number.</p>
+
+    <p>Note how the share was built: a windowed running total divided by a window with no <code>ORDER BY</code>, which from section three is the whole-partition total. Two windows in one expression, one accumulating and one not.</p>
+
+    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>ROUND(100.0 * SUM(revenue) OVER (ORDER BY month
+                                 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+      / SUM(revenue) OVER (), 1)</code></pre></div>
+
+    <p>And the last row must be 100.0. If it is not, it is the section seven check failing in a different disguise.</p>
+  </div>
+
+  <h2>The full before and after</h2>
+
+  <p>Same question: how did revenue accumulate through the year, and what share was in by each month?</p>
+
+  <h3>Before</h3>
+  <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT month, revenue,
+       SUM(revenue) OVER (ORDER BY revenue) AS running
+FROM by_month;</code></pre></div>
+  <p>Three problems in one line. The accumulation is ordered by revenue rather than by month, so the column climbs in size order and means nothing. There is no frame clause, so tied revenues would share a figure. And there is no check anywhere, so none of that is visible.</p>
+
+  <h3>After</h3>
+  <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT month,
+       revenue,
+       SUM(revenue) OVER (ORDER BY month
+                          ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running,
+       ROUND(100.0 * SUM(revenue) OVER (ORDER BY month
+                                        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+             / SUM(revenue) OVER (), 1) AS pct
+FROM by_month
+ORDER BY month;
+
+2026-01-01 | 2630 | 2630 |  26.6
+2026-02-01 | 2245 | 4875 |  49.3
+2026-03-01 | 2585 | 7460 |  75.4
+2026-05-01 | 2430 | 9890 | 100.0</code></pre></div>
+
+  <p>Ordered along time, framed explicitly, and finished with a share column whose last value has to be 100.0. The last running figure is 9,890, which is the table total, so the column reconciles.</p>
+
+  <p>The claim, and it is why the frame clause is worth typing every time: <strong>on a column with ties, the default frame gave six of sixteen rows a cumulative figure that included a row below them, and the only visible difference between the two queries was a clause that most people never write.</strong></p>
+
+  <div class="step card pad">
+    <h2>Edge cases that break a running total</h2>
+
+    <p>Six worth knowing.</p>
+
+    <p><strong>A non-unique ordering column.</strong> Section four. If the order column has ties and you have not written a frame, the answer is not the one you are describing. Adding a tie-breaker to the <code>ORDER BY</code>, such as the primary key, also fixes it and makes the result deterministic.</p>
+
+    <p><strong>NULLs in the ordering column.</strong> They sort to one end, and which end differs by engine. A row with a missing date can end up at the start of your cumulative column carrying nothing, or at the end carrying the lot.</p>
+
+    <p><strong>NULLs in the value column.</strong> <code>SUM</code> skips them, so the running total flattens for those rows rather than erroring. Count them before you accumulate.</p>
+
+    <p><strong>A missing period.</strong> A window frame counts rows, so a month with no rows is not a flat step, it simply is not there, and <code>2 PRECEDING</code> reaches back three months instead of two. Build the calendar first.</p>
+
+    <p><strong>Accumulating after a join that multiplied rows.</strong> The running total climbs past the real total, and section seven's check is the only thing on the page that would show it.</p>
+
+    <p><strong>Filtering on the window column.</strong> <code>WHERE running &gt; 5000</code> does not work, because window functions are computed after <code>WHERE</code>. Wrap the query in a CTE and filter outside it, which is exactly the pattern <a href="../sql-ctes/#sql-subqueries">named steps</a> exist for.</p>
+  </div>
+
+  <h2>Why this works</h2>
+
+  <p>The first thing to know is that a relational table has no inherent order. Rows are members of a set, and a set has no first element, which is why <code>ORDER BY</code> exists as a presentation step at the very end of a query rather than as a property of a table (Codd, 1970, <em>Communications of the ACM</em>, 13(6), 377–387). A running total is inherently about sequence, so it cannot be computed until a sequence is supplied, and that is precisely what the <code>ORDER BY</code> inside <code>OVER</code> is for. It is not sorting the output; it is manufacturing the order that makes "so far" meaningful. Section three's result, the grand total repeated four times, is what the language does when you ask for an accumulation without saying along what.</p>
+
+  <p>The frame is the second half of the same idea. Once there is an order, the engine still has to be told how much of it each row sees, and the two options differ because they answer to different things: <code>ROWS</code> counts positions and <code>RANGE</code> compares values. Database work on evaluating these functions treats the frame as the central object, because it determines both the answer and how cheaply the answer can be produced in a single ordered pass (Cao, Chan, Li, &amp; Tan, 2012, <em>Proceedings of the VLDB Endowment</em>, 5(11), 1244–1255). That is also why the default exists at all and why it is <code>RANGE</code>: it is the behavior the standard specifies, not an oversight, and it is only surprising if you did not know a choice was being made.</p>
+
+  <p>One note on the cheat sheet below. It is built to be covered and recalled rather than reread, because actively retrieving something does more than fix it in memory, it reorganises what you know in a way that transfers to new problems (Karpicke, 2012, <em>Current Directions in Psychological Science</em>, 21(3), 157–163).</p>
+
+  <h2>Using this on your own project</h2>
+
+  <p>Auditing every window function at once is miserable. Do this instead, in order.</p>
+
+  <ol>
+    <li><strong>Search your SQL for <code>OVER (ORDER BY</code></strong> and check each hit for a frame clause. The ones without are the queue.</li>
+    <li><strong>For each, ask whether the ordering column has repeats.</strong> If it can, add <code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> and compare the before and after.</li>
+    <li><strong>Add a tie-breaker to the ORDER BY</strong> so the result is the same every time it runs, even on an engine that shuffles equal rows.</li>
+    <li><strong>Put the reconciliation in the query</strong>: last running value against the plain total, as two columns you can see.</li>
+    <li><strong>Build the calendar before the frame</strong> on anything periodic, so a gap is a zero row and not an absent one.</li>
+    <li><strong>Move any filter on a windowed column outside</strong>, into a query that reads the named step.</li>
+  </ol>
+
+  <p>If you have paper nearby, one optional sketch is worth five minutes. Draw your rows as a column of boxes and, beside them, draw the bracket you actually want at row four: where does it start, where does it end, and does it include row four's twin if there is one. Then write the frame clause that matches the bracket. Most people find they have been picturing <code>ROWS</code> the whole time.</p>
+
+  <div class="note"><strong>More detail on this, and more like it.</strong> Every how-to sits in one place on the <a href="../">guides index</a>. If you would rather type queries than read about them, the <a href="../../drill/">SQL Drill</a> gives you one runnable query at a time against a real database.</div>
+
+  <h2>The whole thing on one screen</h2>
+
+  <p>This is the retrieval sheet. Cover the right column, work down the left, and say each answer out loud before you check it.</p>
+
+  <div class="scroll"><table>
+    <tr><th>Thing</th><th>What it does</th></tr>
+    <tr><td>The running total</td><td><code>SUM(x) OVER (ORDER BY y ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code></td></tr>
+    <tr><td>What a frame is</td><td>The rows, relative to this one, that the function adds up.</td></tr>
+    <tr><td>No ORDER BY inside OVER</td><td>No sequence, so every row sees the whole partition.</td></tr>
+    <tr><td>That is still useful</td><td><code>SUM(x) OVER ()</code> is the denominator for a share column.</td></tr>
+    <tr><td>Two ORDER BYs</td><td>Inside OVER sets the accumulation. At the end sorts the output.</td></tr>
+    <tr><td>The default frame</td><td><code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>.</td></tr>
+    <tr><td>RANGE</td><td>Compares values. Tied rows share one figure.</td></tr>
+    <tr><td>ROWS</td><td>Counts positions. Each row adds only itself.</td></tr>
+    <tr><td>Which to use</td><td>ROWS for a cumulative report. RANGE when ties belong together.</td></tr>
+    <tr><td>Why nobody notices</td><td>On a unique ordering column they are identical.</td></tr>
+    <tr><td><code>PARTITION BY</code></td><td>Restarts the accumulation per group. Keeps every row.</td></tr>
+    <tr><td>Against GROUP BY</td><td>GROUP BY collapses rows; PARTITION BY adds a column.</td></tr>
+    <tr><td>Moving average</td><td><code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code>.</td></tr>
+    <tr><td>Short frames at the start</td><td>The first rows average fewer values. Suppress or label them.</td></tr>
+    <tr><td>Remaining balance</td><td><code>ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING</code>.</td></tr>
+    <tr><td>The check</td><td>Last running value equals the plain total. Share ends at 100.0.</td></tr>
+    <tr><td>Filtering the result</td><td>Not in WHERE. Wrap it in a CTE and filter outside.</td></tr>
+  </table></div>
+
+  <div class="note"><strong>The one habit to keep.</strong> Put the last running value and the plain total side by side in the query itself. Every failure on this page, a wrong frame, a wrong partition, a join that multiplied rows, a filter that removed them, shows up as those two numbers disagreeing, and nothing else on a cumulative report does. If a window function misbehaves in a way this page does not cover, there is a general <a href="../technical-tenacity/">diagnosis loop for being stuck</a>.</div>
+
+  <p>One last thought, and I would genuinely like other people's answers. Mine was a cumulative bookings report ordered by deal value rather than by date, which nobody questioned for a quarter because the last number was always right. What has a window frame quietly done in something you own?</p>
+
+  <h2>References</h2>
+  <ul class="refs">
+    <li>Codd, E. F. (1970). A relational model of data for large shared data banks. <em>Communications of the ACM</em>, 13(6), 377–387.</li>
+    <li>Cao, Y., Chan, C.-Y., Li, J., &amp; Tan, K.-L. (2012). Optimization of analytic window functions. <em>Proceedings of the VLDB Endowment</em>, 5(11), 1244–1255.</li>
+    <li>Karpicke, J. D. (2012). Retrieval-based learning: Active retrieval promotes meaningful learning. <em>Current Directions in Psychological Science</em>, 21(3), 157–163.</li>
+  </ul>
+  <p class="refs-check"><a href="https://michaelnocito.github.io/references/by-guide/#sql-running-total">Check these sources: open each one with a working link</a></p>
+
+  <div class="book">
+    <strong>The running total resets in the wrong place and the order looks fine.</strong>
+    <p><em>SQL for Analysts</em> is 458 pages, window frames read one clause at a time, so a running total counts what you meant it to.</p>
+    <a class="booklink" href="https://michaelnocito.gumroad.com/l/sql-for-analysts?utm_source=analyst-prep-kit&utm_medium=guide&utm_campaign=sql-for-analysts" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','guide_book_click',{kit:'guide-sql-running-total'})">Download the free guide here &rarr;</a>
+  </div>
+  <div class="card pad practice"><span class="eyebrow">Practice</span><h2>Practice frames on data with ties in it.</h2><p>The <a href="../../sql/">SQL Kit</a> has short lessons where you write real queries against practice tables in your browser and get instant feedback. Nothing to install, no account needed.</p></div>
+  <details class="card more"><summary class="rowbtn press"><span class="rowtext"><span>Related guides and kits</span><small>14 links</small></span><span class="chev" aria-hidden="true">›</span></summary><ul class="rel"><li><a href="../sql-window-functions/">Window Functions</a></li><li><a href="../sql-dates/">SQL Date Functions</a></li><li><a href="../sql-ctes/#sql-subqueries">Subquery vs CTE</a></li><li><a href="../sql-ctes/">SQL CTEs</a></li><li><a href="../sql-month-over-month/">Month-over-Month in SQL</a></li><li><a href="../sql-group-by-having/">GROUP BY and HAVING</a></li><li><a href="../sql-null/">NULL in SQL</a></li><li><a href="../sql-joins/">SQL JOINs</a></li><li><a href="../sql-foundations/">SQL Foundations</a></li><li><a href="../../sql/">SQL Kit</a></li><li><a href="../excel-month-over-month/">Month-over-Month in Excel</a></li><li><a href="../pandas-groupby/">pandas groupby</a></li><li><a href="../defining-metrics/">Defining Metrics</a></li><li><a href="../technical-tenacity/">Technical Tenacity</a></li></ul></details>
+</main>
+<div data-site-footer></div>
+<div class="dock"><a class="go" href="../../sql/">Open the SQL Kit</a></div>
+</div>
+<script>window.SITE_NAV = {crumb:['Guides','../','Running Total in SQL']};</script>
+<script>
+/* site-standards v01 (2026-11-30): breadcrumb, site footer with Privacy choices, dock height for scroll padding.
+   Page sets window.SITE_NAV = {crumb:[label, href, current], links:[[label, href], ...], ver:'x'} before this runs. */
+(function () {
+  var HUB = 'https://michaelnocito.github.io/analyst-prep-kit/';
+  var cfg = window.SITE_NAV || {};
+  var open = false;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function gaOff() { try { return localStorage.getItem('gaOptOut') === '1'; } catch (e) { return false; } }
+  var BACK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+  window.siteCrumb = function () {
+    var c = (cfg.crumb || ['Skill by Skill', HUB, document.title]).slice();
+    if (c[2] === '@h1') { var h = document.querySelector('main h1'); c[2] = h ? h.textContent.trim() : 'Guide'; }
+    return '<nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="' + esc(c[1]) + '">' + BACK + esc(c[0]) + '</a></li><li class="sep" aria-hidden="true">/</li><li aria-current="page">' + esc(c[2]) + '</li></ol></nav>';
+  };
+  window.siteFooter = function () {
+    var links = cfg.only ? cfg.links : (cfg.links || []).concat([['All kits', HUB], ['Guides', HUB + 'guides/'], ['About', HUB + 'about.html'], ['Contact', HUB + 'contact.html'], ['Privacy', HUB + 'privacy.html'], ['Terms', HUB + 'terms.html'], ['References', (function (p) { var R = 'https://michaelnocito.github.io/references/', m = p.match(/\/guides\/([^\/]+)\//); if (/\/excel\//.test(p)) return R + 'by-guide/#kit-excel'; if (/\/sql\//.test(p)) return R + 'by-guide/#kit-sql'; if (/\/drill\//.test(p)) return R + 'by-guide/#kit-drill'; return m ? R + 'by-guide/#' + m[1] : R; })(location.pathname)]]);
+    return '<footer class="sitefoot" aria-labelledby="sitefoot-h"><h2 id="sitefoot-h">' + esc(cfg.title || 'Skill by Skill') + '</h2><nav aria-label="Site"><ul>' +
+      links.map(function (l) { return '<li><a href="' + esc(l[1]) + '">' + esc(l[0]) + '</a></li>'; }).join('') +
+      '<li class="wide"><button type="button" data-site="choices" aria-expanded="' + open + '" aria-controls="site-choices">Privacy choices</button></li></ul></nav>' +
+      '<div class="choices" id="site-choices"' + (open ? '' : ' hidden') + '><h3>Privacy choices</h3>' +
+      '<p>This site counts visits with Google Analytics so we can see which lessons help. It never sees your answers. Your progress stays on this device unless you sign in.</p>' +
+      '<button type="button" class="gaswitch" role="switch" data-site="ga" aria-checked="' + !gaOff() + '"><span>Count my visits</span><span class="knob" aria-hidden="true"></span></button>' +
+      '<p class="note">This choice applies on this device to every page of the site, starting with the next page you open. Cookies and ads are covered in the <a href="' + esc(cfg.privacy || HUB + 'privacy.html') + '">privacy policy</a>.</p></div>' +
+      '<p class="legal">Free to use. Names and data are fictional. © 2026 Michael Nocito' + (cfg.ver ? ' · v' + esc(cfg.ver) : '') + '</p>' +
+      '<p class="legal">Content design by Michael Nocito · Drafted with Claude (AI) · ' + '<a href="https://michaelnocito.github.io/analyst-prep-kit/how-this-is-made.html">How this is made</a> · ' + '<a href="mailto:hello.michaelnocito@gmail.com">Report an error</a></p></footer>';
+  };
+  function say(t) { var l = document.getElementById('live'); if (l) l.textContent = t; }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-site]'); if (!b) return;
+    if (b.dataset.site === 'choices') {
+      open = !open; var p = document.getElementById('site-choices'); if (p) p.hidden = !open; b.setAttribute('aria-expanded', String(open));
+    } else if (b.dataset.site === 'ga') {
+      var on = b.getAttribute('aria-checked') !== 'true';
+      try { if (on) localStorage.removeItem('gaOptOut'); else localStorage.setItem('gaOptOut', '1'); } catch (err) {}
+      b.setAttribute('aria-checked', String(on)); say(on ? 'Visits will be counted' : 'Visits will not be counted');
+    }
+  });
+  function dockH() { var d = document.querySelector('.dock'); if (d) document.documentElement.style.setProperty('--dockh', d.offsetHeight + 'px'); }
+  function fill() {
+    document.querySelectorAll('[data-site-crumb]').forEach(function (el) { el.outerHTML = window.siteCrumb(); });
+    document.querySelectorAll('[data-site-footer]').forEach(function (el) { el.outerHTML = window.siteFooter(); });
+  }
+  function scrollers() { document.querySelectorAll('pre').forEach(function (p) { if (p.scrollWidth > p.clientWidth + 1 && !p.hasAttribute('tabindex')) p.tabIndex = 0; }); }
+  function watch() { fill(); dockH(); scrollers(); var d = document.querySelector('.dock'); if (d && window.ResizeObserver) new ResizeObserver(dockH).observe(d); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+})();
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const F=[['aqua','Aqua','#6fd3ee','#1aa3c7','#0f86a8','#fff','#dff3fa','#0a5f78'],['tangerine','Tangerine','#ffc27a','#ff9a2e','#e57d10','#4a2400','#ffefdc','#9a4a00'],['grape','Grape','#c3a4ea','#8b5cc4','#6d3fa8','#fff','#efe6fa','#4d2a80'],['lime','Lime','#b5e58a','#7cc242','#5ea52a','#1f3d0c','#eaf7dc','#2f6b0f'],['strawberry','Strawberry','#f7a0b3','#e44a6c','#c8304f','#fff','#fde6ec','#8f1d36'],['blueberry','Blueberry','#94b8f5','#3f7be0','#2a5fc0','#fff','#e3ecfc','#1d4590'],['black','Black','#5c5c66','#2b2b31','#111114','#fff','#ececef','#18181b'],['slate','Slate','#a3b1bf','#5f6f80','#435160','#fff','#e8edf2','#2f3b48'],['matrix','Matrix','#4dff88','#00c853','#00872f','#001a08','#0b2414','#4dff88']];
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let t={};try{t=JSON.parse(get('candy.theme.v1'))||{}}catch(e){}
+const isM=m=>m==='light'||m==='dark';
+let fl=F.some(f=>f[0]===t.flavor)?t.flavor:'blueberry',cm=isM(t.mode)?t.mode:null;
+let mode=cm||(isM(get('apk-theme'))?get('apk-theme'):(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+const save=()=>put('candy.theme.v1',JSON.stringify(cm?{flavor:fl,mode:cm}:{flavor:fl}));
+function paint(){const f=F.find(x=>x[0]===fl),r=document.documentElement;r.dataset.theme=mode;r.dataset.flavor=fl;['--fa','--fb','--fc','--fink','--fsoft','--fdeep'].forEach((k,i)=>r.style.setProperty(k,f[i+2]));
+$$('.dot').forEach(d=>d.setAttribute('aria-pressed',d.dataset.f===fl));$('.fname').textContent=f[1];$('#lights').textContent=mode==='dark'?'☀':'☾';$('#lights').setAttribute('aria-pressed',mode==='dark')}
+$('#palette').innerHTML=F.map(f=>`<button class="dot" type="button" data-f="${f[0]}" aria-label="${f[1]}"><span style="background:linear-gradient(160deg,${f[2]},${f[3]})"></span></button>`).join('')+'<span class="fname"></span><button class="xbtn" type="button" id="lights" aria-label="Dark mode"></button>';
+$('#pal').onclick=()=>{const p=$('#palette');p.hidden=!p.hidden;$('#pal').setAttribute('aria-expanded',!p.hidden)};
+$('#palette').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lights'){mode=cm=mode==='dark'?'light':'dark';put('apk-theme',mode)}else fl=b.dataset.f;save();paint();const l=$('#live');if(l)l.textContent=b.id==='lights'?(mode==='dark'?'Dark mode on':'Dark mode off'):F.find(x=>x[0]===fl)[1]};
+paint();
+$$('.copy').forEach(b=>b.onclick=()=>{const c=b.nextElementSibling,txt=c.textContent;const fail=()=>{const s=getSelection(),r=document.createRange();r.selectNodeContents(c);s.removeAllRanges();s.addRange(r);b.textContent='Selected'};
+try{navigator.clipboard.writeText(txt).then(()=>b.textContent='Copied',fail)}catch(e){fail()}setTimeout(()=>b.textContent='Copy',2000)});
+function scrollers(){$$('.scroll,.figure,pre').forEach(p=>{if(p.scrollWidth>p.clientWidth&&!p.hasAttribute('tabindex')){p.tabIndex=0;p.setAttribute('role','region');p.setAttribute('aria-label',p.tagName==='PRE'?'Code, scrolls sideways':p.classList.contains('figure')?'Figure, scrolls sideways':'Table, scrolls sideways')}})}
+scrollers();addEventListener('resize',scrollers);addEventListener('load',scrollers);if(document.fonts)document.fonts.ready.then(scrollers);
+function hash(){if(!location.hash)return;let el=null;try{el=document.querySelector(location.hash)}catch(e){}if(!el)return;const d=el.closest('details');if(d&&!d.open){d.open=true;el.scrollIntoView()}}
+addEventListener('hashchange',hash);hash();
+})();
+/* candy color tip v1: shown under the open palette until the visitor taps Got it or picks a color/mode. Shared key candy.hint.v1 = "1". */
+(function(){
+  var K='candy.hint.v1',h=document.getElementById('palhint');if(!h)return;
+  var pid=h.getAttribute('data-for')||'palette',seen=false;
+  try{seen=localStorage.getItem(K)==='1'}catch(e){}
+  function sync(){var p=document.getElementById(pid),show=!seen&&!!p&&!p.hidden&&p.offsetParent!==null;
+    if(p&&p.nextElementSibling!==h)p.after(h);if(h.hidden===show)h.hidden=!show}
+  function done(){if(seen)return;seen=true;try{localStorage.setItem(K,'1')}catch(e){}sync()}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&(h.contains(b)||b.closest('#'+pid)))done()},true);
+  if(window.MutationObserver)new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});
+  sync();
+})();
+</script>
+<script>/* guide quick check v1 */(()=>{document.querySelectorAll(".opts").forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));o.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const ok=b.dataset.ok==="1";k.forEach(x=>x.classList.remove("right","wrong"));b.classList.add(ok?"right":"wrong");const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?"Correct. "+w.dataset.why:"Not quite. Reread this step and try again."}})})();</script>
+</body>
+</html>
