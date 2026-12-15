@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- guides/sql-joins/index.html · v2.0 (2026-11-27): Candy design, 7 steps, practice data, accuracy fixes; SQL run in SQLite 3.53.1. -->
+<!-- GA owner opt-out: load any page with ?ga=off to stop being counted, ?ga=on to undo. -->
+<script>
+  (function () {
+    var localHost = location.protocol === 'file:' ||
+      /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
+      /^(192\.168\.|10\.)/.test(location.hostname);
+    var optedOut = false;
+    try {
+      var p = new URLSearchParams(location.search).get('ga');
+      if (p === 'off') localStorage.setItem('gaOptOut', '1');
+      else if (p === 'on') localStorage.removeItem('gaOptOut');
+      optedOut = localStorage.getItem('gaOptOut') === '1';
+    } catch (e) {}
+    if (localHost || optedOut) window['ga-disable-G-6C09BL3WH1'] = true;
+  })();
+</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6C09BL3WH1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+    gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'] });
+  gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']});
+  gtag('config', 'G-6C09BL3WH1', { send_page_view: false });
+</script>
+<script defer src="../../assets/ga-guard_v01.js"></script>
+<!-- Google AdSense (Auto ads). Overlay formats (anchor, side rail, vignette)
+     and Ad intents are switched OFF in the AdSense dashboard on purpose. -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7244244607936879"
+     crossorigin="anonymous"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SQL JOINs: How to Join Two Tables Without Losing or Doubling Rows — Skill by Skill</title>
+<meta name="description" content="SQL joins explained with small tables you can run: what each join type keeps, why rows disappear or double, the counts that catch it, and how to fix a total that is too high.">
+<link rel="canonical" href="https://michaelnocito.github.io/analyst-prep-kit/guides/sql-joins/">
+<meta property="og:title" content="SQL JOINs: How to Join Two Tables Without Losing or Doubling Rows">
+<meta property="og:description" content="A join can silently drop rows or silently multiply them, and both look like a query that worked. Here is every join type, both failures, and the two counts that catch them.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-joins.png">
+<meta property="og:url" content="https://michaelnocito.github.io/analyst-prep-kit/guides/sql-joins/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-joins.png">
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Nunito:wght@600;700;800&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--fa:#94b8f5;--fb:#3f7be0;--fc:#2a5fc0;--fink:#fff;--fsoft:#e3ecfc;--fdeep:#1d4590;--bg:#fff;--card:#fff;--ink:#203040;--muted:#5a6b7a;--line:#d7e3ea;--sep:#eef3f6;--chipbg:#eef5f8;--tile:var(--fsoft);--tdeep:var(--fdeep);--warm:#fff3dc;--warm-ink:#8a5a00;--code:#f3f8fb;--shadow:0 2px 8px rgba(20,50,80,.08);--round:"Varela Round","Nunito",system-ui,sans-serif;--sans:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Cousine",ui-monospace,Consolas,monospace;color-scheme:light}
+html[data-theme="dark"]{--bg:#16182a;--card:#222540;--ink:#f1f3fb;--muted:#aab0c8;--line:#353a5e;--sep:#2d3152;--chipbg:#2b2f50;--tile:color-mix(in srgb,var(--fb) 22%,#222540);--tdeep:var(--fa);--warm:#3a3020;--warm-ink:#ffd27a;--code:#1b1e36;--shadow:0 2px 8px rgba(0,0,0,.3);color-scheme:dark}
+html[data-theme="dark"][data-flavor="black"]{--tdeep:#e4e4e8;--tile:#2c2c33}html[data-theme="dark"][data-flavor="slate"]{--tdeep:#c9d4df}
+html[data-flavor="matrix"]{--bg:#020a04;--card:#07140b;--ink:#b8ffcc;--muted:#5fd98a;--line:#14542a;--sep:#0c2e17;--chipbg:#0b2414;--tile:#0b2414;--tdeep:#4dff88;--warm:#0b2414;--warm-ink:#7dffa6;--code:#03100a;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--bg);scroll-padding:12px 0 110px}body{margin:0;color:var(--ink);font:600 16px/1.55 var(--sans);background:linear-gradient(var(--tile),var(--bg) 260px) no-repeat;background-color:var(--bg);-webkit-text-size-adjust:100%}
+a{color:var(--tdeep)}button{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--fb);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}.brand{flex:1;font:20px var(--round);color:var(--tdeep)}
+.pill{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 2px 6px rgba(20,50,80,.1)}
+.xbtn{width:36px;height:36px;border:0;border-radius:50%;background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(20,50,80,.1);cursor:pointer}
+.palette{display:flex;align-items:center;flex-wrap:wrap;margin:0 16px 4px;padding:6px 10px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.dot{width:26px;height:32px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}.dot span{width:16px;height:16px;border-radius:50%}.dot[aria-pressed="true"] span{outline:2px solid var(--tdeep);outline-offset:2px}.fname{flex:1;margin-left:6px;font-size:13px;color:var(--muted)}
+main{flex:1;padding:6px 16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--round);font-weight:400;line-height:1.2}h1{font-size:28px;margin:0}h2{font-size:20px;margin:8px 0 0}h3{font-size:17px;margin:6px 0 0}p{margin:0}ul,ol{margin:0;padding-left:20px}li{margin:3px 0}
+.intro{display:flex;gap:12px;align-items:flex-start}.intro>div:first-child{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.spot{width:64px;height:64px;flex:none;border-radius:18px;background:var(--tile);display:flex;align-items:center;justify-content:center}
+.eyebrow{font-size:12px;font-weight:800;color:var(--tdeep)}.meta{font-size:13px;color:var(--muted)}.label{font-size:12px;font-weight:800;color:var(--muted)}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow)}.pad{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.raised{box-shadow:0 4px 0 color-mix(in srgb,var(--fb) 28%,var(--line)),0 3px 12px rgba(20,50,80,.1)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--tile);border-radius:14px;padding:10px}.stat b{display:block;font:400 21px var(--round);color:var(--tdeep)}.stat span{font-size:11px;font-weight:800;color:var(--muted)}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+.rowbtn{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 14px;border-radius:18px}.press:active{transform:translateY(3px)}
+.rowicon{width:38px;height:38px;flex:none;border-radius:12px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);display:flex;align-items:center;justify-content:center;font:18px var(--round)}
+.rowtext{flex:1;display:flex;flex-direction:column;min-width:0;font-weight:800;font-size:15px}.rowtext small{font-size:12px;color:var(--muted);font-weight:700}
+.chev{font-size:24px;color:var(--muted)}details[open]>summary .chev{transform:rotate(90deg)}
+.rowbody{padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+code{font-family:var(--mono);font-size:.9em;background:var(--code);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+.codebox{background:var(--code);border-radius:12px;min-width:0}.copy{float:right;margin:6px;border:0;border-radius:999px;background:var(--card);font-size:12px;font-weight:800;padding:5px 12px;cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;clear:both}pre code{padding:0;background:none;font-size:13px;overflow-wrap:normal}
+.warmnote{padding:10px 12px;border-radius:12px;background:var(--warm);color:var(--warm-ink);font-size:14px}
+.check{border-top:2px solid var(--sep);padding-top:10px;display:flex;flex-direction:column;gap:8px}.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:11px 14px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;font-weight:700}
+.opt.right{border-color:#7cc242;background:#e4f5d3;color:#203040}.opt.wrong{border-color:#e44a6c;background:#fde6ec;color:#203040}.why{font-size:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--sep);vertical-align:top}th{font-size:12px;color:var(--muted)}
+.guidefoot{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:8px;text-align:center}
+.dock{position:sticky;bottom:0;z-index:5;display:flex;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 18px rgba(20,50,80,.1);padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+.go{flex:1;min-height:54px;border:0;border-radius:999px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);font-weight:800;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 18px;text-align:center}
+/* candy color tip v1: first-visit callout under the open palette strip */
+.palhint{position:relative;display:flex;align-items:center;gap:10px;margin:8px 16px 6px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--warm);color:var(--warm-ink);font-size:13px;font-weight:700;line-height:1.35}
+.palhint::before{content:"";position:absolute;top:-5px;left:24px;width:12px;height:12px;background:var(--warm);transform:rotate(45deg);border-radius:2px}
+.palhint>span{flex:1;min-width:0;position:relative}
+.palhint button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,80,.12);position:relative}
+    /* site-standards v01 (2026-11-30): skip link, breadcrumb, site footer, privacy choices, dock scroll padding */
+    html{scroll-padding-bottom:calc(var(--dockh,96px) + 16px)}
+    .skip{position:absolute;left:12px;top:-80px;z-index:50;padding:10px 16px;border-radius:999px;background:var(--card);color:var(--tdeep);font-weight:800;box-shadow:var(--shadow);text-decoration:none}
+    .skip:focus{position:static;display:inline-block;margin:8px 16px 0}
+    main:focus{outline:none}
+    .top:has(>.crumb){flex-wrap:wrap;row-gap:0}
+    .crumb{flex-basis:100%;margin:-8px 0 -6px}
+    .crumb ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:800;flex-wrap:wrap}
+    .crumb a{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--tdeep);text-decoration:none}
+    .crumb a:hover{text-decoration:underline}
+    .crumb [aria-current]{color:var(--muted)}
+    .crumb .sep{color:var(--muted)}
+    .sitefoot{margin-top:6px;padding:14px 4px 4px;border-top:1px solid var(--line)}
+    .sitefoot h2{margin:0 0 4px;font-family:var(--sans);font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+    .sitefoot ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px}
+    .sitefoot li a,.sitefoot li button{display:flex;align-items:center;min-height:44px;width:100%;padding:0 4px;border:0;background:none;color:var(--tdeep);font:inherit;font-weight:800;font-size:14px;text-align:left;text-decoration:none;cursor:pointer}
+    .sitefoot li a:hover,.sitefoot li button:hover{text-decoration:underline}
+    .sitefoot .wide{grid-column:1/-1}
+    .sitefoot .legal{margin:8px 4px 0;font-size:12px;color:var(--muted)}.sitefoot .legal a{display:inline-flex;align-items:center;min-height:24px}
+    .choices{margin:6px 0 4px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+    .choices h3{margin:0;font-family:var(--round);font-weight:400;font-size:20px}
+    .choices p{margin:0;font-size:14px}
+    .choices .note{color:var(--muted)}
+    .gaswitch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;width:100%;padding:8px 12px;border:0;border-radius:14px;background:var(--tile);color:var(--ink);font:inherit;font-weight:800;text-align:left;cursor:pointer}
+    .gaswitch .knob{width:46px;height:28px;flex:none;border-radius:999px;background:var(--pe);position:relative}
+    .gaswitch .knob::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+    .gaswitch[aria-checked="true"] .knob{background:var(--fb)}
+    .gaswitch[aria-checked="true"] .knob::after{left:21px}
+    @media (max-width:340px){.sitefoot ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:560px) and (max-height:700px){.crumb{margin:-12px 0 -8px}.crumb a{min-height:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}[hidden]{display:none!important}
+:root{--accent:var(--tdeep)}.top{padding-top:calc(14px + env(safe-area-inset-top))}
+td code{white-space:nowrap;overflow-wrap:normal;font-size:12.5px;padding:0;background:none}
+html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fb)"]{fill:#8a8a95}html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fa)"]{fill:#c4c4cc}
+td.n,th.n{text-align:right;white-space:nowrap}pre code{white-space:pre}
+.diagram{display:block;width:100%;height:auto;font-family:var(--sans)}
+/* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
+/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}</style>
+<!-- SEO:JSONLD:START -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "SQL JOINs: How to Join Two Tables Without Losing or Doubling Rows",
+  "description": "SQL joins explained with small tables you can run: what each join type keeps, why rows disappear or double, the counts that catch it, and how to fix a total that is too high.",
+  "url": "https://michaelnocito.github.io/analyst-prep-kit/guides/sql-joins/",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://michaelnocito.github.io/analyst-prep-kit/guides/sql-joins/"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Michael Nocito",
+    "url": "https://michaelnocito.github.io"
+  },
+  "publisher": {"@type": "Organization", "name": "Skill by Skill", "url": "https://michaelnocito.github.io/analyst-prep-kit/"},
+  "inLanguage": "en",
+  "datePublished": "2026-07-24",
+  "dateModified": "2026-11-27",
+  "image": "https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-joins.png"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Skill by Skill",
+      "item": "https://michaelnocito.github.io/analyst-prep-kit/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guides",
+      "item": "https://michaelnocito.github.io/analyst-prep-kit/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "SQL JOINs: How to Join Two Tables Without Losing or Doubling Rows",
+      "item": "https://michaelnocito.github.io/analyst-prep-kit/guides/sql-joins/"
+    }
+  ]
+}
+</script>
+<!-- SEO:JSONLD:END -->
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a><div class="app">
+<header class="top"><div data-site-crumb></div><span class="brand">Skill by Skill</span><button class="xbtn" id="pal" aria-label="Colors" aria-expanded="true" aria-controls="palette"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.200 0 1.800-.8 1.800-1.700 0-1.200-1-1.600-1-2.600 0-1 .800-1.700 1.900-1.700H17a4 4 0 0 0 4-4C21 6.600 17 3 12 3z"/><circle cx="7.500" cy="11" r="1.200"/><circle cx="10.500" cy="7" r="1.200"/><circle cx="15" cy="7.500" r="1.200"/></svg></button></header>
+<div class="palette" id="palette" role="group" aria-label="Colors and light mode"></div>
+<div class="palhint" id="palhint" data-for="palette" role="note" hidden><span><b>New here?</b> Tap a color to make it yours. It follows you to every page.</span><button type="button" aria-label="Got it, hide the color tip">Got it</button></div>
+<main id="main" tabindex="-1">
+<div class="intro"><div><span class="eyebrow">Guide · SQL joins</span><h1>SQL JOINs: How to Join Two Tables Without Losing or Doubling Rows</h1><p class="meta">Content design by <a href="../../about.html" rel="author">Michael Nocito</a> &middot; Drafted with Claude (AI) · Updated <time datetime="2026-11-27">November 27, 2026</time></p></div><span class="spot" aria-hidden="true"><svg width="52" height="52" viewBox="0 0 64 64"><rect x="4" y="14" width="22" height="34" rx="4" fill="var(--fa)"/><rect x="38" y="14" width="22" height="34" rx="4" fill="var(--fa)"/><rect x="4" y="14" width="22" height="8" rx="3" fill="var(--fb)"/><rect x="38" y="14" width="22" height="8" rx="3" fill="var(--fb)"/><path d="M26 33h12" stroke="var(--fb)" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="33" r="4" fill="var(--fb)"/><circle cx="38" cy="33" r="4" fill="var(--fb)"/></svg></span></div>
+<p>A join can drop rows or repeat them without an error. Learn what each join keeps, then count to check it.</p><div class="warmnote"><b>The habit:</b> count rows and distinct keys before and after every join.</div><div class="card pad"><span class="eyebrow">One inner join, drawn</span><svg class="diagram" viewBox="0 0 320 228" role="img" aria-labelledby="joinTitle joinDesc" xmlns="http://www.w3.org/2000/svg"><title id="joinTitle">What an inner join does to the practice rows</title><desc id="joinDesc">Three games and five reviews. Box Puzzle, game 10, matches one review of 900 hours. Cave Crawl, game 20, matches three reviews of 174, 96 and 310 hours. Quiet Days, game 30, matches none. The review for game 99, 5 hours, matches no game. The inner join result has four rows: one for Box Puzzle and three for Cave Crawl.</desc><g font-size="11.5" font-weight="700" fill="currentColor" style="fill:var(--ink)"><text x="2" y="14">games: 3</text><text x="122" y="14">reviews: 5</text><text x="214" y="14">result: 4</text><g fill="none" stroke="var(--fb)" stroke-width="1.5"><path d="M100 37L122 37"/><path d="M100 101L122 69M100 101L122 101M100 101L122 133"/></g><path d="M100 197H117" fill="none" stroke="var(--warm-ink)" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M122 165H105" fill="none" stroke="var(--warm-ink)" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M107 193l7 8m0-8l-7 8M97 161l7 8m0-8l-7 8" stroke="var(--warm-ink)" stroke-width="1.8" fill="none"/><rect x="2" y="24" width="98" height="26" rx="7" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/><text x="9" y="41">10 Box Puzzle</text><rect x="2" y="88" width="98" height="26" rx="7" fill="var(--card)" stroke="var(--fb)" stroke-width="1.5"/><text x="9" y="105">20 Cave Crawl</text><rect x="2" y="184" width="98" height="26" rx="7" fill="var(--card)" stroke="var(--warm-ink)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="9" y="201">30 Quiet Days</text><rect x="122" y="24" width="70" height="26" rx="7" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/><text x="129" y="41">10 · 900h</text><rect x="122" y="56" width="70" height="26" rx="7" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/><text x="129" y="73">20 · 174h</text><rect x="122" y="88" width="70" height="26" rx="7" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/><text x="129" y="105">20 · 96h</text><rect x="122" y="120" width="70" height="26" rx="7" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/><text x="129" y="137">20 · 310h</text><rect x="122" y="152" width="70" height="26" rx="7" fill="var(--card)" stroke="var(--warm-ink)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="129" y="169">99 · 5h</text><rect x="214" y="24" width="104" height="26" rx="7" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/><text x="221" y="41">Box Puzzle 900</text><rect x="214" y="56" width="104" height="26" rx="7" fill="var(--card)" stroke="var(--fb)" stroke-width="1.5"/><text x="221" y="73">Cave Crawl 174</text><rect x="214" y="88" width="104" height="26" rx="7" fill="var(--card)" stroke="var(--fb)" stroke-width="1.5"/><text x="221" y="105">Cave Crawl 96</text><rect x="214" y="120" width="104" height="26" rx="7" fill="var(--card)" stroke="var(--fb)" stroke-width="1.5"/><text x="221" y="137">Cave Crawl 310</text></g></svg><p><b>Multiplied:</b> Cave Crawl matches three reviews, so it takes three rows.</p><p><b>Dropped:</b> Quiet Days and the review for game 99 have no match (✕).</p><p class="meta">The result has 4 rows. The tables had 3 and 5.</p></div><div class="card pad" id="practice-data"><span class="eyebrow">Practice data · made-up games and reviews</span><p><b>Run this first, once.</b> Use an empty SQLite database (<a href="../set-up-a-sql-database/">set one up</a>). Then run the other boxes in the same database.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>CREATE TABLE games (AppID INTEGER, name TEXT, price REAL);
+INSERT INTO games VALUES
+(10,'Box Puzzle',3.0),
+(20,'Cave Crawl',7.0),
+(30,'Quiet Days',5.0);
+
+CREATE TABLE reviews (review_id INTEGER, app_id INTEGER,
+  hours INTEGER, is_recommended TEXT);
+INSERT INTO reviews VALUES
+(1,10,900,'true'),
+(2,20,174,'true'),
+(3,20,96,'false'),
+(4,20,310,'true'),
+(5,99,5,'false');</code></pre></div><div class="scroll"><table><tr><th>Table</th><th>Rows</th><th>One row means</th></tr><tr><td><code>games</code></td><td>3</td><td>One game</td></tr><tr><td><code>reviews</code></td><td>5</td><td>One review</td></tr></table></div><p class="meta">Results shown come from SQLite 3.53.1.</p></div><h2>The steps</h2><details class="card step raised" id="pair-rule"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">1</span><span class="rowtext"><span>What a join does</span><small>One output row per matching pair</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Picture the database taking each row on the left and finding every row on the right that meets the <code>ON</code> condition. Each matching pair becomes one output row. (The engine may do the work in another order. The result is the same.)</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT g.name, r.hours
+FROM games AS g
+JOIN reviews AS r ON g.AppID = r.app_id
+ORDER BY r.review_id;</code></pre></div><script type="application/json" data-guide-steps="pair-rule">{"v":1,"title":"an inner join, pair by pair","f":"SELECT g.name, r.hours\nFROM games AS g\nJOIN reviews AS r ON g.AppID = r.app_id\nORDER BY r.review_id;","grids":{"games":{"label":"games","grid":[["AppID","name"],["10","Box Puzzle"],["20","Cave Crawl"],["30","Quiet Days"]],"num":[1]},"reviews":{"label":"reviews","grid":[["review_id","app_id","hours"],["1","10","900"],["2","20","174"],["3","20","96"],["4","20","310"],["5","99","5"]],"num":[1,2,3]},"result":{"label":"result","grid":[["name","hours"],["Box Puzzle","900"],["Cave Crawl","174"],["Cave Crawl","96"],["Cave Crawl","310"]],"num":[2]}},"steps":[{"cap":"Two tables go in: games has 3 rows and reviews has 5.","fx":[[23,38],[39,56]],"upto":{"result":0},"chip":"3 games, 5 reviews"},{"cap":"Take Box Puzzle, game 10. The `ON` condition looks for reviews whose app_id is 10.","fx":[[57,78]],"upto":{"result":0},"hl":[{"t":"games","rows":[2],"cls":"wr"},{"t":"reviews","cols":[2],"cls":"wr"}],"chip":"Looking for 10"},{"cap":"One review matches, so one output row: Box Puzzle, 900 hours.","fx":[[0,22]],"upto":{"result":1},"hl":[{"t":"games","rows":[2],"cls":"wh"},{"t":"reviews","rows":[2],"cls":"wh"},{"t":"result","rows":[2],"cls":"wa"}],"chip":"1 row"},{"cap":"Cave Crawl, game 20, matches three reviews. Each matching pair becomes its own row.","fx":[[57,78]],"upto":{"result":4},"hl":[{"t":"games","rows":[3],"cls":"wh"},{"t":"reviews","rows":[3,4,5],"cls":"wh"},{"t":"result","rows":[3,4,5],"cls":"wa"}],"chip":"3 rows"},{"cap":"Quiet Days, game 30, has no review. An inner join drops it, with no error.","upto":{"result":4},"hl":[{"t":"games","rows":[4],"cls":"wm"}],"chip":"Dropped"},{"cap":"The review for game 99 has no game, so it is dropped too.","upto":{"result":4},"hl":[{"t":"reviews","rows":[6],"cls":"wm"}],"chip":"Dropped"},{"cap":"The result has 4 rows: Box Puzzle once and Cave Crawl three times. The tables had 3 and 5.","fx":[[0,22]],"show":["result"],"chip":"4 rows","final":true}]}</script><div class="scroll"><table><tr><th>name</th><th>hours</th></tr><tr><td>Box Puzzle</td><td>900</td></tr><tr><td>Cave Crawl</td><td>174</td></tr><tr><td>Cave Crawl</td><td>96</td></tr><tr><td>Cave Crawl</td><td>310</td></tr></table></div><ul><li><b>No match:</b> Quiet Days produces no row in this inner join.</li><li><b>Three matches:</b> Cave Crawl produces three rows, and its game columns repeat on each.</li></ul><p><code>games AS g</code> gives a table a short name, so <code>g.name</code> means the name column of <code>games</code>. <a href="../sql-aliasing/">SQL aliases</a> covers the habit.</p><h3>Grain: what one row means</h3><p><code>games</code> has one row per game. <code>reviews</code> has one row per review. This join has one row per matched review, so a game value such as <code>price</code> can appear many times.</p><div class="warmnote"><b>Say the grain of the result before you add anything up.</b></div><div class="check"><span class="eyebrow">Quick check</span><p><b>A left row finds three matches. How many output rows does it make?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Three</button><button type="button" class="opt" data-ok="0">One, with three values</button><button type="button" class="opt" data-ok="0">None until grouped</button></div><p class="why" role="status" hidden data-why="Each matching pair is its own row. Grouping is a separate step you write."></p></div></div></details><details class="card step raised" id="join-types"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">2</span><span class="rowtext"><span>Join types</span><small>What happens to rows with no partner</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>The pair rule applies to joins with a condition. The types differ in which unmatched rows they keep.</p><div class="scroll"><table><tr><th>Join</th><th>Keeps</th><th>Use it when</th></tr><tr><td><code>INNER</code></td><td>Matched pairs only</td><td>A row with no partner is not part of the question</td></tr><tr><td><code>LEFT</code></td><td>Matches, plus unmatched left rows</td><td>You must keep your starting list</td></tr><tr><td><code>RIGHT</code></td><td>Matches, plus unmatched right rows</td><td>Often rewritten as a left join with tables swapped</td></tr><tr><td><code>FULL OUTER</code></td><td>Matches, plus unmatched rows from both</td><td>Comparing two lists that should agree</td></tr><tr><td><code>CROSS</code></td><td>Every left row with every right row</td><td>Building a full grid on purpose</td></tr></table></div><p>Where a side has no partner, its columns come back <code>NULL</code> (empty).</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT 'inner' AS join_type, COUNT(*) AS row_count
+FROM games g JOIN reviews r ON g.AppID = r.app_id
+UNION ALL
+SELECT 'left', COUNT(*)
+FROM games g LEFT JOIN reviews r ON g.AppID = r.app_id
+UNION ALL
+SELECT 'right', COUNT(*)
+FROM games g RIGHT JOIN reviews r ON g.AppID = r.app_id
+UNION ALL
+SELECT 'full', COUNT(*)
+FROM games g FULL OUTER JOIN reviews r ON g.AppID = r.app_id
+UNION ALL
+SELECT 'cross', COUNT(*)
+FROM games CROSS JOIN reviews;</code></pre></div><div class="scroll"><table><tr><th>join_type</th><th>row_count</th><th>Why</th></tr><tr><td>inner</td><td>4</td><td>4 matched pairs</td></tr><tr><td>left</td><td>5</td><td>4 pairs + Quiet Days</td></tr><tr><td>right</td><td>5</td><td>4 pairs + review for game 99</td></tr><tr><td>full</td><td>6</td><td>4 pairs + both leftovers</td></tr><tr><td>cross</td><td>15</td><td>3 games × 5 reviews</td></tr></table></div><div class="warmnote">SQLite needs version 3.39 or later for <code>RIGHT</code> and <code>FULL OUTER JOIN</code>. MySQL 8.0 has no <code>FULL OUTER JOIN</code>.</div><h3>Self join: one table, two names</h3><p>A self join is not a keyword. It joins a table to itself, here to find each person&rsquo;s manager.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH staff(staff_id, name, manager_id) AS (
+  VALUES (1,'Rosa',NULL), (2,'Dev',1), (3,'Mei',1)
+)
+SELECT e.name AS employee, m.name AS manager
+FROM staff AS e
+LEFT JOIN staff AS m ON e.manager_id = m.staff_id
+ORDER BY e.staff_id;</code></pre></div><div class="scroll"><table><tr><th>employee</th><th>manager</th></tr><tr><td>Rosa</td><td>NULL</td></tr><tr><td>Dev</td><td>Rosa</td></tr><tr><td>Mei</td><td>Rosa</td></tr></table></div><h3>Syntax you will see</h3><ul><li>Plain <code>JOIN</code> means <code>INNER JOIN</code> in the common databases.</li><li><code>LEFT OUTER JOIN</code> is the same as <code>LEFT JOIN</code>.</li><li><code>ON</code> states the match. <code>USING (app_id)</code> is shorthand when both tables use that column name.</li><li>Leave out <code>ON</code> and SQLite and MySQL pair every row with every row. PostgreSQL raises an error.</li><li>A match on something other than equals, such as a date inside a range, is a non-equi join. It can multiply rows too.</li></ul><div class="check"><span class="eyebrow">Quick check</span><p><b>Which join keeps every game, reviewed or not, with games on the left?</b></p><div class="opts"><button type="button" class="opt" data-ok="1"><code>LEFT JOIN</code></button><button type="button" class="opt" data-ok="0"><code>JOIN</code> alone</button><button type="button" class="opt" data-ok="0"><code>INNER JOIN</code></button></div><p class="why" role="status" hidden data-why="LEFT JOIN keeps every left row. A plain JOIN is an inner join."></p></div></div></details><details class="card step raised" id="silent-delete"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">3</span><span class="rowtext"><span>Rows that disappear</span><small>Count what went in and what came out</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>An inner join leaves out rows with no match. It raises no error. First count the games that have at least one review.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(DISTINCT g.AppID) AS games_with_reviews
+FROM games AS g
+JOIN reviews AS r ON g.AppID = r.app_id;</code></pre></div><div class="scroll"><table><tr><th>games_with_reviews</th></tr><tr><td>2</td></tr></table></div><h3>The check</h3><p>Compare rows in with distinct keys out. This works when <code>AppID</code> is filled in and unique in <code>games</code>.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) AS rows_in FROM games;
+
+SELECT COUNT(DISTINCT g.AppID) AS keys_out
+FROM games AS g
+JOIN reviews AS r ON g.AppID = r.app_id;</code></pre></div><div class="scroll"><table><tr><th>rows_in</th><th>keys_out</th><th>Match rate</th></tr><tr><td>3</td><td>2</td><td>2 of 3 games (67%)</td></tr></table></div><p>If <code>keys_out</code> is smaller, decide: is the drop correct, or do you need a <code>LEFT JOIN</code>? Write the match rate beside the result.</p><h3>The anti-join: list what found nothing</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT g.name, g.price
+FROM games AS g
+LEFT JOIN reviews AS r ON g.AppID = r.app_id
+WHERE r.app_id IS NULL;</code></pre></div><script type="application/json" data-guide-steps="silent-delete">{"v":1,"title":"the anti-join, finding what matched nothing","f":"SELECT g.name, g.price\nFROM games AS g\nLEFT JOIN reviews AS r ON g.AppID = r.app_id\nWHERE r.app_id IS NULL;","grids":{"joined":{"label":"after the LEFT JOIN","grid":[["name","price","app_id"],["Box Puzzle","3.0","10"],["Cave Crawl","7.0","20"],["Cave Crawl","7.0","20"],["Cave Crawl","7.0","20"],["Quiet Days","5.0",null]],"num":[2,3]},"result":{"label":"result","grid":[["name","price"],["Quiet Days","5.0"]],"num":[2]}},"steps":[{"cap":"A `LEFT JOIN` keeps every game. Matched games bring their review's app_id along.","fx":[[39,83]],"upto":{"result":0},"hl":[{"t":"joined","rows":[2,3,4,5],"cls":"wh"}],"chip":"5 rows"},{"cap":"Quiet Days has no review, so its review columns are NULL.","upto":{"result":0},"hl":[{"t":"joined","rows":[6],"cls":"wr"}],"chip":"app_id is NULL"},{"cap":"`WHERE r.app_id IS NULL` removes every matched row. A match always has a value there.","fx":[[84,106]],"upto":{"result":0},"hl":[{"t":"joined","rows":[2,3,4,5],"cls":"wm"},{"t":"joined","rows":[6],"cls":"wr"}],"chip":"Matches removed"},{"cap":"What is left is the game an inner join would drop: Quiet Days.","fx":[[0,22]],"show":["result"],"hl":[{"t":"result","rows":[2],"cls":"wa"}],"chip":"1 game with no match","final":true}]}</script><div class="scroll"><table><tr><th>name</th><th>price</th></tr><tr><td>Quiet Days</td><td>5.0</td></tr></table></div><p>A matched row has a value in <code>r.app_id</code>, because the equals match needs one. So <code>IS NULL</code> keeps only the unmatched games. Then ask why they are missing: bad ids, late data and real gaps need different fixes. <a href="../documenting-data-limitations/">Documenting data limitations</a> shows how to write it up.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>3 games go in and 2 distinct ids come out. What happened?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">One game found no match</button><button type="button" class="opt" data-ok="0">One game was counted twice</button><button type="button" class="opt" data-ok="0">The query skipped grouping</button></div><p class="why" role="status" hidden data-why="The inner join keeps only matched games. The anti-join names the missing one."></p></div></div></details><details class="card step raised" id="silent-multiply"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">4</span><span class="rowtext"><span>Rows that multiply</span><small>Why a total comes out too high</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Cave Crawl costs 7.00 and has three reviews. Add up its price after the join:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT g.name, SUM(g.price) AS total_price
+FROM games AS g
+JOIN reviews AS r ON g.AppID = r.app_id
+GROUP BY g.AppID, g.name
+ORDER BY g.AppID;</code></pre></div><script type="application/json" data-guide-steps="silent-multiply">{"v":1,"title":"how a join multiplies a total","f":"SELECT g.name, SUM(g.price) AS total_price\nFROM games AS g\nJOIN reviews AS r ON g.AppID = r.app_id\nGROUP BY g.AppID, g.name\nORDER BY g.AppID;","grids":{"joined":{"label":"after the join","grid":[["name","price","hours"],["Box Puzzle","3.0","900"],["Cave Crawl","7.0","174"],["Cave Crawl","7.0","96"],["Cave Crawl","7.0","310"]],"num":[2,3]},"result":{"label":"result","grid":[["name","total_price"],["Box Puzzle","3.0"],["Cave Crawl","21.0"]],"num":[2]}},"steps":[{"cap":"The join makes one row per review. Cave Crawl's price, 7.0, now sits on three rows.","fx":[[43,58],[59,98]],"upto":{"result":0},"hl":[{"t":"joined","rg":{"r1":3,"c1":2,"r2":5,"c2":2},"cls":"wr"}],"chip":"7.0 three times"},{"cap":"`GROUP BY` puts each game's rows into one group: Box Puzzle has one row, Cave Crawl has three.","fx":[[99,123]],"upto":{"result":0},"hl":[{"t":"joined","rows":[2],"cls":"wh"},{"t":"joined","rows":[3,4,5],"cls":"wr"}],"chip":"2 groups"},{"cap":"`SUM(g.price)` adds the price once per row. Box Puzzle's group has one row: 3.0.","fx":[[15,27]],"upto":{"result":1},"hl":[{"t":"joined","rg":{"r1":2,"c1":2,"r2":2,"c2":2},"cls":"wh"},{"t":"result","rows":[2],"cls":"wa"}],"chip":"3.0"},{"cap":"Cave Crawl's group has three rows, so the sum is 7.0 + 7.0 + 7.0 = 21.0. The game costs 7.0.","fx":[[15,27]],"upto":{"result":2},"hl":[{"t":"joined","rg":{"r1":3,"c1":2,"r2":5,"c2":2},"cls":"wm"},{"t":"result","rg":{"r1":3,"c1":2,"r2":3,"c2":2},"cls":"wm"}],"chip":"21.0, not 7.0"},{"cap":"No error appears. The price was counted once per review. This is fan-out.","show":["result"],"chip":"Fan-out","final":true}]}</script><div class="scroll"><table><tr><th>name</th><th>total_price</th></tr><tr><td>Box Puzzle</td><td>3.0</td></tr><tr><td>Cave Crawl</td><td>21.0</td></tr></table></div><p>No error. The price was added once per review. This is <b>fan-out</b>.</p><h3>The check</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) AS joined_rows,
+       COUNT(DISTINCT g.AppID) AS distinct_games
+FROM games AS g
+JOIN reviews AS r ON g.AppID = r.app_id;</code></pre></div><div class="scroll"><table><tr><th>joined_rows</th><th>distinct_games</th></tr><tr><td>4</td><td>2</td></tr></table></div><p>More rows than keys means some game repeats. That is expected in a one-to-many join. It matters when you total or average as if it had not happened.</p><h3>Averages can be wrong too</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT AVG(g.price) AS per_joined_row,
+  (SELECT AVG(price) FROM games
+   WHERE AppID IN (SELECT app_id FROM reviews)) AS per_game
+FROM games AS g
+JOIN reviews AS r ON g.AppID = r.app_id;</code></pre></div><div class="scroll"><table><tr><th>per_joined_row</th><th>per_game</th></tr><tr><td>6.0</td><td>5.0</td></tr></table></div><p>Cave Crawl appears three times and Box Puzzle once, so the first average leans toward Cave Crawl. Inside one game&rsquo;s group the price is the same on every row, so that group&rsquo;s average stays right.</p><div class="warmnote"><b>Do not <code>SUM</code>, <code>COUNT</code> or <code>AVG</code> a one-side column across repeated rows</b> unless you mean to weight it. To show the price, add it to <code>GROUP BY</code>.</div><h3>Group, then filter with HAVING</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT g.name,
+       g.price,
+       COUNT(r.review_id) AS num_reviews,
+       ROUND(AVG(r.hours), 1) AS avg_hours
+FROM games AS g
+JOIN reviews AS r ON g.AppID = r.app_id
+GROUP BY g.AppID, g.name, g.price
+HAVING COUNT(r.review_id) &gt;= 2
+ORDER BY avg_hours DESC;</code></pre></div><div class="scroll"><table><tr><th>name</th><th>price</th><th>num_reviews</th><th>avg_hours</th></tr><tr><td>Cave Crawl</td><td>7.0</td><td>3</td><td>193.3</td></tr></table></div><p><code>WHERE</code> filters rows before grouping and cannot use this count. <code>HAVING</code> filters the groups. A floor of 2 suits five practice rows; pick yours from the data (<a href="../data-driven-thresholds/">data-driven thresholds</a>).</p><div class="check"><span class="eyebrow">Quick check</span><p><b>A 7.00 game matches three reviews. What is <code>SUM(g.price)</code>?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">21.00</button><button type="button" class="opt" data-ok="0">7.00</button><button type="button" class="opt" data-ok="0">10.00</button></div><p class="why" role="status" hidden data-why="The price sits on three joined rows, so it is added three times."></p></div></div></details><details class="card step raised" id="before-after"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">5</span><span class="rowtext"><span>Before and after</span><small>Same question, honest answer</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Question: which games do reviewers play longest?</p><p class="label">Before</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT g.name,
+       SUM(g.price) AS total_price,
+       AVG(r.hours) AS avg_hours
+FROM games AS g
+JOIN reviews AS r ON g.AppID = r.app_id
+GROUP BY g.AppID, g.name
+ORDER BY avg_hours DESC;</code></pre></div><div class="scroll"><table><tr><th>name</th><th>total_price</th><th>avg_hours (rounded)</th></tr><tr><td>Box Puzzle</td><td>3.0</td><td>900.0</td></tr><tr><td>Cave Crawl</td><td>21.0</td><td>193.3</td></tr></table></div><ul><li><code>total_price</code> grows with the review count.</li><li>Quiet Days is missing and nothing says so.</li><li>One review puts Box Puzzle on top.</li></ul><p class="label">After</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>-- Question: which games do reviewers play longest?
+-- Grain: one row per game with 2 or more reviews
+-- Coverage: 2 of 3 games have reviews (Quiet Days has none).
+--   Box Puzzle has only 1, so the floor leaves it out.
+SELECT g.name,
+       g.price,
+       COUNT(r.review_id) AS num_reviews,
+       ROUND(AVG(r.hours), 1) AS avg_hours
+FROM games AS g
+JOIN reviews AS r ON g.AppID = r.app_id
+GROUP BY g.AppID, g.name, g.price
+HAVING COUNT(r.review_id) &gt;= 2
+ORDER BY avg_hours DESC;</code></pre></div><div class="scroll"><table><tr><th>name</th><th>price</th><th>num_reviews</th><th>avg_hours</th></tr><tr><td>Cave Crawl</td><td>7.0</td><td>3</td><td>193.3</td></tr></table></div><p>The price is grouped, and the comment says what was left out. <a href="../sql-teaching-comments/">Comment SQL so it teaches</a> covers the style.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>How many of the 3 games are in the After result?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">1</button><button type="button" class="opt" data-ok="0">2</button><button type="button" class="opt" data-ok="0">3</button></div><p class="why" role="status" hidden data-why="Quiet Days has no match and Box Puzzle is under the floor. Only Cave Crawl remains."></p></div></div></details><details class="card step raised" id="edge-cases"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">6</span><span class="rowtext"><span>Joins that surprise you</span><small>Types, text, NULLs, many-to-many, speed</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><h3>The keys have different names</h3><p><code>games.AppID</code> and <code>reviews.app_id</code> can still match. The values and their meaning matter, not the names.</p><h3>The keys look alike but are not equal</h3><p>Leading zeros and stray spaces can make a text join return nothing.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH price_list(code) AS (VALUES ('0010'), ('0020')),
+     sales(code) AS (VALUES ('10'), ('20 '))
+SELECT
+  (SELECT COUNT(*) FROM sales s
+   JOIN price_list p ON s.code = p.code) AS raw_matches,
+  (SELECT COUNT(*) FROM sales s
+   JOIN price_list p
+     ON CAST(TRIM(s.code) AS INTEGER)
+      = CAST(p.code AS INTEGER)) AS cleaned_matches;</code></pre></div><div class="scroll"><table><tr><th>raw_matches</th><th>cleaned_matches</th></tr><tr><td>0</td><td>2</td></tr></table></div><p>Convert to numbers only when the codes are all digits and the zeros carry no meaning.</p><p>A number column joined to a text column behaves differently by database: PostgreSQL raises an error for <code>integer = text</code>, while SQLite and MySQL may convert and match. Check the stored types on both sides.</p><h3>True and false stored as text</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT
+  SUM(is_recommended = 1) AS equals_one,
+  SUM(is_recommended = 'true') AS equals_true
+FROM reviews;</code></pre></div><div class="scroll"><table><tr><th>equals_one</th><th>equals_true</th></tr><tr><td>0</td><td>3</td></tr></table></div><p>In SQLite the first test finds nothing and still looks like an answer. Look at the distinct values before filtering.</p><h3>NULL in the join key</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH a(k) AS (VALUES (1), (NULL)),
+     b(k) AS (VALUES (1), (NULL))
+SELECT COUNT(*) AS matched
+FROM a JOIN b ON a.k = b.k;</code></pre></div><div class="scroll"><table><tr><th>matched</th></tr><tr><td>1</td></tr></table></div><p>With <code>=</code>, <code>NULL</code> does not match anything, even another <code>NULL</code>. Count missing keys with <code>WHERE key_column IS NULL</code>. If two blanks should match, databases have their own operators for that; check that you really mean it.</p><h3>Many-to-many</h3><p>Three rows on one side and two on the other, with the same key, make six.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH tags(app_id, tag) AS (VALUES (20,'cave'), (20,'rpg'))
+SELECT COUNT(*) AS joined_rows, SUM(r.hours) AS hours_total
+FROM reviews AS r
+JOIN tags AS t ON r.app_id = t.app_id;</code></pre></div><div class="scroll"><table><tr><th>joined_rows</th><th>hours_total</th><th>True hours</th></tr><tr><td>6</td><td>1160</td><td>580</td></tr></table></div><p>If you need one row per key, aggregate one side first, then join.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH tags(app_id, tag) AS (VALUES (20,'cave'), (20,'rpg')),
+tag_counts AS (
+  SELECT app_id, COUNT(*) AS tag_count
+  FROM tags GROUP BY app_id
+)
+SELECT t.tag_count, SUM(r.hours) AS hours_total
+FROM reviews AS r
+JOIN tag_counts AS t ON r.app_id = t.app_id
+GROUP BY r.app_id, t.tag_count;</code></pre></div><div class="scroll"><table><tr><th>tag_count</th><th>hours_total</th></tr><tr><td>2</td><td>580</td></tr></table></div><h3>A slow join</h3><p>An index on the join key can help a large join. Check the query plan before and after.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>CREATE INDEX IF NOT EXISTS idx_reviews_app_id
+ON reviews (app_id);
+
+EXPLAIN QUERY PLAN
+SELECT g.name, r.hours
+FROM games AS g
+JOIN reviews AS r ON g.AppID = r.app_id;</code></pre></div><p>Look for <code>idx_reviews_app_id</code> in the plan. <code>EXPLAIN QUERY PLAN</code> is SQLite&rsquo;s form. An index takes space, and the database may choose not to use it. See <a href="../sql-indexing-for-analysts/">when to index</a> and <a href="../handle-large-datasets/">handling large datasets</a>.</p><h3>The tables describe different moments</h3><p>Two lists pulled on different dates can miss each other for that reason alone. Record where and when each came from.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>A text join returns 0 rows but the codes look alike. Check what first?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Types, zeros and spaces</button><button type="button" class="opt" data-ok="0">The order of the columns</button><button type="button" class="opt" data-ok="0">The number of indexes</button></div><p class="why" role="status" hidden data-why="Values that differ by one character do not match. An index changes speed, not the result."></p></div></div></details><details class="card step raised" id="sql-join-duplicate-rows"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">7</span><span class="rowtext"><span>Your JOIN doubled a total</span><small>Find the repeat, then pick a fix</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Revenue is higher than finance says. Nothing errored. Often a join matched one row to several, and a one-side value was added more than once.</p><p class="label">Set up two new tables</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>CREATE TABLE orders(order_id INT, customer_id INT, amount INT, status TEXT);
+INSERT INTO orders VALUES
+(101,1,120,'shipped'),(102,1,80,'shipped'),
+(103,2,200,'cancelled'),(104,2,50,'shipped'),
+(105,3,300,'shipped'),(106,4,90,'pending'),
+(107,4,60,'shipped'),(108,5,150,'cancelled');
+
+CREATE TABLE payments(payment_id INT, order_id INT, amount INT);
+INSERT INTO payments VALUES
+(1,101,60),(2,101,60),(3,102,80),
+(4,104,50),(5,105,300),(6,107,60);</code></pre></div><p>Eight orders totaling 1,050. Six payments. Order 101 was paid in two parts of 60.</p><h3>The query that goes wrong</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) AS row_count, SUM(o.amount) AS order_total
+FROM orders o
+JOIN payments p ON p.order_id = o.order_id;</code></pre></div><div class="scroll"><table><tr><th>row_count</th><th>order_total</th><th>True total of the 5 paid orders</th></tr><tr><td>6</td><td>730</td><td>610</td></tr></table></div><p>Order 101 appears twice, so its 120 counts twice: 120 + 80 + 50 + 300 + 60 = 610, plus 120 again.</p><h3>Find the repeating key</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) AS order_rows FROM orders;
+
+SELECT COUNT(*) AS joined_rows,
+       COUNT(DISTINCT o.order_id) AS joined_orders
+FROM orders o
+JOIN payments p ON p.order_id = o.order_id;
+
+SELECT order_id, COUNT(*) AS payment_rows
+FROM payments
+GROUP BY order_id
+HAVING COUNT(*) &gt; 1;</code></pre></div><div class="scroll"><table><tr><th>Query</th><th>Result</th></tr><tr><td>Orders</td><td>8</td></tr><tr><td>Joined rows, orders</td><td>6, 5</td></tr><tr><td>Repeating key</td><td>101, with 2 rows</td></tr></table></div><p>The inner join dropped 3 unpaid orders and repeated 1. A single row count can hide both, so count distinct keys too.</p><div class="warmnote"><b>Fan-out compounds.</b> If one order has 2 payments and 3 shipments, joining all three gives 2 × 3 = 6 rows for it. Check after each join.</div><h3>Fix 1: total the many side first</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT o.order_id, o.amount, COALESCE(p.paid, 0) AS paid
+FROM orders o
+LEFT JOIN (
+    SELECT order_id, SUM(amount) AS paid
+    FROM payments
+    GROUP BY order_id
+) p ON p.order_id = o.order_id
+ORDER BY o.order_id;</code></pre></div><div class="scroll"><table><tr><th>Result</th><th>Order 101</th></tr><tr><td>8 rows, one per order</td><td>amount 120, paid 120</td></tr></table></div><p>The subquery has one row per order id, so it cannot multiply orders (given unique order ids). <code>COALESCE</code> shows 0 for no payment.</p><h3>Fix 2: EXISTS, when you only need a yes or no</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) AS paid_orders, SUM(amount) AS order_total
+FROM orders o
+WHERE EXISTS (SELECT 1 FROM payments p
+              WHERE p.order_id = o.order_id);</code></pre></div><div class="scroll"><table><tr><th>paid_orders</th><th>order_total</th></tr><tr><td>5</td><td>610</td></tr></table></div><p><code>EXISTS</code> keeps or drops each order row. Extra payments cannot repeat it.</p><h3>Fix 3: total the many-side column</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(DISTINCT o.order_id) AS orders,
+       SUM(p.amount) AS paid
+FROM orders o
+JOIN payments p ON p.order_id = o.order_id;</code></pre></div><div class="scroll"><table><tr><th>orders</th><th>paid</th></tr><tr><td>5</td><td>610</td></tr></table></div><p>Each payment appears once here, so its amount can be summed. A second one-to-many join would break that. <code>SUM(o.amount)</code> is still 730.</p><h3>Why DISTINCT is not the fix</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT SUM(DISTINCT o.amount) AS order_total,
+       SUM(DISTINCT p.amount) AS paid_total
+FROM orders o
+JOIN payments p ON p.order_id = o.order_id;</code></pre></div><div class="scroll"><table><tr><th>Column</th><th>Result</th><th>Correct</th></tr><tr><td>order_total</td><td>610</td><td>610, by luck</td></tr><tr><td>paid_total</td><td>490</td><td>610</td></tr></table></div><p><code>DISTINCT</code> inside <code>SUM</code> removes equal <em>values</em>, not repeated rows. Three real payments of 60 count once. The order total works only because no two of these orders share an amount.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>Two different payments are both 60. What does <code>SUM(DISTINCT amount)</code> do?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Adds 60 once</button><button type="button" class="opt" data-ok="0">Adds 60 twice</button><button type="button" class="opt" data-ok="0">Raises an error</button></div><p class="why" role="status" hidden data-why="DISTINCT compares the values being summed. It cannot tell the two payments apart."></p></div></div></details><details class="card raised" id="cheat-sheet"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">✓</span><span class="rowtext"><span>Cheat sheet</span><small>Checks and rules on one screen</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><div class="scroll"><table><tr><th>Need</th><th>Use</th></tr><tr><td>Matched rows only</td><td><code>JOIN</code></td></tr><tr><td>Keep the left list</td><td><code>LEFT JOIN</code></td></tr><tr><td>Keep both lists</td><td><code>FULL OUTER JOIN</code></td></tr><tr><td>Every combination</td><td><code>CROSS JOIN</code></td></tr><tr><td>Rows with no match</td><td><code>LEFT JOIN</code> + <code>IS NULL</code></td></tr><tr><td>Dropped keys?</td><td>Keys in vs distinct keys out</td></tr><tr><td>Repeated keys?</td><td><code>COUNT(*)</code> vs <code>COUNT(DISTINCT key)</code></td></tr><tr><td>Which key repeats?</td><td><code>GROUP BY</code> + <code>HAVING</code></td></tr><tr><td>Safe total</td><td>Aggregate many side, then join</td></tr><tr><td>Filter only</td><td><code>EXISTS</code></td></tr></table></div><h3>On your next join</h3><ol><li>Say what one row of each table means.</li><li>Check that the key you expect to be unique is unique.</li><li>Count rows and distinct keys before and after each join.</li><li>Run the anti-join once.</li><li>Write the match rate beside the result.</li><li>Compare the total with a trusted figure when you have one.</li></ol></div></details><div class="card pad"><h3>Keep one habit</h3><p>Before you write <code>FROM</code>, say what one row of the result will mean.</p></div>
+<div class="card pad"><span class="eyebrow">Practice</span><h3>The joins ladder in SQL Drill</h3><p>13 queries on a made-up customer migration, run in your browser.</p><p><a id="kit" href="../../drill/?ladder=joins">Drill the joins ladder</a> · <a href="../../sql/">Open the SQL Kit</a></p></div>
+<div class="card pad"><span class="eyebrow">Free guide</span><h3>SQL for Analysts</h3><p>A longer guide to SQL for analyst work.</p><p><a href="https://michaelnocito.gumroad.com/l/sql-for-analysts?utm_source=analyst-prep-kit&utm_medium=guide&utm_campaign=sql-for-analysts" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','guide_book_click',{kit:'guide-sql-joins'})">Download the free guide</a></p></div>
+<details class="card raised" id="related"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">+</span><span class="rowtext"><span>Related guides</span><small>SQL, Tableau and analyst habits</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><ul><li><a href="../../">Skill by Skill</a></li><li><a href="../sql-foundations/">SQL Foundations</a></li><li><a href="../sql-group-by-having/">GROUP BY and HAVING</a></li><li><a href="../sql-ctes/">SQL CTEs</a></li><li><a href="../sql-window-functions/">Window Functions</a></li><li><a href="../tableau-relationships/">Tableau Relationships</a></li><li><a href="../tableau-sets/">Tableau Sets</a></li><li><a href="../../drill/">SQL Drill</a></li><li><a href="../what-is-data-analysis/">What Is Data Analysis?</a></li><li><a href="../sql-teaching-comments/">Comment SQL So It Teaches</a></li><li><a href="../sql-count-function/">COUNT in SQL</a></li><li><a href="../sql-case-expression/">The CASE Expression</a></li><li><a href="../sql-aliasing/">SQL Aliases</a></li><li><a href="../set-up-a-sql-database/">Set Up a SQL Database</a></li><li><a href="../handle-large-datasets/">Handle Large Datasets</a></li><li><a href="../git-for-analysts/">Git for Analysts</a></li><li><a href="../sql-and-python/">SQL + Python</a></li><li><a href="../exploratory-data-analysis/">Exploratory Data Analysis</a></li><li><a href="../documenting-data-limitations/">Documenting Limitations</a></li><li><a href="../data-driven-thresholds/">Data-Driven Thresholds</a></li><li><a href="../defining-metrics/">Defining Metrics</a></li><li><a href="../entity-resolution/">Entity Resolution</a></li><li><a href="../technical-tenacity/">Technical Tenacity</a></li><li><a href="../tableau-concepts/">Tableau Concepts</a></li><li><a href="../build-a-tableau-dashboard/">Build a Tableau Dashboard</a></li><li><a href="../../sql/">SQL Kit</a></li><li><a href="https://github.com/michaelnocito/steam-hidden-gems" target="_blank" rel="noopener">Steam Hidden Gems project on GitHub</a></li><li><a href="../">All guides</a></li></ul></div></details>
+<div class="guidefoot"><p><a href="../../">Skill by Skill</a> · <a href="../">All guides</a></p><p>Version 2.0</p></div>
+<div data-site-footer></div>
+</main>
+<div class="dock"><button class="go" id="go" type="button">Start step 1</button></div>
+</div><script>window.SITE_NAV = {crumb:['Guides','../','@h1']};</script>
+<script>
+/* site-standards v01 (2026-11-30): breadcrumb, site footer with Privacy choices, dock height for scroll padding.
+   Page sets window.SITE_NAV = {crumb:[label, href, current], links:[[label, href], ...], ver:'x'} before this runs. */
+(function () {
+  var HUB = 'https://michaelnocito.github.io/analyst-prep-kit/';
+  var cfg = window.SITE_NAV || {};
+  var open = false;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function gaOff() { try { return localStorage.getItem('gaOptOut') === '1'; } catch (e) { return false; } }
+  var BACK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+  window.siteCrumb = function () {
+    var c = (cfg.crumb || ['Skill by Skill', HUB, document.title]).slice();
+    if (c[2] === '@h1') { var h = document.querySelector('main h1'); c[2] = h ? h.textContent.trim() : 'Guide'; }
+    return '<nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="' + esc(c[1]) + '">' + BACK + esc(c[0]) + '</a></li><li class="sep" aria-hidden="true">/</li><li aria-current="page">' + esc(c[2]) + '</li></ol></nav>';
+  };
+  window.siteFooter = function () {
+    var links = cfg.only ? cfg.links : (cfg.links || []).concat([['All kits', HUB], ['Guides', HUB + 'guides/'], ['About', HUB + 'about.html'], ['Contact', HUB + 'contact.html'], ['Privacy', HUB + 'privacy.html'], ['Terms', HUB + 'terms.html'], ['References', (function (p) { var R = 'https://michaelnocito.github.io/references/', m = p.match(/\/guides\/([^\/]+)\//); if (/\/excel\//.test(p)) return R + 'by-guide/#kit-excel'; if (/\/sql\//.test(p)) return R + 'by-guide/#kit-sql'; if (/\/drill\//.test(p)) return R + 'by-guide/#kit-drill'; return m ? R + 'by-guide/#' + m[1] : R; })(location.pathname)]]);
+    return '<footer class="sitefoot" aria-labelledby="sitefoot-h"><h2 id="sitefoot-h">' + esc(cfg.title || 'Skill by Skill') + '</h2><nav aria-label="Site"><ul>' +
+      links.map(function (l) { return '<li><a href="' + esc(l[1]) + '">' + esc(l[0]) + '</a></li>'; }).join('') +
+      '<li class="wide"><button type="button" data-site="choices" aria-expanded="' + open + '" aria-controls="site-choices">Privacy choices</button></li></ul></nav>' +
+      '<div class="choices" id="site-choices"' + (open ? '' : ' hidden') + '><h3>Privacy choices</h3>' +
+      '<p>This site counts visits with Google Analytics so we can see which lessons help. It never sees your answers. Your progress stays on this device unless you sign in.</p>' +
+      '<button type="button" class="gaswitch" role="switch" data-site="ga" aria-checked="' + !gaOff() + '"><span>Count my visits</span><span class="knob" aria-hidden="true"></span></button>' +
+      '<p class="note">This choice applies on this device to every page of the site, starting with the next page you open. Cookies and ads are covered in the <a href="' + esc(cfg.privacy || HUB + 'privacy.html') + '">privacy policy</a>.</p></div>' +
+      '<p class="legal">Free to use. Names and data are fictional. © 2026 Michael Nocito' + (cfg.ver ? ' · v' + esc(cfg.ver) : '') + '</p>' +
+      '<p class="legal">Content design by Michael Nocito · Drafted with Claude (AI) · ' + '<a href="https://michaelnocito.github.io/analyst-prep-kit/how-this-is-made.html">How this is made</a> · ' + '<a href="mailto:hello.michaelnocito@gmail.com">Report an error</a></p></footer>';
+  };
+  function say(t) { var l = document.getElementById('live'); if (l) l.textContent = t; }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-site]'); if (!b) return;
+    if (b.dataset.site === 'choices') {
+      open = !open; var p = document.getElementById('site-choices'); if (p) p.hidden = !open; b.setAttribute('aria-expanded', String(open));
+    } else if (b.dataset.site === 'ga') {
+      var on = b.getAttribute('aria-checked') !== 'true';
+      try { if (on) localStorage.removeItem('gaOptOut'); else localStorage.setItem('gaOptOut', '1'); } catch (err) {}
+      b.setAttribute('aria-checked', String(on)); say(on ? 'Visits will be counted' : 'Visits will not be counted');
+    }
+  });
+  function dockH() { var d = document.querySelector('.dock'); if (d) document.documentElement.style.setProperty('--dockh', d.offsetHeight + 'px'); }
+  function fill() {
+    document.querySelectorAll('[data-site-crumb]').forEach(function (el) { el.outerHTML = window.siteCrumb(); });
+    document.querySelectorAll('[data-site-footer]').forEach(function (el) { el.outerHTML = window.siteFooter(); });
+  }
+  function scrollers() { document.querySelectorAll('pre').forEach(function (p) { if (p.scrollWidth > p.clientWidth + 1 && !p.hasAttribute('tabindex')) p.tabIndex = 0; }); }
+  function watch() { fill(); dockH(); scrollers(); var d = document.querySelector('.dock'); if (d && window.ResizeObserver) new ResizeObserver(dockH).observe(d); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+})();
+</script>
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const F=[['aqua','Aqua','#6fd3ee','#1aa3c7','#0f86a8','#fff','#dff3fa','#0a5f78'],['tangerine','Tangerine','#ffc27a','#ff9a2e','#e57d10','#4a2400','#ffefdc','#9a4a00'],['grape','Grape','#c3a4ea','#8b5cc4','#6d3fa8','#fff','#efe6fa','#4d2a80'],['lime','Lime','#b5e58a','#7cc242','#5ea52a','#1f3d0c','#eaf7dc','#2f6b0f'],['strawberry','Strawberry','#f7a0b3','#e44a6c','#c8304f','#fff','#fde6ec','#8f1d36'],['blueberry','Blueberry','#94b8f5','#3f7be0','#2a5fc0','#fff','#e3ecfc','#1d4590'],['black','Black','#5c5c66','#2b2b31','#111114','#fff','#ececef','#18181b'],['slate','Slate','#a3b1bf','#5f6f80','#435160','#fff','#e8edf2','#2f3b48'],['matrix','Matrix','#4dff88','#00c853','#00872f','#001a08','#0b2414','#4dff88']];
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let t={};try{t=JSON.parse(get('candy.theme.v1'))||{}}catch(e){}
+const isM=m=>m==='light'||m==='dark';
+let fl=F.some(f=>f[0]===t.flavor)?t.flavor:'blueberry',cm=isM(t.mode)?t.mode:null;
+let mode=isM(get('apk-theme'))?get('apk-theme'):cm||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const save=()=>put('candy.theme.v1',JSON.stringify(cm?{flavor:fl,mode:cm}:{flavor:fl}));
+function paint(){const f=F.find(x=>x[0]===fl),r=document.documentElement;r.dataset.theme=mode;r.dataset.flavor=fl;['--fa','--fb','--fc','--fink','--fsoft','--fdeep'].forEach((k,i)=>r.style.setProperty(k,f[i+2]));
+$$('.dot').forEach(d=>d.setAttribute('aria-pressed',d.dataset.f===fl));$('.fname').textContent=f[1];$('#lights').textContent=mode==='dark'?'☀':'☾';$('#lights').setAttribute('aria-pressed',mode==='dark')}
+$('#palette').innerHTML=F.map(f=>`<button class="dot" data-f="${f[0]}" aria-label="${f[1]}"><span style="background:linear-gradient(160deg,${f[2]},${f[3]})"></span></button>`).join('')+'<span class="fname"></span><button class="xbtn" id="lights" aria-label="Dark mode"></button>';
+$('#pal').onclick=()=>{const p=$('#palette');p.hidden=!p.hidden;$('#pal').setAttribute('aria-expanded',!p.hidden)};
+$('#palette').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lights'){mode=cm=mode==='dark'?'light':'dark';put('apk-theme',mode)}else fl=b.dataset.f;save();paint()};
+paint();
+$$('.opts').forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));
+o.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const ok=b.dataset.ok==='1';k.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?'Correct. '+w.dataset.why:'Not quite. Reread this step and try again.'}});
+$$('.copy').forEach(b=>b.onclick=()=>{const txt=b.nextElementSibling.textContent;const fail=()=>{const s=getSelection(),r=document.createRange();r.selectNodeContents(b.nextElementSibling);s.removeAllRanges();s.addRange(r);b.textContent='Selected'};
+try{navigator.clipboard.writeText(txt).then(()=>b.textContent='Copied',fail)}catch(e){fail()}setTimeout(()=>b.textContent='Copy',2000)});
+const steps=$$('details.step'),go=$('#go');let at=-1;
+function label(){go.textContent=at<0?'Start step 1':at<steps.length-1?'Next: step '+(at+2):'Drill the joins ladder'}
+go.onclick=()=>{if(at>=steps.length-1){$('#kit').click();return}if(at>=0)steps[at].open=false;at++;steps[at].open=true;steps[at].scrollIntoView({block:'start'});label()};
+steps.forEach((s,i)=>s.querySelector('summary').addEventListener('click',()=>{if(!s.open){at=i;label()}}));
+function hash(){const d=$$('details[id]').find(x=>'#'+x.id===location.hash);if(!d)return;d.open=true;const i=steps.indexOf(d);if(i>=0){at=i;label()}d.scrollIntoView()}
+addEventListener('hashchange',hash);$$('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(a.hash===location.hash)hash()}));hash();label();
+})();
+</script>
+<script>
+/* candy color tip v1: shown under the open palette until the visitor taps Got it or picks a color/mode. Shared key candy.hint.v1 = "1". */
+(function(){
+  var K='candy.hint.v1',h=document.getElementById('palhint');if(!h)return;
+  var pid=h.getAttribute('data-for')||'palette',seen=false;
+  try{seen=localStorage.getItem(K)==='1'}catch(e){}
+  function sync(){var p=document.getElementById(pid),show=!seen&&!!p&&!p.hidden&&p.offsetParent!==null;
+    if(p&&p.nextElementSibling!==h)p.after(h);if(h.hidden===show)h.hidden=!show}
+  function done(){if(seen)return;seen=true;try{localStorage.setItem(K,'1')}catch(e){}sync()}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&(h.contains(b)||b.closest('#'+pid)))done()},true);
+  if(window.MutationObserver)new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});
+  sync();
+})();
+</script>
+<script src="../../assets/guide-steps.js?v=1.0.0" defer></script>
+</body></html>

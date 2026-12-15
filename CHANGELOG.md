@@ -9,6 +9,12 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.31.0] — 2026-12-15 — SQL joins guides merged into one
+
+- Folded "One Cell, Many Values" into "SQL JOINs" as a new step 8, "When one cell holds a list", with its own practice table (numbers checked in SQLite).
+- Moved SQL JOINs onto the open-step layout: three parts, 8 open steps, 9 knowledge checks, review links, a wrap-up and a References card. Links to retired guides now point at their new homes.
+- /guides/sql-multi-value-column/ redirects to /guides/sql-joins/#list-column. The retired page and the previous joins page are in 99_Archive/guides/. Guides list, sitemap and search index updated (110 guides).
+
 ## [4.30.0] — 2026-12-15 — SQL foundations guides merged into one
 
 - Merged "SQL Aliases", "COUNT in SQL", "LIKE in SQL", "NULL in SQL" and "GROUP BY and HAVING" into "SQL Foundations" at /guides/sql-foundations/ (three parts, 10 open steps, 18 knowledge checks, one practice tickets table, every number checked in SQLite). Joins, CASE, CTEs, windows and indexes now point to their own guides.
