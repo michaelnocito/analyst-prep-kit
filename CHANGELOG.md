@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.35.0] — 2026-12-15 — SQL CTE, subquery and temp table guides merged into one
+
+### Changed
+- `guides/sql-ctes/` is now version 3.0 and holds "Temp Table vs View in SQL" along with the subquery guide it already held. 10 open steps in 3 parts, 13 knowledge checks, each with a review link. Every query ran in SQLite on the 16-order practice table plus a 3-row cancelled list. The view and temp table timings were measured again on a 400,000-row table.
+- `guides/sql-temp-tables-vs-views/` redirects to `sql-ctes/#keep-a-result`. Removed from the sitemap and the guide list. The `#sql-subqueries` anchor still works.
+
+### Archived
+- The old pages are in `99_Archive/guides/sql-ctes_v2/` and `99_Archive/guides/sql-temp-tables-vs-views/`.
+
 ## [4.34.0] — 2026-12-15 — SQL window function guides merged into one
 
 ### Changed

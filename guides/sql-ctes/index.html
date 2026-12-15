@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- guides/sql-ctes/index.html · Candy design N + site-standards v01 (2026-12-01): restyled by tools/candy-guide-restyle.py v01. No faces on guides. -->
+<!-- guides/sql-ctes/index.html · v3.0 (2026-12-12): merged sql-teaching-comments and sql-comment-on-table into three parts, 20 steps. v3.1 (2026-12-12): steps open by default and folded into 10. v3.3: each knowledge check links back to the part it tests ("Not sure? Review"). v3.2: the dock button walks each step, then its knowledge checks, then the next step, and follows the reader on scroll. -->
 <!-- GA owner opt-out: load any page with ?ga=off to stop being counted, ?ga=on to undo. -->
 <script>
   (function () {
@@ -24,8 +24,8 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
-  gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'] });
+    gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'] });
   gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
   gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']});
   gtag('config', 'G-6C09BL3WH1', { send_page_view: false });
@@ -37,23 +37,22 @@
      crossorigin="anonymous"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SQL CTEs: How to Build a Query in Steps You Can Check — Skill by Skill</title>
-<meta name="description" content="A CTE names one step of a query so you can run it on its own. Here is the WITH syntax, how to stack steps, how to test each one, and why a named step beats a nested subquery. Worked on 82,956 real games.">
+<title>SQL CTEs, Subqueries, Temp Tables and Views: Build a Query in Steps You Can Check &mdash; Skill by Skill</title>
+<meta name="description" content="SQL CTEs and subqueries with a 16-row table you can run: the WITH syntax, counting each step, scalar and correlated subqueries, the NOT IN that returns nothing, and when a temp table or a view is the better place to keep a result.">
 <link rel="canonical" href="https://michaelnocito.github.io/analyst-prep-kit/guides/sql-ctes/">
-<meta property="og:title" content="SQL CTEs: How to Build a Query in Steps You Can Check">
-<meta property="og:description" content="Getting from 82,956 games to 175 takes four decisions. A CTE gives each one a name and a row count you can check before the next step runs.">
+<meta property="og:title" content="SQL CTEs, Subqueries, Temp Tables and Views: Build a Query in Steps You Can Check">
+<meta property="og:description" content="A CTE names one step of a query so you can count it on its own. Subqueries, NOT IN with a NULL, and when a temp table or view beats both.">
 <meta property="og:type" content="article">
-<meta property="og:image" content="https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-ctes.png">
 <meta property="og:url" content="https://michaelnocito.github.io/analyst-prep-kit/guides/sql-ctes/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-ctes.png">
+
 <!-- SEO:JSONLD:START -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "SQL CTEs: How to Build a Query in Steps You Can Check",
-  "description": "A CTE names one step of a query so you can run it on its own. Here is the WITH syntax, how to stack steps, how to test each one, and why a named step beats a nested subquery. Worked on 82,956 real games.",
+  "headline": "SQL CTEs, Subqueries, Temp Tables and Views: Build a Query in Steps You Can Check",
+  "description": "SQL CTEs and subqueries with a 16-row table you can run: the WITH syntax, counting each step, scalar and correlated subqueries, the NOT IN that returns nothing, and when a temp table or a view is the better place to keep a result.",
   "url": "https://michaelnocito.github.io/analyst-prep-kit/guides/sql-ctes/",
   "mainEntityOfPage": {
     "@type": "WebPage",
@@ -64,11 +63,14 @@
     "name": "Michael Nocito",
     "url": "https://michaelnocito.github.io"
   },
-  "publisher": {"@type": "Organization", "name": "Skill by Skill", "url": "https://michaelnocito.github.io/analyst-prep-kit/"},
+  "publisher": {
+    "@type": "Organization",
+    "name": "Skill by Skill",
+    "url": "https://michaelnocito.github.io/analyst-prep-kit/"
+  },
   "inLanguage": "en",
   "datePublished": "2026-07-29",
-  "dateModified": "2026-07-29",
-  "image": "https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-ctes.png"
+  "dateModified": "2026-12-15"
 }
 </script>
 <script type="application/ld+json">
@@ -91,8 +93,48 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "SQL CTEs: How to Build a Query in Steps You Can Check",
+      "name": "CTEs and Subqueries",
       "item": "https://michaelnocito.github.io/analyst-prep-kit/guides/sql-ctes/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is a CTE in SQL?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A common table expression: a named step written with WITH name AS (...) before the main query. It exists only while that one query runs."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is a CTE faster than a subquery?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Usually neither is faster; most databases build the same plan. A CTE is easier to read and lets you count each step. A CTE used several times in one query may be worked out several times."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does NOT IN return no rows?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "If the list holds a NULL, every comparison becomes unknown and no row passes. Use NOT EXISTS, or filter the NULLs out of the list."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the difference between a temp table and a view?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A view stores the query and reruns it on every read, so it is always current. A temp table stores the rows once, so it is fast and can be indexed but stays frozen until you reload it, and only your session can see it."
+      }
     }
   ]
 }
@@ -133,7 +175,7 @@ pre{margin:0;padding:12px;overflow-x:auto;clear:both}pre code{padding:0;backgrou
 .check{border-top:2px solid var(--sep);padding-top:10px;display:flex;flex-direction:column;gap:8px}.opts{display:flex;flex-direction:column;gap:8px}
 .opt{text-align:left;padding:11px 14px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;font-weight:700}
 .opt.right{border-color:#7cc242;background:#e4f5d3;color:#203040}.opt.wrong{border-color:#e44a6c;background:#fde6ec;color:#203040}.why{font-size:14px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--sep);vertical-align:top}th{font-size:12px;color:var(--muted)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:auto;max-width:100%;font-size:14px}th,td{text-align:left;padding:8px 14px 8px 6px;border-bottom:1px solid var(--sep);vertical-align:top}th{font-size:12px;color:var(--muted)}
 .guidefoot{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:8px;text-align:center}
 .dock{position:sticky;bottom:0;z-index:5;display:flex;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 18px rgba(20,50,80,.1);padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
 .go{flex:1;min-height:54px;border:0;border-radius:999px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);font-weight:800;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 18px;text-align:center}
@@ -142,7 +184,6 @@ pre{margin:0;padding:12px;overflow-x:auto;clear:both}pre code{padding:0;backgrou
 .palhint::before{content:"";position:absolute;top:-5px;left:24px;width:12px;height:12px;background:var(--warm);transform:rotate(45deg);border-radius:2px}
 .palhint>span{flex:1;min-width:0;position:relative}
 .palhint button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,80,.12);position:relative}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}.peek{margin-top:8px;border-radius:12px;background:var(--tile)}.peek>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-weight:800;font-size:14px;cursor:pointer;list-style:none}.peek>summary::-webkit-details-marker{display:none}.peek[open]>summary .chev{transform:rotate(90deg)}.peek .scroll{padding:0 8px 8px}
     /* site-standards v01 (2026-11-30): skip link, breadcrumb, site footer, privacy choices, dock scroll padding */
     html{scroll-padding-bottom:calc(var(--dockh,96px) + 16px)}
     .skip{position:absolute;left:12px;top:-80px;z-index:50;padding:10px 16px;border-radius:999px;background:var(--card);color:var(--tdeep);font-weight:800;box-shadow:var(--shadow);text-decoration:none}
@@ -173,795 +214,174 @@ pre{margin:0;padding:12px;overflow-x:auto;clear:both}pre code{padding:0;backgrou
     .gaswitch[aria-checked="true"] .knob::after{left:21px}
     @media (max-width:340px){.sitefoot ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media (max-width:560px) and (max-height:700px){.crumb{margin:-12px 0 -8px}.crumb a{min-height:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}[hidden]{display:none!important}
 :root{--accent:var(--tdeep)}.top{padding-top:calc(14px + env(safe-area-inset-top))}
 td code{white-space:nowrap;overflow-wrap:normal;font-size:12.5px;padding:0;background:none}
 html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fb)"]{fill:#8a8a95}html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fa)"]{fill:#c4c4cc}
 pre code{white-space:pre}
-/* candy-guide-restyle v01 (2026-12-01): old-template guide components in Candy design N */
-:root{--good:#1f7a4d;--bad:#b3392f;--pe:#e3e9ee}html[data-theme="dark"],html[data-flavor="matrix"]{--good:#8fdc6a;--bad:#ff9db4;--pe:#353a5e}
-.mast{display:block}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.lead{color:var(--muted);font-size:16px}
-main>h2{margin-top:12px}main li{margin:4px 0}
-.step{gap:10px}.step>h2{margin:0}.step h3{margin-top:6px}
-.note{background:var(--tile);border-radius:14px;padding:12px 14px;font-size:15px}
-.toc,.series,.role,.seriesnav,.book{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;font-size:15px}
-.toc ol,.series ol{margin-top:6px}
-.refs{font-size:14px;color:var(--muted)}.refs li{margin-bottom:6px}
-.book{border-left:5px solid var(--fb)}.book strong{display:block;margin-bottom:6px}.book p{font-size:14px;color:var(--muted)}.book a.booklink{display:inline-flex;align-items:center;min-height:44px;font-weight:800}
-figure{margin:0}.figure{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:12px;overflow-x:auto}
-figure svg{display:block;width:100%;height:auto;background:#fff;border-radius:12px}.figure svg{min-width:620px}
-figure img{display:block;width:100%;height:auto;border-radius:12px;background:#fff}
-figcaption,.figcap{font-size:13.5px;color:var(--muted);margin-top:8px}
-.seriesnav{border-top:5px solid var(--fb)}.seriesnav .up{font-size:12px;font-weight:800;color:var(--tdeep);text-transform:uppercase;letter-spacing:.08em}
-.seriesnav a.next{display:block;font:20px/1.3 var(--round);text-decoration:none;margin:4px 0}.seriesnav .then{font-size:14px;color:var(--muted);margin-top:8px}
-.role .pay{background:var(--tile);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}.role .next{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;font-size:14px}.role p{margin:6px 0}
-.directive{background:var(--tile);border-left:5px solid var(--fb);border-radius:14px;padding:12px 14px}
-p.check,div.check:not(:has(.opts)){border-left:3px solid var(--fb);border-top:0;padding:2px 0 2px 12px;color:var(--muted);font-size:15px}.check b{color:var(--tdeep)}
-.bad{color:var(--bad)}.good{color:var(--good)}
-blockquote{border-left:4px solid var(--line);margin:0;padding:4px 14px;color:var(--muted);font-style:italic}
-.band{display:inline-block;border-radius:5px;padding:1px 9px;font-size:14px;font-weight:700}.swatch td{text-align:center;font-weight:700}.swatch td[style*="background"]{color:#203040}
-.practice h2{margin:0}
-.more .rel{list-style:none;margin:0;padding:0 14px 10px}.rel li{margin:0}.rel a{display:flex;align-items:center;min-height:44px;font-weight:800;text-decoration:none;border-top:1px solid var(--sep)}
-.app>.sitefoot{margin:6px 16px 12px}
-.scroll{border-radius:8px}.scroll table{margin:0}
-[hidden]{display:none!important}
 /* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
-/* guide quick checks v1 (2026-12-01) */ .qc{margin:14px 0}.qc .check{border-top:0;padding-top:0}.step .peek,.qc .peek{margin:12px 0 4px}/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}</style>
-<!-- quick checks v1 -->
+/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}.substep{margin:1.6em 0 .4em;font-size:1.05rem}
+.check:focus{outline:3px solid var(--ring,currentColor);outline-offset:4px}
+.check .review{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-weight:700;color:inherit;text-underline-offset:3px}
+.linkback{font-weight:600;margin:0 0 .6em;padding-left:.7em;border-left:4px solid currentColor;opacity:.85}
+.rowicon.done{background:#e7e7e7;color:#333}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrapup .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.6em 0}
+.wrapup .tile{border-radius:14px;padding:12px;background:rgba(0,0,0,.05);text-align:center}
+.wrapup .tile b{display:block;font-size:1.6rem}
+.wrapup .btns{display:flex;flex-wrap:wrap;gap:10px}
+.wrapup .btns a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid currentColor;color:inherit}
+@media (prefers-reduced-motion:no-preference){.wrapup:not([hidden]){animation:wrapin .3s ease-out}@keyframes wrapin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a><div class="app">
-<header class="mast"><div class="top"><div data-site-crumb></div><span class="brand">Skill by Skill</span><button class="xbtn" id="pal" type="button" aria-label="Colors" aria-expanded="true" aria-controls="palette"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></div>
+<header class="top"><div data-site-crumb></div><span class="brand">Skill by Skill</span><button class="xbtn" id="pal" aria-label="Colors" aria-expanded="true" aria-controls="palette"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.200 0 1.800-.8 1.800-1.700 0-1.200-1-1.600-1-2.600 0-1 .800-1.700 1.900-1.700H17a4 4 0 0 0 4-4C21 6.600 17 3 12 3z"/><circle cx="7.500" cy="11" r="1.200"/><circle cx="10.500" cy="7" r="1.200"/><circle cx="15" cy="7.500" r="1.200"/></svg></button></header>
 <div class="palette" id="palette" role="group" aria-label="Colors and light mode"></div>
 <div class="palhint" id="palhint" data-for="palette" role="note" hidden><span><b>New here?</b> Tap a color to make it yours. It follows you to every page.</span><button type="button" aria-label="Got it, hide the color tip">Got it</button></div>
-<p id="live" class="sr-only" aria-live="polite"></p></header>
 <main id="main" tabindex="-1">
-<div class="intro"><div><span class="eyebrow">Guide · SQL</span><h1>SQL CTEs: How to Build a Query in Steps You Can Check</h1><p class="lead">Name each step, and check it before the next one runs · Written to be listened to · Part of <a href="../../">Skill by Skill</a></p><p class="meta">Content design by <a href="../../about.html" rel="author">Michael Nocito</a> &middot; Drafted with Claude (AI) · Published <time datetime="2026-07-29">July 29, 2026</time></p></div><span class="spot" aria-hidden="true"><svg width="52" height="52" viewBox="0 0 64 64"><ellipse cx="32" cy="16" rx="20" ry="7" fill="var(--fb)"/><path d="M12 16v32c0 4 9 7 20 7s20-3 20-7V16" fill="var(--card)" stroke="var(--fb)" stroke-width="3"/><path d="M12 30c0 4 9 7 20 7s20-3 20-7" fill="none" stroke="var(--fa)" stroke-width="3"/></svg></span></div>
-<p>By the end of this page you can take a question that needs four decisions and write it as four named steps, each one testable on its own. You will know the <code>WITH</code> syntax, how to stack one step on the next, how to check a step's row count before you build on it, and when a CTE is the wrong tool. It is about twenty-five minutes.</p>
-
-  <p>Here is what to actually do with it. Next time a query gets long enough that you have to scroll to understand it, stop and give its first step a name. Then run that step alone and look at the row count. Almost every query that produced a wrong number would have been caught right there.</p>
-
-  <p>The short version: a CTE is a named temporary result you define before the main query. It turns one query you cannot check into several you can.</p>
-
-  <p>One idea decides everything else here, so it gets the picture. Each named step takes the previous step's rows and narrows them, and every arrow has a row count you can read.</p>
-
-  <figure class="figure">
-    <svg viewBox="0 0 760 300" role="img" aria-labelledby="cteTitle cteDesc" xmlns="http://www.w3.org/2000/svg">
-      <title id="cteTitle">A query as four named steps</title>
-      <desc id="cteDesc">Four boxes arranged left to right, each connected to the next by an arrow, and each box smaller in height than the one before it. The first box is labelled all games and holds 82,956. An arrow leads to the second box, labelled rated, holding 10,507. An arrow leads to the third box, labelled well liked, holding 3,454. An arrow leads to the fourth box, labelled overlooked, holding 663. A final arrow leads to a result marker holding 175. Above each arrow is a small tick mark, showing that the row count can be read and checked at every step rather than only at the end. The shrinking boxes show a funnel in which every stage is visible and countable.</desc>
-      <g font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
-        <rect x="20" y="40" width="130" height="150" rx="12" fill="#FFFFFF" stroke="#0E7490" stroke-width="2"/>
-        <text x="85" y="120" font-size="17" font-weight="700" fill="#09090B" text-anchor="middle">82,956</text>
-        <text x="85" y="210" font-size="13" fill="#52525B" text-anchor="middle">all games</text>
-
-        <rect x="196" y="62" width="130" height="106" rx="12" fill="#FFFFFF" stroke="#0E7490" stroke-width="2"/>
-        <text x="261" y="120" font-size="17" font-weight="700" fill="#09090B" text-anchor="middle">10,507</text>
-        <text x="261" y="210" font-size="13" fill="#52525B" text-anchor="middle">rated</text>
-
-        <rect x="372" y="82" width="130" height="66" rx="12" fill="#FFFFFF" stroke="#0E7490" stroke-width="2"/>
-        <text x="437" y="120" font-size="17" font-weight="700" fill="#09090B" text-anchor="middle">3,454</text>
-        <text x="437" y="210" font-size="13" fill="#52525B" text-anchor="middle">well liked</text>
-
-        <rect x="548" y="96" width="130" height="38" rx="12" fill="#FFFFFF" stroke="#0E7490" stroke-width="2"/>
-        <text x="613" y="121" font-size="17" font-weight="700" fill="#09090B" text-anchor="middle">663</text>
-        <text x="613" y="210" font-size="13" fill="#52525B" text-anchor="middle">overlooked</text>
-
-        <rect x="700" y="103" width="46" height="24" rx="8" fill="#E0F2F7" stroke="#0E7490" stroke-width="2"/>
-        <text x="723" y="120" font-size="13" font-weight="700" fill="#09090B" text-anchor="middle">175</text>
-
-        <path d="M150 115 L190 115" stroke="#0E7490" stroke-width="2" fill="none"/>
-        <path d="M182 110 L190 115 L182 120" stroke="#0E7490" stroke-width="2" fill="none"/>
-        <path d="M326 115 L366 115" stroke="#0E7490" stroke-width="2" fill="none"/>
-        <path d="M358 110 L366 115 L358 120" stroke="#0E7490" stroke-width="2" fill="none"/>
-        <path d="M502 115 L542 115" stroke="#0E7490" stroke-width="2" fill="none"/>
-        <path d="M534 110 L542 115 L534 120" stroke="#0E7490" stroke-width="2" fill="none"/>
-        <path d="M678 115 L698 115" stroke="#0E7490" stroke-width="2" fill="none"/>
-
-        <path d="M164 84 L169 90 L179 78" stroke="#0E7490" stroke-width="2" fill="none"/>
-        <path d="M340 84 L345 90 L355 78" stroke="#0E7490" stroke-width="2" fill="none"/>
-        <path d="M516 84 L521 90 L531 78" stroke="#0E7490" stroke-width="2" fill="none"/>
-
-        <rect x="20" y="240" width="726" height="42" rx="10" fill="#E0F2F7" stroke="#E4E7EA"/>
-        <text x="36" y="266" font-size="13.5" fill="#09090B">Every step has a name and a number you can read on its own. A nested query has neither until the end.</text>
-      </g>
-    </svg>
-    <figcaption>The same work either way. Only one version lets you check it halfway.</figcaption>
-  </figure>
-
-  <div class="toc">
-    <strong>What you'll learn</strong>
-    <ol>
-      <li>What a CTE is, in one query</li>
-      <li>Stacking steps, and checking each one</li>
-      <li>The real four-step example</li>
-      <li>A CTE against a subquery, same answer</li>
-      <li>The full before and after</li>
-      <li>Edge cases and the honest limits</li>
-      <li>Why this works</li>
-      <li>Using this on your own project</li>
-      <li>The whole thing on one screen</li>
-    </ol>
-  </div>
-
-  <div class="note"><strong>The worked example is real.</strong> Every number on this page comes from a published portfolio project: finding the genuinely overlooked games in a catalog of 82,956, at <a href="https://github.com/michaelnocito/steam-hidden-gems" target="_blank" rel="noopener">Steam Hidden Gems on GitHub</a>. The steps below are the actual definition that produced the 175-game list. If <code>GROUP BY</code> is new, read <a href="../sql-group-by-having/">GROUP BY and HAVING</a> first, because step three here depends on it.</div>
-
-  <div class="step card pad">
-    <h2>1. What a CTE is, in one query</h2>
-
-    <p>Before the explanation: you write <code>WITH rated AS (...)</code> at the top of a query. Is <code>rated</code> a real table that now exists in your database, and would a colleague be able to query it tomorrow?</p>
-
-    <p>CTE stands for common table expression. Ignore the name. It is a way to say "first work this out and call it X", and then use X in the query below as though it were a table.</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH rated AS (
-    SELECT *
-    FROM games
-    WHERE TotalReviews >= 500
-)
-SELECT COUNT(*) FROM rated;</code></pre></div>
-
-    <p>That returns 10,507. The <code>WITH</code> block defines a step and names it. The <code>SELECT</code> underneath uses that name. Nothing was created and nothing was saved, which is the answer to the prequestion: <code>rated</code> exists only while this one query runs, and a colleague tomorrow would find nothing.</p>
-
-    <p>That temporariness is the point. You get the readability of a saved table with none of the cleanup, permissions or staleness that a real table brings.</p>
-
-    <p>Two rules of syntax cover almost everything. Each named step is wrapped in brackets after <code>AS</code>. Multiple steps are separated by commas, and the word <code>WITH</code> appears only once, at the very top.</p>
-
-    <div class="note"><strong>A CTE is a name for a step, not a performance feature.</strong> Most databases run the same work either way. What you gain is a query you can read, test in pieces, and hand to someone else.</div>
-  <div class="check"><span class="eyebrow">Quick check</span><p><b>How long does a CTE named rated exist?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Only for the one statement it is written in</button><button type="button" class="opt" data-ok="0">Until you close the session</button><button type="button" class="opt" data-ok="0">Until someone drops it, like a table</button></div><p class="why" role="status" hidden data-why="A CTE is a named step inside one query. Run the next query and it is gone."></p></div></div>
-
-  <div class="step card pad">
-    <h2>2. Stacking steps, and checking each one</h2>
-
-    <p>Before the explanation: your query has three stacked steps and the final answer is wrong. How many queries do you have to run to find out which step broke it?</p>
-
-    <p>One per step, and that is the whole argument for writing it this way. A later step can refer to any earlier one, so the steps form a chain.</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH rated AS (
-    SELECT * FROM games WHERE TotalReviews >= 500
+<div class="intro"><div><span class="eyebrow">Guide · SQL</span><h1>SQL CTEs, Subqueries, Temp Tables and Views</h1><p class="meta">Content design by <a href="../../about.html" rel="author">Michael Nocito</a> &middot; Drafted with Claude (AI) · Updated <time datetime="2026-12-15">December 15, 2026</time></p></div><span class="spot" aria-hidden="true"><svg width="52" height="52" viewBox="0 0 64 64"><ellipse cx="32" cy="16" rx="20" ry="7" fill="var(--fb)"/><path d="M12 16v32c0 4 9 7 20 7s20-3 20-7V16" fill="var(--card)" stroke="var(--fb)" stroke-width="3"/><path d="M12 30c0 4 9 7 20 7s20-3 20-7" fill="none" stroke="var(--fa)" stroke-width="3"/></svg></span></div>
+<p>A CTE gives one step of a query a name, so you can count that step on its own before you build on it. A subquery does the same work without the name. A temp table or a view keeps a result for longer than one query.</p>
+<p>This guide has three parts: <a href="#ctes">named steps you can count</a>, <a href="#sql-subqueries">subqueries</a>, and <a href="#keep-a-result">temp tables and views</a>.</p><div class="card pad"><span class="eyebrow">Quick answer</span><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH big AS (
+  SELECT * FROM orders WHERE revenue &gt; 600
 ),
-well_liked AS (
-    SELECT * FROM rated WHERE PctPositive >= 90
+by_rep AS (
+  SELECT rep, COUNT(*) AS orders, SUM(revenue) AS revenue
+  FROM big
+  GROUP BY rep
 )
-SELECT COUNT(*) FROM well_liked;</code></pre></div>
+SELECT COUNT(*) FROM big;   -- test a step: 8
+-- SELECT * FROM by_rep;     -- the real answer</code></pre></div><p class="meta">Uses the practice tables below. Change only the last line to count any step.</p></div>
+<div class="card pad" id="practice-data"><span class="eyebrow">Practice tables</span><p><b>Run this once in an empty practice database.</b> Sixteen orders, four regions, 9,890 in revenue, and a list of cancelled orders that holds one NULL on purpose.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>CREATE TABLE orders (
+  order_id INT, order_date DATE, rep VARCHAR(20),
+  region VARCHAR(10), product VARCHAR(10), revenue INT
+);
+INSERT INTO orders VALUES
+  (1001,'2026-01-05','Dana Reyes','North','Desk',880),
+  (1002,'2026-01-12','Owen Park','South','Chair',850),
+  (1003,'2026-01-19','Priya Shah','East','Desk',660),
+  (1004,'2026-01-26','Dana Reyes','North','Lamp',240),
+  (1005,'2026-02-02','Owen Park','South','Desk',660),
+  (1006,'2026-02-09','Priya Shah','East','Chair',680),
+  (1007,'2026-02-16','Dana Reyes','North','Chair',425),
+  (1008,'2026-02-23','Sam Okafor','West','Lamp',480),
+  (1009,'2026-03-02','Owen Park','South','Lamp',280),
+  (1010,'2026-03-09','Priya Shah','East','Desk',1100),
+  (1011,'2026-03-16','Dana Reyes','North','Desk',440),
+  (1012,'2026-03-23','Sam Okafor','West','Chair',765),
+  (1013,'2026-05-04','Priya Shah','East','Lamp',600),
+  (1014,'2026-05-11','Dana Reyes','North','Chair',510),
+  (1015,'2026-05-18','Owen Park','South','Desk',880),
+  (1016,'2026-05-25','Sam Okafor','West','Desk',440);
 
-    <p>Note that <code>well_liked</code> reads from <code>rated</code>, not from <code>games</code>. Each step narrows the one before it. The count comes back 3,454.</p>
-
-    <p>Now the habit that makes this worth doing. To test any step, change nothing except the final line.</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>-- Same CTEs above, then one of:
-SELECT COUNT(*) FROM rated;       -- 10,507
-SELECT COUNT(*) FROM well_liked;  -- 3,454
-SELECT * FROM well_liked LIMIT 5; -- eyeball actual rows</code></pre></div>
-
-    <p>Four counts down the chain tell you where a number went wrong, and they take seconds. A step that drops from 10,507 to 12 is a broken filter, and you find it at the step rather than at the end.</p>
-
-    <p>Say out loud why testing the third step of a deeply nested subquery is harder than this, before you read on. The answer is that a nested step has no name, so there is nothing to put after <code>FROM</code>. You have to cut the inner query out, paste it somewhere else, and hope you grabbed matching brackets. That friction is why people skip the check.</p>
-  <div class="check"><span class="eyebrow">Quick check</span><p><b>Your final count looks wrong. What is the quickest way to check the middle step?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">End the query with SELECT COUNT(*) FROM that step</button><button type="button" class="opt" data-ok="0">Rewrite it as a nested subquery</button><button type="button" class="opt" data-ok="0">Add ORDER BY to the last step</button></div><p class="why" role="status" hidden data-why="Each CTE has a name, so you can point the final SELECT at any step and count it on its own."></p></div></div>
-
-  <div class="step card pad">
-    <h2>3. The real four-step example</h2>
-
-    <p>Before the explanation: "an overlooked game" is not a column in any dataset. How many separate decisions do you think it takes to turn that phrase into rows?</p>
-
-    <p>Four, and naming them is most of the analysis. Here is the actual definition.</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH rated AS (
-    -- Step 1: enough reviews that the rating means something
-    SELECT * FROM games WHERE TotalReviews >= 500
-),
-well_liked AS (
-    -- Step 2: players actually rate it highly
-    SELECT * FROM rated WHERE PctPositive >= 90
-),
-overlooked AS (
-    -- Step 3: not many people own it
-    SELECT * FROM well_liked WHERE EstOwnersMid <= 50000
-),
-genre_avg AS (
-    -- Step 4: what "highly rated" means in its own genre
-    SELECT PrimaryGenre, AVG(PctPositive) AS genre_rating
-    FROM rated
-    GROUP BY PrimaryGenre
-    HAVING COUNT(*) >= 100
+CREATE TABLE cancelled (order_id INT);
+INSERT INTO cancelled VALUES (1004), (1009), (NULL);</code></pre></div><p class="meta">Every query on this page ran in SQLite. They run the same way in PostgreSQL, MySQL 8, SQL Server and DuckDB. No database yet? <a href="../set-up-a-sql-database/">Set one up</a>.</p></div>
+<h2 id="ctes">Part 1: Named steps you can count</h2><p>A CTE gives one step of a query a name. Every named step can be counted on its own, which is how you find the step that went wrong.</p>
+<details class="card step raised" id="what-a-cte-is" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">1</span><span class="rowtext"><span>A CTE names one step</span><small>WITH, a name, and a query in brackets</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>CTE stands for common table expression. Ignore the name. It is a way to say "first work this out and call it X", then use X below as though it were a table:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH big AS (
+  SELECT * FROM orders WHERE revenue &gt; 600
 )
-SELECT o.Name,
-       o.PrimaryGenre,
-       o.PctPositive,
-       ROUND(g.genre_rating, 1) AS genre_avg
-FROM overlooked AS o
-JOIN genre_avg AS g ON o.PrimaryGenre = g.PrimaryGenre
-ORDER BY o.PctPositive DESC;</code></pre></div>
-
-    <p>The counts down the chain are 82,956, then 10,507, then 3,454, then 663. Each drop is a decision someone can argue with, which is the right kind of argument to be able to have.</p>
-
-    <p>Step four is doing something different from the first three, and it is worth noticing. It does not narrow the rows. It calculates a genre average from the <code>rated</code> step, and then the final query joins it back on. A CTE used this way is a lookup table you build on the spot. That pattern, calculate a summary then join it back to the detail, is one of the most useful things CTEs do.</p>
-
-    <p>The results say something the raw ranking could not. Kabuto Park sits at 99.9% positive in Casual, a genre averaging 84.6%. The Werecleaner is at 99.4% in Action, where the average is 80.9%. Both were invisible in a plain top-rated list, because a plain list is full of games with forty reviews.</p>
-
-    <p>Picture running that chain against a table you actually work with. What would your four steps be, and which of them would you expect to be the one someone argues about?</p>
-  </div>
-
-  <div class="step card pad">
-    <h2>4. A CTE against a subquery, same answer</h2>
-
-    <p>Before the explanation: both versions below return identical rows. If the database does the same work either way, does the choice matter at all?</p>
-
-    <p>Here is the nested version of just the first two steps.</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*)
-FROM (
-    SELECT * FROM (
-        SELECT * FROM games WHERE TotalReviews >= 500
-    ) WHERE PctPositive >= 90
-);</code></pre></div>
-
-    <p>Same 3,454. It is correct, and the criticism is not that it is bad style. It is that you read it inside out, from the middle brackets to the edges, which is the opposite of the order the work happens in. Nothing has a name, so nothing can be tested without surgery.</p>
-
-    <p>The choice matters for the person reading it in three months, which is usually you. That is the entire argument, and it is enough.</p>
-
-    <div class="scroll"><table>
-      <tr><th>Situation</th><th>Reach for</th></tr>
-      <tr><td>Two or more steps stacked on each other</td><td>A CTE per step</td></tr>
-      <tr><td>A summary you need to join back to the detail</td><td>A CTE</td></tr>
-      <tr><td>A step you want to run and count on its own</td><td>A CTE</td></tr>
-      <tr><td>One small condition inside a <code>WHERE</code></td><td>A subquery, inline</td></tr>
-      <tr><td>A step used in many different queries over time</td><td>A view, saved in the database</td></tr>
-    </table></div>
-
-    <p>That last row is the honest boundary. A CTE vanishes when the query ends. If three people need the same step next week, it belongs in a view or a table, not copied into three files.</p>
-  </div>
-
-  <div class="step card pad">
-    <h2>5. The full before and after</h2>
-
-    <p>Same question: which highly rated games have very few owners, relative to their own genre?</p>
-
-    <h3>Before</h3>
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT Name, PrimaryGenre, PctPositive
-FROM games
-WHERE TotalReviews >= 500
-  AND PctPositive >= 90
-  AND EstOwnersMid <= 50000
-ORDER BY PctPositive DESC;</code></pre></div>
-
-    <p>It runs and returns 663 rows. Three problems, none of which produce an error. The three thresholds sit in one clause with no stated reason, so nobody can tell which was the judgment call. There is no way to see how many rows each condition removed. And it cannot answer the actual question, because comparing a game to its own genre needs an average that this query never calculates.</p>
-
-    <h3>After</h3>
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>-- ============================================================
--- STEP 5: Which well-rated games are overlooked in their genre?
--- WHY: A plain top-rated list is dominated by games with forty
---      reviews. Each step below removes one specific problem,
---      and each has a row count you can check on its own.
--- COUNTS: 82,956 all games, 10,507 rated, 3,454 well liked,
---      663 overlooked. Change a threshold and rerun the counts.
--- ============================================================
-WITH rated AS (
-    --Games with enough reviews for the rating to be stable
-    SELECT * FROM games WHERE TotalReviews >= 500
+SELECT COUNT(*) FROM big;</code></pre></div><p>That returns 8. The WITH block defines a step and names it, and the SELECT underneath uses the name. Nothing was created and nothing was saved: <code>big</code> exists only while this one query runs. A colleague who looks for it tomorrow finds nothing.</p><p>Two rules cover almost all of the syntax. Each step goes in brackets after <code>AS</code>. Steps are separated by commas, and the word <code>WITH</code> appears once, at the very top.</p><p>A CTE is a name for a step, not a speed feature. Most databases do the same work either way. What you gain is a query you can read top to bottom, test in pieces and hand to someone else.</p><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check</span><p><b>How long does a CTE named <code>big</code> exist?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Only for the one query it is written in</button><button type="button" class="opt" data-ok="0">Until you close the session</button><button type="button" class="opt" data-ok="0">Until someone drops it, like a table</button></div><p class="why" role="status" hidden data-why="A CTE is part of one statement. When that statement finishes, the name is gone."></p><a class="review" href="#what-a-cte-is">Not sure? Review “A CTE names one step”</a></div></div></details>
+<details class="card step raised" id="stack-and-count" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">2</span><span class="rowtext"><span>Stack steps and count each one</span><small>Change only the last line to test a step</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">Step 1 named one step. A later step can read from an earlier one, so the steps form a chain.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH big AS (
+  SELECT * FROM orders WHERE revenue &gt; 600
 ),
-well_liked AS (
-    --Of those, the ones players rate 90% positive or better
-    SELECT * FROM rated WHERE PctPositive >= 90
-),
-overlooked AS (
-    --Of those, the ones hardly anyone owns
-    SELECT * FROM well_liked WHERE EstOwnersMid <= 50000
-),
-genre_avg AS (
-    --Separately: the average rating within each genre,
-    --  built from rated so it is not skewed by tiny samples
-    SELECT PrimaryGenre, AVG(PctPositive) AS genre_rating
-    FROM rated
-    GROUP BY PrimaryGenre
-    HAVING COUNT(*) >= 100
+by_rep AS (
+  SELECT rep, COUNT(*) AS orders, SUM(revenue) AS revenue
+  FROM big
+  GROUP BY rep
 )
---Finally: the overlooked games, each shown next to its genre average
-SELECT o.Name,
-       o.PrimaryGenre,
-       o.PctPositive,
-       ROUND(g.genre_rating, 1) AS genre_avg
-FROM overlooked AS o
-JOIN genre_avg AS g ON o.PrimaryGenre = g.PrimaryGenre
-ORDER BY o.PctPositive DESC;</code></pre></div>
-
-    <p>Every threshold now sits next to the reason for it. Every step can be counted. The genre comparison the question actually asked for is present. The comment format is the one from <a href="../sql-teaching-comments/">how to comment SQL so it teaches</a>.</p>
-  </div>
-
-  <div class="step card pad">
-    <h2>6. Edge cases and the honest limits</h2>
-
-    <p>Before the explanation: you split a slow query into six tidy CTEs and it gets slower. What could naming a step possibly have to do with speed?</p>
-
-    <p>Six things worth knowing.</p>
-
-    <p><strong>Some databases treat a CTE as a fence.</strong> This is the answer to the prequestion. PostgreSQL before version 12 materialised every CTE, meaning it calculated each one fully instead of folding it into the wider plan, so a filter in the final query could not push down into the step above. Modern PostgreSQL inlines them by default, and you can force either behavior with <code>AS MATERIALIZED</code> or <code>AS NOT MATERIALIZED</code>. If a rewrite got slower, that is the first thing to look at.</p>
-
-    <p><strong>A CTE referenced twice may be computed twice.</strong> Where CTEs are inlined, using the same step in two places can run it twice. Usually irrelevant. On a step that scans forty million rows, not irrelevant. <a href="../handle-large-datasets/">Handling large datasets</a> covers working at that size.</p>
-
-    <p><strong>Only one <code>WITH</code>, and commas between steps.</strong> Writing <code>WITH</code> again before the second step is the most common syntax error here, and the message rarely points at the real line.</p>
-
-    <p><strong>A trailing comma before the final <code>SELECT</code> breaks it.</strong> The last CTE has no comma after its closing bracket. This bites every time you reorder steps.</p>
-
-    <p><strong>Naming a step after a real table shadows it.</strong> If you write <code>WITH games AS (...)</code>, every mention of <code>games</code> below now means your step, not the table. Occasionally deliberate. More often an afternoon lost.</p>
-
-    <p><strong>Recursive CTEs are a different tool wearing the same word.</strong> <code>WITH RECURSIVE</code> lets a step refer to itself, which is how you walk a hierarchy such as an employee reporting chain or a folder tree. It shares the syntax and almost nothing else, and it is worth learning separately once ordinary CTEs feel automatic.</p>
-  </div>
-
-  <h2>Why this works</h2>
-
-  <p>The readability gain is not a matter of taste, and the reason is about the reader rather than the database. Working memory holds only a few items at once, so comprehension collapses when a reader has to keep several unresolved pieces in mind at the same time. Sweller's work on cognitive load shows that material forcing you to hold and integrate separated elements imposes a load that is unrelated to the actual difficulty of the idea, and that removing that split improves both understanding and transfer (Sweller, 1988, <em>Cognitive Science</em>, 12(2), 257–285). A nested subquery is exactly that structure. You hold three open brackets in mind while hunting for the innermost one. Naming the step replaces the held item with a word, and the load goes away.</p>
-
-  <p>The testability gain comes from something simpler. Each named step is a relation in its own right, so the same operations apply to it as to any table, including <code>COUNT</code>. That closure is built into the relational model rather than added by CTE syntax: every operation returns a relation, so results can be fed into further operations without limit (Codd, 1970, <em>Communications of the ACM</em>, 13(6), 377–387). A CTE only gives that property a name you can type.</p>
-
-  <p>There is a second reason this page keeps asking you to answer before it explains. Learners who are asked to explain a worked example to themselves as they go understand it better, and apply it to new problems better, than learners who read the same example straight through (Chi, Bassok, Lewis, Reimann, &amp; Glaser, 1989, <em>Cognitive Science</em>, 13(2), 145–182).</p>
-
-  <h2>Using this on your own project</h2>
-
-  <p>Think of the longest query you have written. Could you say what its middle does without reading the whole thing? If not, that is the one to split first.</p>
-
-  <p>Converting a whole project of queries at once is grim and you will stop halfway. Do this instead, in order.</p>
-
-  <ol>
-    <li><strong>Write the steps in English first</strong>, before any SQL. "Enough reviews, then well rated, then few owners." If you cannot list the steps, the query is not ready to write.</li>
-    <li><strong>Give each step the name you just said.</strong> <code>rated</code> and <code>well_liked</code> beat <code>cte1</code> and <code>t2</code>, which are names that carry nothing.</li>
-    <li><strong>Count every step as you add it.</strong> Add the CTE, run <code>SELECT COUNT(*)</code> against it, look at the number, then write the next step. Catching a bad filter here costs seconds.</li>
-    <li><strong>Write the counts into the file</strong> as a comment. Anyone rerunning it later can tell immediately whether the data has shifted underneath them.</li>
-    <li><strong>Promote a step to a view</strong> the moment a second query needs it. Copying a CTE between files is how two definitions of the same thing start to drift.</li>
-  </ol>
-
-  <p>If you have paper nearby and five spare minutes, there is one drawing worth doing, and it is optional. Draw four boxes shrinking left to right, write your own project's step names under them, and put the row count you expect inside each. Then run the counts and compare. Where your guess was furthest off is where your data is not what you think it is.</p>
-
-  <div class="note"><strong>More detail on this, and more like it.</strong> Every how-to sits in one place on the <a href="../">guides index</a>: SQL, Tableau, data migration, and the working habits around them.</div>
-
-  <h2>The whole thing on one screen</h2>
-
-  <p>This is the retrieval sheet. Cover the right column, work down the left, and say each answer out loud before you check it.</p>
-
-  <div class="scroll"><table>
-    <tr><th>Concept</th><th>What it does</th></tr>
-    <tr><td>CTE</td><td>A named temporary result, defined before the main query and gone after it.</td></tr>
-    <tr><td><code>WITH name AS (...)</code></td><td>The whole syntax. <code>WITH</code> appears once, at the top.</td></tr>
-    <tr><td>Several steps</td><td>Separated by commas. No comma before the final <code>SELECT</code>.</td></tr>
-    <tr><td>Stacking</td><td>A later step selects from an earlier one, forming a chain.</td></tr>
-    <tr><td>Testing a step</td><td>Change only the last line to <code>SELECT COUNT(*) FROM step</code>.</td></tr>
-    <tr><td>Summary and join back</td><td>Build an average in a CTE, then join it to the detail rows.</td></tr>
-    <tr><td>Against a subquery</td><td>Same result. The CTE reads top to bottom and can be tested.</td></tr>
-    <tr><td>Against a view</td><td>A view persists for everyone. A CTE lives for one query.</td></tr>
-    <tr><td>Performance</td><td>Usually the same plan. Older PostgreSQL fenced CTEs, which can slow a rewrite.</td></tr>
-    <tr><td><code>AS MATERIALIZED</code></td><td>Forces the step to be computed once and held, in PostgreSQL 12 and later.</td></tr>
-    <tr><td>Shadowing</td><td>Naming a CTE after a real table hides that table for the rest of the query.</td></tr>
-    <tr><td><code>WITH RECURSIVE</code></td><td>A step that refers to itself. For hierarchies. A separate topic.</td></tr>
-    <tr><td>Naming</td><td>Say the step in English, then use those words. Not <code>cte1</code>.</td></tr>
-    <tr><td>The habit</td><td>Count every step as you add it, before writing the next one.</td></tr>
-  </table></div>
-
-  <div class="note"><strong>The one habit to keep.</strong> If you take nothing else from this page, run <code>SELECT COUNT(*)</code> on each step as you write it. The chain is only worth building because you can check it halfway, and the check takes seconds. If a query breaks in a way this page does not cover, there is a general <a href="../technical-tenacity/">diagnosis loop for being stuck</a>.</div>
-
-  <p>One last thought, and I would genuinely like other people's answers. Splitting my query into named steps changed the analysis, not just the formatting: once <code>rated</code> had a name, it was obvious that the genre average should be built from it rather than from the whole catalog, and that one choice moved the results. Has naming a step ever changed what you decided to calculate?</p>
-
-  <h2>References</h2>
-  <ul class="refs">
-    <li>Codd, E. F. (1970). A relational model of data for large shared data banks. <em>Communications of the ACM</em>, 13(6), 377–387.</li>
-    <li>Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. <em>Cognitive Science</em>, 12(2), 257–285.</li>
-    <li>Chi, M. T. H., Bassok, M., Lewis, M. W., Reimann, P., &amp; Glaser, R. (1989). Self-explanations: How students study and use examples in learning to solve problems. <em>Cognitive Science</em>, 13(2), 145–182.</li>
-  </ul>
-
-
-  <section id="sql-subqueries" class="merged">
-  <h2>Subquery vs CTE in SQL: Same Logic, One You Can Check</h2>
-  <p class="byline">Content design by <a href="../../about.html" rel="author">Michael Nocito</a> &middot; Drafted with Claude (AI) · Published <time datetime="2026-08-08">August 8, 2026</time></p>
-
-  <p>By the end of this page you can write a query that uses the answer to another query, recognize the four places one can go, spot the correlated kind that runs once per row, avoid the <code>NOT IN</code> that silently returns nothing, and convert any nest into named steps you can count one at a time. It is about twenty-five minutes, and every query and result below was run.</p>
-
-  <p>Here is what to do today, on the most nested query you own. Take the innermost subquery, lift it out to the top as a CTE with a real name, and run <code>SELECT COUNT(*)</code> against that name. You now know how many rows the middle of your query is working with, which is the one number a nested version will not give you.</p>
-
-  <p>The short version: a subquery is a query used as a value, a list, or a table. A CTE is the same query given a name up front. The logic is identical and only one of them can be checked in pieces.</p>
-
-  <p>That difference is the idea, so it gets the picture.</p>
-
-  <figure class="figure">
-    <svg viewBox="0 0 760 272" role="img" aria-labelledby="sqTitle sqDesc" xmlns="http://www.w3.org/2000/svg">
-      <title id="sql-subqueries--sqTitle">Nested, or named and countable</title>
-      <desc id="sql-subqueries--sqDesc">Two arrangements of the same three-part query sit side by side. On the left, three rounded rectangles are drawn one inside another like nested boxes, the innermost small and buried at the centre. Only the outermost box has a count chip attached to its right-hand edge, showing the figure 4; the two inner boxes have no chip and no way to attach one, because nothing outside can reach them. On the right the same three parts are drawn as three separate boxes stacked vertically and joined by short downward arrows, each box the same size as the others. Every one of the three boxes has its own count chip on its right-hand edge, reading 16, then 8, then 4 from top to bottom. The final figure is 4 in both arrangements, so the answer has not changed; what has changed is that two intermediate numbers now exist and can be read.</desc>
-      <g font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
-        <rect x="30" y="46" width="252" height="176" rx="14" fill="#FFFFFF" stroke="#0E7490" stroke-width="2.4"/>
-        <rect x="60" y="80" width="192" height="110" rx="12" fill="#F5F7F8" stroke="#A1A1AA" stroke-width="2"/>
-        <rect x="94" y="112" width="124" height="48" rx="10" fill="#E9ECEF" stroke="#A1A1AA" stroke-width="2"/>
-        <rect x="290" y="118" width="58" height="32" rx="8" fill="#E0F2F7" stroke="#0E7490" stroke-width="2"/>
-        <text x="319" y="140" font-size="16" font-weight="700" fill="#09090B" text-anchor="middle">4</text>
-        <path d="M282 134 L286 134" stroke="#0E7490" stroke-width="2.4" fill="none"/>
-
-        <g stroke="#0E7490" stroke-width="2.4" fill="#FFFFFF">
-          <rect x="440" y="34" width="212" height="52" rx="12"/>
-          <rect x="440" y="110" width="212" height="52" rx="12"/>
-          <rect x="440" y="186" width="212" height="52" rx="12"/>
-        </g>
-        <g stroke="#52525B" stroke-width="2.2" fill="none">
-          <path d="M546 86 L546 100"/><path d="M546 108 L540 96 M546 108 L552 96"/>
-          <path d="M546 162 L546 176"/><path d="M546 184 L540 172 M546 184 L552 172"/>
-        </g>
-        <g fill="#E0F2F7" stroke="#0E7490" stroke-width="2">
-          <rect x="668" y="44" width="62" height="32" rx="8"/>
-          <rect x="668" y="120" width="62" height="32" rx="8"/>
-          <rect x="668" y="196" width="62" height="32" rx="8"/>
-        </g>
-        <g font-size="16" font-weight="700" fill="#09090B" text-anchor="middle">
-          <text x="699" y="66">16</text><text x="699" y="142">8</text><text x="699" y="218">4</text>
-        </g>
-        <g stroke="#0E7490" stroke-width="2.4" fill="none">
-          <path d="M652 60 L664 60"/><path d="M652 136 L664 136"/><path d="M652 212 L664 212"/>
-        </g>
-      </g>
-    </svg>
-    <figcaption>Same three steps, same final answer. Nested, only the outside has a number you can read. Named, every step has one, and the step where the count goes wrong is the step that is wrong.</figcaption>
-  </figure>
-
-  <div class="toc">
-    <strong>What you'll learn</strong>
-    <ol>
-      <li>What a subquery is, and the four places it goes</li>
-      <li>A scalar subquery: one value</li>
-      <li>IN, and the NOT IN that returns nothing</li>
-      <li>Correlated subqueries: one run per row</li>
-      <li>The derived table, and where it stops being readable</li>
-      <li>The CTE: the same query with a name</li>
-      <li>Counting every step</li>
-      <li>When a window function beats both</li>
-      <li>The full before and after</li>
-      <li>Edge cases that break a subquery</li>
-      <li>Why this works</li>
-      <li>Using this on your own project</li>
-      <li>The whole thing on one screen</li>
-    </ol>
-  </div>
-
-  <div class="note"><strong>Every result on this page is real.</strong> Sixteen orders, 9,890 in revenue, the same table used across this whole set of guides, loaded into DuckDB and queried. DuckDB's dialect is close to PostgreSQL, so these transfer to Postgres, Redshift and Snowflake unchanged.</div>
-
-  <div class="step card pad">
-    <h3>1. What a subquery is, and the four places it goes</h3>
-
-    <p>A subquery is a <code>SELECT</code> written inside another statement, wrapped in brackets. What it is <em>for</em> depends on where you put it, and there are only four places.</p>
-
-    <div class="scroll"><table>
-      <tr><th>Where</th><th>What it must return</th><th>What it is doing</th></tr>
-      <tr><td>In <code>WHERE</code>, against <code>=</code> or <code>&gt;</code></td><td>One value</td><td>Supplying a number you would otherwise look up first</td></tr>
-      <tr><td>In <code>WHERE</code>, against <code>IN</code></td><td>One column, any number of rows</td><td>Supplying a list to match against</td></tr>
-      <tr><td>In <code>SELECT</code></td><td>One value</td><td>Putting a total or a rate beside every row</td></tr>
-      <tr><td>In <code>FROM</code></td><td>A whole table</td><td>Querying the result of a query</td></tr>
-    </table></div>
-
-    <p>Everything else on this page is one of those four with a variation. Knowing which of the four you are writing tells you immediately what shape the subquery has to return, and most subquery errors are a shape mismatch: a list where one value was expected, or one column where a table was.</p>
-  </div>
-
-  <div class="step card pad">
-    <h3>2. A scalar subquery: one value</h3>
-
-    <p>Before the explanation: you want the orders worth more than the average order. Say why you cannot write <code>WHERE revenue &gt; AVG(revenue)</code>.</p>
-
-    <p>Because <code>WHERE</code> runs before any aggregation, so at the moment it is evaluated there is no average yet. The subquery solves it by computing the average as a separate, complete query first.</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) AS orders, SUM(units*unit_price) AS revenue
-FROM orders
-WHERE units*unit_price &gt; (SELECT AVG(units*unit_price) FROM orders);
-
-8 | 6475</code></pre></div>
-
-    <p>Eight of the sixteen orders, worth 6,475 between them. The average itself is 9,890 ÷ 16, which is 618.125, and the eight are the ones above it.</p>
-
-    <p>A subquery that returns exactly one value is called <strong>scalar</strong>, and it can be used anywhere a number could be. That includes the select list, which is how you put a whole-table figure beside every row:</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT order_id,
-       units*unit_price AS revenue,
-       ROUND(100.0*(units*unit_price)
-             / (SELECT SUM(units*unit_price) FROM orders), 1) AS pct
-FROM orders ORDER BY revenue DESC LIMIT 3;
-
-1010 | 1100 | 11.1
-1001 |  880 |  8.9
-1015 |  880 |  8.9</code></pre></div>
-
-    <p>The largest order is 11.1% of everything. Check it: 1,100 ÷ 9,890 is 0.1112. The subquery ran once, not once per row, because it does not depend on the row it sits beside. That distinction becomes the whole of section four.</p>
-  </div>
-
-  <div class="step card pad">
-    <h3>3. IN, and the NOT IN that returns nothing</h3>
-
-    <p><code>IN</code> takes a list rather than a value, so the subquery returns one column and as many rows as it likes.</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) FROM orders
-WHERE order_id IN (SELECT order_id FROM cancelled);
-
-2</code></pre></div>
-
-    <p>Two of the sixteen orders are on the cancelled list. Now the obvious next step, and this is the one to slow down for.</p>
-
-    <p>Before the explanation: the cancelled table holds three rows, <code>1004</code>, <code>1009</code> and one <code>NULL</code>. Predict how many of the sixteen orders come back as not cancelled.</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) FROM orders
-WHERE order_id NOT IN (SELECT order_id FROM cancelled);
-
-0</code></pre></div>
-
-    <p>Zero. Not fourteen. Every row disappeared, and nothing errored.</p>
-
-    <p>The reason is that <code>x NOT IN (a, b, NULL)</code> expands to <code>x &lt;&gt; a AND x &lt;&gt; b AND x &lt;&gt; NULL</code>, and a comparison with <code>NULL</code> is never true, it is unknown. An <code>AND</code> chain containing an unknown can never come out true, so no row qualifies. The full account of why unknown behaves that way is in <a href="../sql-null/">NULL in SQL</a>, and this is its most expensive consequence.</p>
-
-    <p>Two fixes, both verified on the same data:</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>-- exclude the NULLs from the list
-WHERE order_id NOT IN (SELECT order_id FROM cancelled WHERE order_id IS NOT NULL)
-14
-
--- or use NOT EXISTS, which is immune by construction
-WHERE NOT EXISTS (SELECT 1 FROM cancelled c WHERE c.order_id = o.order_id)
-14</code></pre></div>
-
-    <p>Prefer <code>NOT EXISTS</code>. It cannot be broken by a null appearing in the list next month, it usually plans at least as well, and it reads as what you mean: there is no matching row. Keep <code>IN</code> for the positive case, where a null in the list is harmless.</p>
-  </div>
-
-  <div class="step card pad">
-    <h3>4. Correlated subqueries: one run per row</h3>
-
-    <p>A subquery that refers to a column from the outer query cannot be computed once, because its answer is different for every outer row. That is a <strong>correlated</strong> subquery.</p>
-
-    <p>The question: which orders beat the average <em>for their own region</em>? Here are the region averages first, so there is something to check against.</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>East  | 4 orders | 3040 | 760.00
-North | 5 orders | 2495 | 499.00
-South | 4 orders | 2670 | 667.50
-West  | 3 orders | 1685 | 561.67</code></pre></div>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT o.order_id, o.region, o.units*o.unit_price AS revenue
-FROM orders o
-WHERE o.units*o.unit_price &gt; (
-  SELECT AVG(i.units*i.unit_price)
-  FROM orders i
-  WHERE i.region = o.region)
-ORDER BY o.region, revenue DESC;
-
-1010 | East  | 1100
-1001 | North |  880
-1014 | North |  510
-1015 | South |  880
-1002 | South |  850
-1012 | West  |  765</code></pre></div>
-
-    <p>Six orders. Check one: North's average is 499, and North's orders are 880, 510, 440, 425 and 240, so exactly two clear it. The inner query ran sixteen times, once per outer row, each time filtered to that row's region.</p>
-
-    <p>Two things follow. It reads well, because the <code>WHERE i.region = o.region</code> line says out loud what "their own region" means. And it is the slowest shape on this page, because it is a loop: on sixteen rows nobody notices, on sixteen million it is the difference between a second and a coffee break. Section eight has the version that does the same job in one pass.</p>
-  </div>
-
-  <div class="step card pad">
-    <h3>5. The derived table, and where it stops being readable</h3>
-
-    <p>A subquery in <code>FROM</code> returns a whole table, which the outer query then treats as if it were one. It has to be given an alias, and it is the shape that lets you filter on an aggregate you just computed.</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT region, revenue FROM (
-  SELECT region, SUM(units*unit_price) AS revenue
-  FROM orders GROUP BY 1
-) t
-WHERE revenue &gt; 2500
-ORDER BY revenue DESC;
-
-East  | 3040
-South | 2670</code></pre></div>
-
-    <p>This works and it is fine at one level deep. The trouble starts at two, because the reading order inverts: the query executes from the inside out and is written from the outside in, so you scroll down to find the beginning. At three levels, with a join in the middle, nobody reads it at all, including whoever wrote it.</p>
-
-    <p>There is also a practical limitation worth knowing before it bites. A derived table can only be used once. If two parts of your query need the same intermediate result, you write it twice, and then somebody edits one copy.</p>
-  </div>
-
-  <div class="step card pad">
-    <h3>6. The CTE: the same query with a name</h3>
-
-    <p>A common table expression is the same subquery moved to the top and given a name with <code>WITH</code>. Here is the derived table from section five, unchanged in meaning:</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH by_region AS (
-  SELECT region, SUM(units*unit_price) AS revenue
-  FROM orders GROUP BY 1
-)
-SELECT region, revenue
-FROM by_region
-WHERE revenue &gt; 2500
-ORDER BY revenue DESC;
-
-East  | 3040
-South | 2670</code></pre></div>
-
-    <p>Identical output. What changed is that the steps are now in the order they happen, the intermediate result has a name a person chose, and the final <code>SELECT</code> is short enough to read in one go.</p>
-
-    <p>They stack, separated by commas, and each one can use the ones above it:</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH big AS (
-  SELECT * FROM orders WHERE units*unit_price &gt; 600
-), by_rep AS (
-  SELECT rep, COUNT(*) AS orders, SUM(units*unit_price) AS revenue
-  FROM big GROUP BY 1
-)
-SELECT rep, orders, revenue FROM by_rep ORDER BY revenue DESC;
-
-Priya Shah | 3 | 2440
-Owen Park  | 3 | 2390
-Dana Reyes | 1 |  880
-Sam Okafor | 1 |  765</code></pre></div>
-
-    <p>Eight large orders, spread four ways. Reading it top to bottom describes the analysis in the order somebody would explain it out loud: first take the large orders, then group them by rep, then sort. A nested version of the same thing says the last step first.</p>
-
-    <p>A named step can also be used more than once, which the derived table could not. <a href="../sql-ctes/">The CTE guide</a> goes further into the syntax and into building a query in checkable stages; this page is about when to reach for one instead of a subquery.</p>
-  </div>
-
-  <div class="step card pad">
-    <h3>7. Counting every step</h3>
-
-    <p>This is the practical reason to prefer CTEs, and it is worth more than the readability.</p>
-
-    <p>When a nested query returns the wrong answer, you have one number, the final one, and no way to tell which layer went wrong. With named steps you can point <code>SELECT COUNT(*)</code> at any of them by changing the last line:</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH big AS (
-  SELECT * FROM orders WHERE units*unit_price &gt; 600
-), by_rep AS (
-  SELECT rep, COUNT(*) AS orders, SUM(units*unit_price) AS revenue
-  FROM big GROUP BY 1
-)
+SELECT * FROM by_rep ORDER BY revenue DESC;</code></pre></div><div class="scroll"><table><tr><th>rep</th><th>orders</th><th>revenue</th></tr><tr><td>Priya Shah</td><td>3</td><td>2440</td></tr><tr><td>Owen Park</td><td>3</td><td>2390</td></tr><tr><td>Dana Reyes</td><td>1</td><td>880</td></tr><tr><td>Sam Okafor</td><td>1</td><td>765</td></tr></table></div><p><code>by_rep</code> reads from <code>big</code>, not from <code>orders</code>. Read top to bottom, the query says what you would say out loud: take the large orders, then group them by rep.</p><p>Here is the habit that makes this worth doing. To test any step, keep the CTEs and change only the last line:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>-- Same two CTEs above, then one of:
+SELECT COUNT(*) FROM orders;   -- 16
 SELECT COUNT(*) FROM big;      -- 8
--- SELECT COUNT(*) FROM by_rep;   -- 4</code></pre></div>
-
-    <p>Sixteen orders in, eight survive the filter, four rows come out of the grouping. Write those three numbers down before you run the real query, then compare. A filter that was meant to remove a handful and removed most of the table announces itself immediately, and a grouping that produced more rows than you have categories means a join multiplied something.</p>
-
-    <p>Say out loud what the equivalent debugging looks like on a three-deep nested query. You comment out the outer layers one at a time, editing the query to inspect it, which means the thing you are testing is no longer the thing that was wrong. Named steps let you look without changing anything above the last line.</p>
-  </div>
-
-  <div class="step card pad">
-    <h3>8. When a window function beats both</h3>
-
-    <p>The correlated subquery from section four asked: is this order above its region's average? Here is the same question with no subquery at all.</p>
-
-    <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT order_id, region, revenue FROM (
-  SELECT order_id, region,
-         units*unit_price AS revenue,
-         AVG(units*unit_price) OVER (PARTITION BY region) AS region_avg
-  FROM orders)
-WHERE revenue &gt; region_avg
-ORDER BY region, revenue DESC;
-
-1010 | East  | 1100
-1001 | North |  880
-1014 | North |  510
-1015 | South |  880
-1002 | South |  850
-1012 | West  |  765</code></pre></div>
-
-    <p>The same six orders. <code>AVG(...) OVER (PARTITION BY region)</code> computes each region's average once and attaches it to every row of that region, in a single pass, instead of running a separate query per row.</p>
-
-    <p>So the rule of thumb: whenever a correlated subquery is computing an aggregate over a group the outer row belongs to, a window function does it faster and usually more clearly. <a href="../sql-window-functions/">Window functions</a> covers the rest of what <code>OVER</code> can do. Correlated subqueries keep their place for existence checks and for logic a window cannot express.</p>
-
-    <p>Picture the slowest query you are responsible for. Is there a subquery inside it that mentions a column from the outer query? That one line is where the time is going.</p>
-  </div>
-
-  <h3>The full before and after</h3>
-
-  <p>Same question: which reps are carrying the large orders?</p>
-
-  <h4>Before</h4>
-  <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT rep, COUNT(*), SUM(revenue) FROM (
-  SELECT rep, units*unit_price AS revenue FROM orders
-  WHERE units*unit_price &gt; (SELECT AVG(units*unit_price) FROM orders)
-) x GROUP BY 1 ORDER BY 3 DESC;</code></pre></div>
-  <p>Correct, and it has to be read from the middle outwards. The threshold is buried two levels down. There is no way to ask how many rows survived the filter without editing the query, and the derived table is called <code>x</code>, which tells the next reader nothing.</p>
-
-  <h4>After</h4>
-  <div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH avg_order AS (
-  SELECT AVG(units*unit_price) AS v FROM orders          -- 618.125
-), big AS (
-  SELECT * FROM orders
-  WHERE units*unit_price &gt; (SELECT v FROM avg_order)     -- 8 rows
-), by_rep AS (
-  SELECT rep, COUNT(*) AS orders, SUM(units*unit_price) AS revenue
-  FROM big GROUP BY 1                                    -- 4 rows
+SELECT COUNT(*) FROM by_rep;   -- 4</code></pre></div><p>Sixteen orders in, eight survive the filter, four rows come out of the grouping. Write the counts you expect before you run them. A filter meant to remove a few rows that removed most of the table shows up right there, and so does a grouping that returns more rows than you have reps. This works because every step returns a table, so anything you can do to a table, COUNT included, works on a step (Codd, 1970).</p><p>Name each step after what one of its rows is: <code>big</code>, <code>by_rep</code>, <code>first_purchase</code>. Names like <code>cte1</code> or <code>t</code> tell the next reader nothing.</p><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check 1 of 2</span><p><b>Your final number looks wrong. What is the quickest way to check the middle step?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">End the query with <code>SELECT COUNT(*) FROM</code> that step</button><button type="button" class="opt" data-ok="0">Rewrite the query as nested subqueries</button><button type="button" class="opt" data-ok="0">Add ORDER BY to the last step</button></div><p class="why" role="status" hidden data-why="Each named step can be counted on its own by changing only the last line. Nothing above it moves."></p><a class="review" href="#stack-and-count">Not sure? Review “Stack steps and count each one”</a></div><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check 2 of 2</span><p><b>You have three CTEs. Which line causes the classic syntax error?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">A comma after the last CTE, right before the final SELECT</button><button type="button" class="opt" data-ok="0">A comma between the first and second CTE</button><button type="button" class="opt" data-ok="0">One WITH at the top</button></div><p class="why" role="status" hidden data-why="Commas go between steps only. A trailing comma before the final SELECT breaks the query, and the error rarely points at that line."></p><a class="review" href="#stack-and-count">Not sure? Review “Stack steps and count each one”</a></div></div></details>
+<details class="card step raised" id="summary-join-back" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">3</span><span class="rowtext"><span>Build a summary, then join it back</span><small>A lookup table made on the spot</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">Step 2 narrowed rows step by step. A CTE can also build a small summary for the detail rows to compare against.</p><p>Which orders beat the average for their own region? Work out the averages in one step, then join them back to every order:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH region_avg AS (
+  SELECT region, AVG(revenue) AS avg_revenue
+  FROM orders
+  GROUP BY region
 )
-SELECT rep, orders, revenue FROM by_rep ORDER BY revenue DESC;
+SELECT o.order_id, o.region, o.revenue,
+       ROUND(a.avg_revenue, 2) AS region_avg
+FROM orders AS o
+JOIN region_avg AS a ON a.region = o.region
+WHERE o.revenue &gt; a.avg_revenue
+ORDER BY o.region, o.revenue DESC;</code></pre></div><div class="scroll"><table><tr><th>order_id</th><th>region</th><th>revenue</th><th>region_avg</th></tr><tr><td>1010</td><td>East</td><td>1100</td><td>760.0</td></tr><tr><td>1001</td><td>North</td><td>880</td><td>499.0</td></tr><tr><td>1014</td><td>North</td><td>510</td><td>499.0</td></tr><tr><td>1015</td><td>South</td><td>880</td><td>667.5</td></tr><tr><td>1002</td><td>South</td><td>850</td><td>667.5</td></tr><tr><td>1012</td><td>West</td><td>765</td><td>561.67</td></tr></table></div><p>Six orders. Check one region by hand: North's orders are 880, 510, 440, 425 and 240, which average 499, so exactly two clear it.</p><p>Calculate a summary, then join it back to the detail. It is one of the most useful things a CTE does, because the summary has a name you can count and look at before you trust the join. Step 6 answers the same question two other ways.</p><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check</span><p><b><code>region_avg</code> returns 4 rows and the join returns 6. What do the 4 rows hold?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">One average per region</button><button type="button" class="opt" data-ok="0">The 6 orders that beat their average</button><button type="button" class="opt" data-ok="0">One row per order</button></div><p class="why" role="status" hidden data-why="The CTE groups by region, so it has one row per region. The join compares every order to its own region's row."></p><a class="review" href="#summary-join-back">Not sure? Review “Build a summary, then join it back”</a></div></div></details>
+<h2 id="sql-subqueries">Part 2: Subqueries, and when a CTE is better</h2><p>A subquery is a query used as a value, a list or a table. These steps cover the four places one goes, the NOT IN that returns nothing, and when to turn a nest into named steps.</p>
+<details class="card step raised" id="sql-subqueries-where" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">4</span><span class="rowtext"><span>Where a subquery goes</span><small>One value, a list, or a whole table</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>A subquery is a SELECT inside another statement, in brackets. There are only four places to put one, and the place decides what shape it has to return:</p><div class="scroll"><table><tr><th>Where</th><th>Must return</th><th>What it does</th></tr><tr><td>WHERE, against = or &gt;</td><td>One value</td><td>Supplies a number you would otherwise look up</td></tr><tr><td>WHERE, against IN</td><td>One column, any rows</td><td>Supplies a list to match</td></tr><tr><td>SELECT</td><td>One value</td><td>Puts a total beside every row</td></tr><tr><td>FROM</td><td>A whole table</td><td>Queries the result of a query</td></tr></table></div><p>Most subquery errors are a shape mismatch: a list where one value was expected, or one column where a table was.</p><p>You want the orders worth more than the average order. <code>WHERE revenue &gt; AVG(revenue)</code> fails, because WHERE runs before any grouping, so there is no average yet. A subquery works it out first, as its own complete query:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) AS orders, SUM(revenue) AS revenue
+FROM orders
+WHERE revenue &gt; (SELECT AVG(revenue) FROM orders);</code></pre></div><p>That returns 8 orders worth 6,475. The average is 9,890 ÷ 16 = 618.125. A subquery that returns exactly one value is called scalar and can go anywhere a number can, including the select list:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT order_id, revenue,
+       ROUND(100.0 * revenue / (SELECT SUM(revenue) FROM orders), 1) AS pct
+FROM orders
+ORDER BY revenue DESC, order_date
+LIMIT 3;</code></pre></div><div class="scroll"><table><tr><th>order_id</th><th>revenue</th><th>pct</th></tr><tr><td>1010</td><td>1100</td><td>11.1</td></tr><tr><td>1001</td><td>880</td><td>8.9</td></tr><tr><td>1015</td><td>880</td><td>8.9</td></tr></table></div><p>This subquery runs once, not once per row, because it does not depend on the row beside it. Two traps with a scalar subquery: if it starts returning two rows the query errors, and if it returns none you get NULL, so the comparison is unknown and rows quietly vanish.</p><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check</span><p><b>Why does <code>WHERE revenue &gt; AVG(revenue)</code> fail?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">WHERE runs before grouping, so there is no average yet</button><button type="button" class="opt" data-ok="0">AVG only works in SELECT with GROUP BY</button><button type="button" class="opt" data-ok="0">revenue has to be in brackets</button></div><p class="why" role="status" hidden data-why="WHERE filters single rows before any aggregate exists. A subquery works out the average first as its own query."></p><a class="review" href="#sql-subqueries-where">Not sure? Review “Where a subquery goes”</a></div></div></details>
+<details class="card step raised" id="not-in-null" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">5</span><span class="rowtext"><span>IN, and the NOT IN that returns nothing</span><small>One NULL empties the result</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">Step 4 used a subquery for one value. IN takes a list.</p><p>The <code>cancelled</code> table in the practice data holds 1004, 1009 and one NULL. IN works as you would expect:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) FROM orders
+WHERE order_id IN (SELECT order_id FROM cancelled);   -- 2</code></pre></div><p>Before you read on, guess how many of the 16 orders come back as not cancelled.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) FROM orders
+WHERE order_id NOT IN (SELECT order_id FROM cancelled);   -- 0</code></pre></div><p>Zero, not 14, and no error. <code>x NOT IN (a, b, NULL)</code> means <code>x &lt;&gt; a AND x &lt;&gt; b AND x &lt;&gt; NULL</code>. A comparison with NULL is never true, only unknown, so the whole chain can never be true and every row drops out (Codd, 1979). <a href="../sql-foundations/#null-is-unknown">NULL in SQL</a> explains unknown in full.</p><p>Two fixes, both checked on the same data:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>-- Take the NULLs out of the list
+WHERE order_id NOT IN (SELECT order_id FROM cancelled
+                       WHERE order_id IS NOT NULL)   -- 14
 
-Priya Shah | 3 | 2440
-Owen Park  | 3 | 2390
-Dana Reyes | 1 |  880
-Sam Okafor | 1 |  765</code></pre></div>
+-- Or use NOT EXISTS, which a NULL cannot break
+SELECT COUNT(*) FROM orders AS o
+WHERE NOT EXISTS (SELECT 1 FROM cancelled AS c
+                  WHERE c.order_id = o.order_id);   -- 14</code></pre></div><p>Prefer NOT EXISTS. A NULL that turns up in the list next month cannot break it, and it reads as what you mean: there is no matching row. Keep IN for the positive case, where a NULL in the list does no harm. A quick search of your own queries for <code>NOT IN (SELECT</code> is worth doing today.</p><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check 1 of 2</span><p><b>The cancelled list holds a NULL. What does <code>WHERE order_id NOT IN (SELECT order_id FROM cancelled)</code> count?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">0</button><button type="button" class="opt" data-ok="0">14</button><button type="button" class="opt" data-ok="0">16</button></div><p class="why" role="status" hidden data-why="The NULL makes every comparison unknown, so no row passes. NOT EXISTS, or filtering out the NULLs, gives 14."></p><a class="review" href="#not-in-null">Not sure? Review “IN, and the NOT IN that returns nothing”</a></div><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check 2 of 2</span><p><b>Which one is safe even if a NULL turns up in the list later?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">NOT EXISTS</button><button type="button" class="opt" data-ok="0">NOT IN</button><button type="button" class="opt" data-ok="0">Both are safe</button></div><p class="why" role="status" hidden data-why="NOT EXISTS checks for a matching row, so a NULL in the other table cannot empty the result."></p><a class="review" href="#not-in-null">Not sure? Review “IN, and the NOT IN that returns nothing”</a></div></div></details>
+<details class="card step raised" id="correlated-subquery" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">6</span><span class="rowtext"><span>A subquery that runs once per row</span><small>Correlated subqueries, and the window function that beats them</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">Step 3 found the orders above their region's average with a CTE. A subquery can do it too.</p><p>A subquery that mentions a column from the outer query has a different answer for every outer row, so it runs once per row. That is a correlated subquery:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT o.order_id, o.region, o.revenue
+FROM orders AS o
+WHERE o.revenue &gt; (
+  SELECT AVG(i.revenue)
+  FROM orders AS i
+  WHERE i.region = o.region
+)
+ORDER BY o.region, o.revenue DESC;</code></pre></div><p>The same six orders as step 3. It reads well, because <code>i.region = o.region</code> says what "their own region" means. It is also a loop: the inner query ran 16 times. On 16 rows nobody notices. On 16 million it is the slow query you are looking for.</p><p>Always alias both tables. Without them, <code>WHERE region = region</code> compares a column to itself, is always true, and the filter silently does nothing.</p><p>When a correlated subquery works out an aggregate over the outer row's group, a <a href="../sql-window-functions/">window function</a> does it in one pass:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH with_avg AS (
+  SELECT order_id, region, revenue,
+         AVG(revenue) OVER (PARTITION BY region) AS region_avg
+  FROM orders
+)
+SELECT order_id, region, revenue
+FROM with_avg
+WHERE revenue &gt; region_avg
+ORDER BY region, revenue DESC;</code></pre></div><p>Same six orders again. Correlated subqueries keep their place for existence checks like NOT EXISTS in step 5, and for logic a window cannot express.</p><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check</span><p><b>Why is a correlated subquery slow on a large table?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">It runs once for every outer row</button><button type="button" class="opt" data-ok="0">It cannot use WHERE</button><button type="button" class="opt" data-ok="0">It always returns NULL</button></div><p class="why" role="status" hidden data-why="It refers to the outer row, so the inner query is worked out again for each one. A window function does the same job in one pass."></p><a class="review" href="#correlated-subquery">Not sure? Review “A subquery that runs once per row”</a></div></div></details>
+<details class="card step raised" id="subquery-to-cte" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">7</span><span class="rowtext"><span>Turn a nest into named steps</span><small>Same answer, read in the order it runs</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">Steps 4 to 6 each used one subquery. Nesting them is where they stop being readable.</p><p>A subquery in FROM is called a derived table. It needs an alias and it works fine one level deep. Here is a two-level nest that answers "which reps carry the above-average orders?":</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT rep, COUNT(*), SUM(revenue)
+FROM (
+  SELECT rep, revenue FROM orders
+  WHERE revenue &gt; (SELECT AVG(revenue) FROM orders)
+) x
+GROUP BY rep
+ORDER BY 3 DESC;</code></pre></div><p>It is correct, and you have to read it from the middle outward. The threshold is buried two levels down, the derived table is called <code>x</code>, and you cannot count how many rows passed the filter without cutting the query apart. A derived table can also be used only once, so a second use means typing it twice.</p><p>The same query as named steps:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH avg_order AS (
+  SELECT AVG(revenue) AS v FROM orders                 -- 618.125
+),
+big AS (
+  SELECT * FROM orders
+  WHERE revenue &gt; (SELECT v FROM avg_order)            -- 8 rows
+),
+by_rep AS (
+  SELECT rep, COUNT(*) AS orders, SUM(revenue) AS revenue
+  FROM big
+  GROUP BY rep                                         -- 4 rows
+)
+SELECT rep, orders, revenue FROM by_rep ORDER BY revenue DESC;</code></pre></div><p>Same four reps as step 2. 2,440 + 2,390 + 880 + 765 = 6,475, the same total step 4 got from the whole table, so nothing was lost between steps. The expected count sits beside each step as a comment, so anyone who reruns it can tell whether the data has moved.</p><div class="scroll"><table><tr><th>Situation</th><th>Reach for</th></tr><tr><td>Two or more steps stacked</td><td>A CTE per step</td></tr><tr><td>A summary joined back to detail</td><td>A CTE</td></tr><tr><td>One small condition in a WHERE</td><td>A subquery, inline</td></tr><tr><td>Does a matching row exist?</td><td>EXISTS or NOT EXISTS</td></tr><tr><td>A step other queries need too</td><td>A view, step 10</td></tr></table></div><p>You do not need to rewrite every query. Convert the ones nested two levels or more, and leave a working one-level subquery alone.</p><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check</span><p><b>What does the CTE version give you that the nested version does not?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">A row count you can check at every step</button><button type="button" class="opt" data-ok="0">A different, more accurate answer</button><button type="button" class="opt" data-ok="0">Faster results on every database</button></div><p class="why" role="status" hidden data-why="Both return the same rows. Only the named version lets you count the middle without editing it."></p><a class="review" href="#subquery-to-cte">Not sure? Review “Turn a nest into named steps”</a></div></div></details>
+<h2 id="keep-a-result">Part 3: Keep a result with a temp table or a view</h2><p>A CTE lasts for one query. When a result has to last longer, a temp table saves the answer and a view saves the question.</p>
+<details class="card step raised" id="view-vs-temp" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">8</span><span class="rowtext"><span>Keep a result: view or temp table</span><small>A saved question against a saved answer</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">A CTE lasts for one query. When several queries need the same result, it has to live somewhere longer.</p><p>Both are made from a SELECT and both are then queried like a table, which is why they get confused:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>CREATE VIEW v_region AS
+  SELECT region, COUNT(*) AS orders, SUM(revenue) AS revenue
+  FROM orders GROUP BY region;
 
-  <p>Same answer, read top to bottom, with the threshold named and three intermediate counts you can verify separately. 2,440 plus 2,390 plus 880 plus 765 is 6,475, which is the figure section two produced from the whole table, so nothing was lost between the steps.</p>
-
-  <p>The claim, and it is the reason to convert: <strong>a nested query gives you one number to check and a named one gives you a number per step, which is the difference between knowing the answer is wrong and knowing where.</strong></p>
-
-  <div class="step card pad">
-    <h3>Edge cases that break a subquery</h3>
-
-    <p>Six worth knowing.</p>
-
-    <p><strong>A scalar subquery that returns more than one row.</strong> Fine until the data changes, then the query errors. If you are relying on it returning one row, say so with <code>LIMIT 1</code> and an <code>ORDER BY</code>, or aggregate it.</p>
-
-    <p><strong>A scalar subquery that returns no rows.</strong> It gives <code>NULL</code>, not an error, and <code>NULL</code> in a comparison makes the whole condition unknown, so rows quietly disappear rather than a message appearing.</p>
-
-    <p><strong><code>NOT IN</code> against anything nullable.</strong> Section three. Assume every column is nullable unless the schema says otherwise, and reach for <code>NOT EXISTS</code>.</p>
-
-    <p><strong>A correlated subquery on a large table.</strong> It is a loop. If a query got slow after somebody added a filter that references the outer table, this is why.</p>
-
-    <p><strong>The same CTE used twice.</strong> Some engines recompute it each time it is referenced and some materialise it once, and which one yours does affects both speed and, if the CTE contains anything non-deterministic, the answer. Check your engine's behavior before relying on it.</p>
-
-    <p><strong>An alias that shadows a table.</strong> In a correlated subquery, if the inner and outer tables are not clearly aliased, <code>WHERE region = region</code> compares a column to itself and is always true, so the filter silently does nothing. Always alias both, as <code>o</code> and <code>i</code> above.</p>
-  </div>
-
-  <h3>Why this works</h3>
-
-  <p>The nesting is not an accident of the language, it is the design. SQL's ancestor was built around the idea of a query block that could appear wherever a value or a table could, so that a complex question could be composed out of simpler ones without inventing new syntax for each combination (Chamberlin &amp; Boyce, 1974, <em>Proceedings of the 1974 ACM SIGFIDET Workshop on Data Description, Access and Control</em>, 249–264). That is why there are exactly four places a subquery can go: they are the four places a value or a table can appear. And it explains why a CTE is not a different feature. It is the same block, given a name and moved to the front, which is why converting between them never changes the answer.</p>
-
-  <p>The <code>NOT IN</code> failure is also a design consequence rather than a bug. A missing value is explicitly not the same as any other value, including itself, so a comparison involving one yields unknown rather than true or false, and an <code>AND</code> chain containing unknown cannot come out true (Codd, 1979, <em>ACM Transactions on Database Systems</em>, 4(4), 397–434). Once you accept that rule, zero rows from <code>NOT IN</code> is not surprising, it is forced. The reason it catches everybody is that <code>IN</code> behaves perfectly normally on the same list, so the failure appears only on the negation.</p>
-
-  <p>One note on the cheat sheet below. It is built to be covered and recalled rather than reread, because self-testing beats restudying reliably enough to show up across a wide range of real classroom and workplace settings, not only in the laboratory (Agarwal, Nunes, &amp; Blunt, 2021, <em>Educational Psychology Review</em>, 33(4), 1409–1453).</p>
-
-  <h3>Using this on your own project</h3>
-
-  <p>Rewriting every query in a repository is miserable and pointless. Do this instead, in order.</p>
-
-  <ol>
-    <li><strong>Search your queries for <code>NOT IN (SELECT</code></strong> and change each to <code>NOT EXISTS</code>. That is a correctness fix, not a style one, and it is mechanical.</li>
-    <li><strong>Find any query nested more than one level</strong> and convert only that one. Two levels is where readability falls off a cliff.</li>
-    <li><strong>Name each CTE after what one of its rows is</strong>: <code>big_orders</code>, <code>by_rep</code>, <code>first_purchase</code>. Not <code>t</code>, <code>x</code> or <code>cte1</code>.</li>
-    <li><strong>Write the expected row count as a comment on each step</strong> before you run it, then check. That habit finds more bugs than reading the SQL does.</li>
-    <li><strong>Look for correlated subqueries in anything slow</strong>, and replace the aggregate ones with a window function.</li>
-    <li><strong>Leave working single-level subqueries alone.</strong> A scalar subquery in a <code>WHERE</code> clause is clear and needs no ceremony.</li>
-  </ol>
-
-  <p>If you have paper nearby, one optional sketch is worth five minutes. Draw your query as boxes, one per step, with an arrow between them, and write beside each box how many rows you expect to come out of it. That drawing is the CTE version, and typing it up afterwards is mostly transcription.</p>
-
-  <div class="note"><strong>More detail on this, and more like it.</strong> Every how-to sits in one place on the <a href="../">guides index</a>. If you would rather type queries than read about them, the <a href="../../drill/">SQL Drill</a> hands you one runnable query at a time against a real database, each one the query you just typed plus one new thing.</div>
-
-  <h3>The whole thing on one screen</h3>
-
-  <p>This is the retrieval sheet. Cover the right column, work down the left, and say each answer out loud before you check it.</p>
-
-  <div class="scroll"><table>
-    <tr><th>Thing</th><th>What it does</th></tr>
-    <tr><td>A subquery</td><td>A SELECT used as a value, a list or a table.</td></tr>
-    <tr><td>The four places</td><td>WHERE with a comparison, WHERE with IN, SELECT, FROM.</td></tr>
-    <tr><td>Scalar subquery</td><td>Returns one value. Usable anywhere a number could go.</td></tr>
-    <tr><td>Why not <code>WHERE x &gt; AVG(x)</code></td><td>WHERE runs before aggregation. There is no average yet.</td></tr>
-    <tr><td><code>IN (SELECT ...)</code></td><td>One column, any number of rows.</td></tr>
-    <tr><td><code>NOT IN</code> with a NULL</td><td>Returns zero rows. No error.</td></tr>
-    <tr><td>The fix</td><td><code>NOT EXISTS</code>, or filter the NULLs out of the list.</td></tr>
-    <tr><td>Correlated subquery</td><td>Mentions an outer column, so it runs once per outer row.</td></tr>
-    <tr><td>Its cost</td><td>A loop. Invisible on small tables, expensive on large ones.</td></tr>
-    <tr><td>Derived table</td><td>A subquery in FROM. Needs an alias. Usable once.</td></tr>
-    <tr><td>CTE</td><td><code>WITH name AS (...)</code>. Same query, named, at the top.</td></tr>
-    <tr><td>Stacking</td><td>Comma-separated. Each can use the ones above it.</td></tr>
-    <tr><td>Why prefer a CTE</td><td>Every step gets a name and a row count you can check.</td></tr>
-    <tr><td>Debugging a CTE</td><td>Change the final line to <code>SELECT COUNT(*) FROM step</code>.</td></tr>
-    <tr><td>Correlated aggregate</td><td>Replace with <code>AVG(...) OVER (PARTITION BY ...)</code>.</td></tr>
-    <tr><td>Scalar returning no rows</td><td>NULL, so the comparison is unknown and rows vanish.</td></tr>
-    <tr><td>Alias both tables</td><td>Or <code>WHERE region = region</code> is always true.</td></tr>
-  </table></div>
-
-  <div class="note"><strong>The one habit to keep.</strong> Write the row count you expect beside every step before you run it. A nested query only lets you check the last number; a named one lets you check all of them, and the first count that disagrees with your expectation is the bug. If a query misbehaves in a way this page does not cover, there is a general <a href="../technical-tenacity/">diagnosis loop for being stuck</a>.</div>
-
-  <p>One last thought, and I would genuinely like other people's answers. The one that cost me most was a <code>NOT IN</code> against a supplier list that had been fine for a year, until one supplier record was created with a blank code, and the exclusion report went from a few hundred rows to none overnight without anybody noticing an empty report was unusual. What has a subquery quietly done to you?</p>
-
-  <h3>References</h3>
-  <ul class="refs">
-    <li>Chamberlin, D. D., &amp; Boyce, R. F. (1974). SEQUEL: A structured English query language. <em>Proceedings of the 1974 ACM SIGFIDET Workshop on Data Description, Access and Control</em>, 249–264.</li>
-    <li>Codd, E. F. (1979). Extending the database relational model to capture more meaning. <em>ACM Transactions on Database Systems</em>, 4(4), 397–434.</li>
-    <li>Agarwal, P. K., Nunes, L. D., &amp; Blunt, J. R. (2021). Retrieval practice consistently benefits student learning: A systematic review of applied research in schools and classrooms. <em>Educational Psychology Review</em>, 33(4), 1409–1453.</li>
-  </ul>
-  <p class="refs-check"><a href="https://michaelnocito.github.io/references/by-guide/#sql-ctes">Check these sources: open each one with a working link</a></p>
-  </section>
-
-  <div class="book">
-    <strong>The query is four subqueries deep and you have lost track of what each one returns.</strong>
-    <p><em>SQL for Analysts</em> is 458 pages, CTEs built step by step, so a long query reads top to bottom instead of inside out.</p>
-    <a class="booklink" href="https://michaelnocito.gumroad.com/l/sql-for-analysts?utm_source=analyst-prep-kit&utm_medium=guide&utm_campaign=sql-for-analysts" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','guide_book_click',{kit:'guide-sql-ctes'})">Download the free guide here &rarr;</a>
-  </div>
-  <div class="card pad practice"><span class="eyebrow">Practice</span><div class="card pad qc"><div class="check"><span class="eyebrow">Quick check</span><p><b>The cancelled list holds a NULL order_id. What does <code>WHERE order_id NOT IN (SELECT order_id FROM cancelled)</code> count?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">0</button><button type="button" class="opt" data-ok="0">14</button><button type="button" class="opt" data-ok="0">2</button></div><p class="why" role="status" hidden data-why="One NULL in a NOT IN list makes every comparison unknown, so no row passes. Filter the NULL out or use NOT EXISTS."></p></div></div><h2>Practice building queries in steps.</h2><p>The <a href="../../sql/">SQL Kit</a> has short lessons where you write real queries against practice tables in your browser and get instant feedback. Nothing to install, no account needed.</p></div>
-  <details class="card more"><summary class="rowbtn press"><span class="rowtext"><span>Related guides and kits</span><small>23 links</small></span><span class="chev" aria-hidden="true">›</span></summary><ul class="rel"><li><a href="../sql-foundations/">SQL Foundations</a></li><li><a href="../sql-joins/">SQL JOINs</a></li><li><a href="../sql-group-by-having/">GROUP BY and HAVING</a></li><li><a href="../sql-window-functions/">Window Functions</a></li><li><a href="../../drill/">SQL Drill</a></li><li><a href="../what-is-data-analysis/">What Is Data Analysis?</a></li><li><a href="../sql-teaching-comments/">Comment SQL So It Teaches</a></li><li><a href="../sql-count-function/">COUNT in SQL</a></li><li><a href="../sql-case-expression/">The CASE Expression</a></li><li><a href="../sql-aliasing/">SQL Aliases</a></li><li><a href="../set-up-a-sql-database/">Set Up a SQL Database</a></li><li><a href="../handle-large-datasets/">Handle Large Datasets</a></li><li><a href="../git-for-analysts/">Git for Analysts</a></li><li><a href="../sql-and-python/">SQL + Python</a></li><li><a href="../exploratory-data-analysis/">Exploratory Data Analysis</a></li><li><a href="../documenting-data-limitations/">Documenting Limitations</a></li><li><a href="../data-driven-thresholds/">Data-Driven Thresholds</a></li><li><a href="../defining-metrics/">Defining Metrics</a></li><li><a href="../entity-resolution/">Entity Resolution</a></li><li><a href="../technical-tenacity/">Technical Tenacity</a></li><li><a href="../tableau-concepts/">Tableau Concepts</a></li><li><a href="../build-a-tableau-dashboard/">Build a Tableau Dashboard</a></li><li><a href="../../sql/">SQL Kit</a></li></ul></details>
-</main>
+CREATE TEMP TABLE t_region AS
+  SELECT region, COUNT(*) AS orders, SUM(revenue) AS revenue
+  FROM orders GROUP BY region;</code></pre></div><p>The difference is what got stored. The view stored the text of the query and no rows. The temp table ran the query once and stored the four rows that came out. Read either and you get the same rows today.</p><p>The cost shows on a big table. I copied the orders table up to 400,000 rows in SQLite and read each one, taking the fastest of five tries:</p><div class="scroll"><table><tr><th>Read</th><th>View</th><th>Temp table</th></tr><tr><td>Once</td><td>90 ms</td><td>under 0.1 ms</td></tr><tr><td>Ten times</td><td>917 ms</td><td>under 0.1 ms</td></tr></table></div><p>Your times will differ by machine. The gap will not: reading the view runs the GROUP BY over all 400,000 rows every time, and reading the temp table just reads four rows. A dashboard built on a stack of views is slow for this reason, because each panel reruns each view, and a view built on a view runs both.</p><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check</span><p><b>What does a view store?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">The query, with no rows</button><button type="button" class="opt" data-ok="0">The rows the query returned</button><button type="button" class="opt" data-ok="0">Both the query and the rows</button></div><p class="why" role="status" hidden data-why="A view keeps only the query text. Every read runs it again, which is why it is always current and can be slow."></p><a class="review" href="#view-vs-temp">Not sure? Review “Keep a result: view or temp table”</a></div></div></details>
+<details class="card step raised" id="freshness-and-refresh" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">9</span><span class="rowtext"><span>Fresh or frozen, and how to refresh</span><small>The temp table holds still until you reload it</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">Step 8 showed the view is slow because it reruns. That same rerun is what keeps it current.</p><p>On the 400,000-row table I added 100 new North orders, then read both again without touching either one. The view showed 100,100 North orders. The temp table still showed 100,000, and it always will, because it is a copy of the answer at the moment it was made.</p><p>Both are correct, and each is what someone wants:</p><ul><li><b>A view</b> is right when the answer must reflect the data now: a live dashboard, or a definition other people build on.</li><li><b>A temp table</b> is right when the answer must not move under you, like a four-step analysis where every step has to see the same numbers. Four queries against live data over an hour can disagree with each other, and you can lose an afternoon looking for a bug that is really new data arriving.</li></ul><p>Refreshing a temp table takes two statements:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>DELETE FROM t_region;
+INSERT INTO t_region SELECT * FROM v_region;</code></pre></div><p>Now it matches the view. This is the pattern to keep: write the query once as a view, so the definition lives in one place, and load the temp table from it at the top of your script. Then you can say exactly when your numbers were taken.</p><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check</span><p><b>New North orders arrive after you create both. Which one shows them?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">The view</button><button type="button" class="opt" data-ok="0">The temp table</button><button type="button" class="opt" data-ok="0">Both</button></div><p class="why" role="status" hidden data-why="The view reruns its query on every read. The temp table keeps the rows it was made with until you reload it."></p><a class="review" href="#freshness-and-refresh">Not sure? Review “Fresh or frozen, and how to refresh”</a></div></div></details>
+<details class="card step raised" id="index-scope-choose" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">10</span><span class="rowtext"><span>Indexes, who can see it, and which to use</span><small>CTE, temp table, view or materialized view</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">Steps 8 and 9 compared speed and freshness. Two more differences settle most choices.</p><p><b>Only the temp table can be indexed.</b> An index is a sorted copy of stored rows, and a view has no stored rows:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>CREATE INDEX ix_t ON t_region(region);   -- works
+CREATE INDEX ix_v ON v_region(region);   -- error: views may not be indexed</code></pre></div><p>That matters when the saved result is large and you will join it to something more than once.</p><p><b>Only the view is shared.</b> A view is a permanent object that anyone with access can query. A temp table belongs to your connection and is gone when you disconnect. From a second connection to the same database, the view returned 4 rows and the temp table gave "no such table". If your reporting tool opens a new connection for each query, a temp table made in one will not exist in the next, so use a real table in a scratch area instead.</p><div class="scroll"><table><tr><th></th><th>Lives for</th><th>Stores rows</th><th>Can index</th><th>Shared</th></tr><tr><td>CTE</td><td>One query</td><td>No</td><td>No</td><td>No</td></tr><tr><td>Temp table</td><td>Your session</td><td>Yes</td><td>Yes</td><td>No</td></tr><tr><td>View</td><td>Until dropped</td><td>No</td><td>No</td><td>Yes</td></tr></table></div><ul><li>Use a <b>CTE</b> when the step is needed once, inside one query. That is most of the time.</li><li>Use a <b>temp table</b> when several queries need the same result, when it is slow to make and you read it often, or when it must hold still. A CTE used three times in one query may also be worked out three times, depending on the database, so an expensive one belongs in a temp table.</li><li>Use a <b>view</b> when other people or other queries need the same definition.</li></ul><p>A <b>materialized view</b> is both: a shared definition that stores its rows, can be indexed, and stays stale until refreshed (<code>REFRESH MATERIALIZED VIEW</code> in PostgreSQL). PostgreSQL and Oracle have them. SQL Server has indexed views. MySQL and SQLite have neither, and the usual stand-in is a real table reloaded on a schedule. Someone has to own that refresh, because one nobody refreshes looks live and is not.</p><p>One speed note for CTEs: PostgreSQL before version 12 worked out every CTE in full on its own, so a filter in the final query could not reach into it. Newer versions fold CTEs into the plan, and <code>AS MATERIALIZED</code> or <code>AS NOT MATERIALIZED</code> chooses either. If splitting a query into CTEs made it slower, check that first.</p><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check 1 of 2</span><p><b>Which one can you add an index to?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">The temp table</button><button type="button" class="opt" data-ok="0">The view</button><button type="button" class="opt" data-ok="0">Both</button></div><p class="why" role="status" hidden data-why="An index sorts stored rows. The temp table has them and the view does not."></p><a class="review" href="#index-scope-choose">Not sure? Review “Indexes, who can see it, and which to use”</a></div><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check 2 of 2</span><p><b>A colleague opens their own session. Which one can they read?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">The view</button><button type="button" class="opt" data-ok="0">The temp table</button><button type="button" class="opt" data-ok="0">Both</button></div><p class="why" role="status" hidden data-why="A view is a permanent, shared object. A temp table belongs to the connection that made it."></p><a class="review" href="#index-scope-choose">Not sure? Review “Indexes, who can see it, and which to use”</a></div></div></details>
+<details class="card raised" id="cheat-sheet"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">✓</span><span class="rowtext"><span>Cheat sheet</span><small>One table</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><div class="scroll"><table><tr><th>Task</th><th>Do this</th></tr><tr><td>Name a step</td><td><code>WITH name AS (SELECT …)</code></td></tr><tr><td>Several steps</td><td>One WITH, commas between, none before the final SELECT</td></tr><tr><td>Test a step</td><td>Change the last line to <code>SELECT COUNT(*) FROM step</code></td></tr><tr><td>Compare rows to a group summary</td><td>Build it in a CTE, then JOIN it back</td></tr><tr><td>Above-average rows</td><td><code>WHERE x &gt; (SELECT AVG(x) FROM t)</code></td></tr><tr><td>Exclude a list</td><td><code>NOT EXISTS</code>, never <code>NOT IN</code> on a column that can hold NULL</td></tr><tr><td>NOT IN with a NULL</td><td>Returns 0 rows, no error</td></tr><tr><td>Correlated subquery</td><td>Runs once per row; alias both tables</td></tr><tr><td>Aggregate per group, per row</td><td><code>AVG(x) OVER (PARTITION BY g)</code></td></tr><tr><td>Nested two levels</td><td>Turn it into named steps</td></tr><tr><td>Same result, several queries</td><td>Temp table</td></tr><tr><td>Same definition, several people</td><td>View</td></tr><tr><td>Refresh a temp table</td><td><code>DELETE</code>, then <code>INSERT … SELECT</code></td></tr><tr><td>Index it</td><td>Temp table yes, view no</td></tr><tr><td>Shared and stored</td><td>Materialized view, refreshed on a schedule</td></tr></table></div></div></details>
+<div class="card pad" id="references"><span class="eyebrow">References</span><h3>Sources</h3><ul><li>Codd, E. F. (1970). A relational model of data for large shared data banks. <i>Communications of the ACM, 13</i>(6), 377–387.</li><li>Codd, E. F. (1979). Extending the database relational model to capture more meaning. <i>ACM Transactions on Database Systems, 4</i>(4), 397–434.</li></ul></div>
+<div class="card pad"><h3>Try this next</h3><p>Open your most nested query. Lift the innermost subquery to the top as a named CTE, run <code>SELECT COUNT(*)</code> on it, and write the number beside it as a comment.</p></div>
+<div class="card pad"><span class="eyebrow">Practice</span><h3>SQL Kit</h3><p>Practice <code>SELECT</code>, <code>WHERE</code>, <code>JOIN</code> and <code>GROUP BY</code> in your browser. Nothing to install.</p><p><a id="kit" href="../../sql/">Open the SQL Kit</a> · <a href="../../drill/">SQL Drill</a></p></div>
+<div class="card pad"><span class="eyebrow">Free guide</span><h3>SQL for Analysts</h3><p>Reads queries line by line in plain words.</p><p><a href="https://michaelnocito.gumroad.com/l/sql-for-analysts?utm_source=analyst-prep-kit&amp;utm_medium=guide&amp;utm_campaign=sql-for-analysts" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','guide_book_click',{kit:'guide-sql-ctes'})">Download the free guide</a> · <a href="https://michaelnocito.gumroad.com/l/sql-complete?utm_source=analyst-prep-kit&amp;utm_medium=guide-top&amp;utm_campaign=sql-complete" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','sql_bundle_click',{kit:'guide-sql-ctes'})">Free SQL bundle</a></p></div>
+<details class="card raised"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">+</span><span class="rowtext"><span>Related guides</span><small>SQL, Excel and analyst habits</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><ul><li><a href="../sql-foundations/">SQL Foundations</a></li><li><a href="../sql-joins/">SQL JOINs</a></li><li><a href="../sql-window-functions/">Window Functions</a></li><li><a href="../../drill/">SQL Drill</a></li><li><a href="../what-is-data-analysis/">What Is Data Analysis?</a></li><li><a href="../sql-case-expression/">The CASE Expression</a></li><li><a href="../set-up-a-sql-database/">Set Up a SQL Database</a></li><li><a href="../handle-large-datasets/">Handle Large Datasets</a></li><li><a href="../git-for-analysts/">Git for Analysts</a></li><li><a href="../sql-and-python/">SQL + Python</a></li><li><a href="../exploratory-data-analysis/">Exploratory Data Analysis</a></li><li><a href="../documenting-data-limitations/">Documenting Limitations</a></li><li><a href="../data-driven-thresholds/">Data-Driven Thresholds</a></li><li><a href="../defining-metrics/">Defining Metrics</a></li><li><a href="../entity-resolution/">Entity Resolution</a></li><li><a href="../technical-tenacity/">Technical Tenacity</a></li><li><a href="../tableau-concepts/">Tableau Concepts</a></li><li><a href="../build-a-tableau-dashboard/">Build a Tableau Dashboard</a></li><li><a href="../../sql/">SQL Kit</a></li><li><a href="../sql-indexing-for-analysts/">When to Index a Table</a></li><li><a href="../sql-dates/">SQL Date Functions</a></li><li><a href="../export-sql-results-to-excel/">Export SQL Results to Excel</a></li></ul></div></details>
+<section class="card raised wrapup" id="wrapup" tabindex="-1" hidden aria-labelledby="wrapup-h"><h2 id="wrapup-h">That was enough for today</h2><p>You read all 10 steps and answered every knowledge check.</p><div class="tiles"><div class="tile"><b id="wu-first">0</b>right on the first try</div><div class="tile"><b id="wu-steps">10</b>steps done</div></div><div class="btns"><a href="../../sql/">Practice in the SQL Kit</a><a href="../">Stop here</a></div></section>
+<p class="sr" id="wu-live" role="status"></p>
+<div class="guidefoot"><p><a href="../../">Skill by Skill</a> · <a href="../../sql/">SQL Kit</a></p><p>Version 3.0</p></div>
 <div data-site-footer></div>
-<div class="dock"><a class="go" href="../../sql/">Open the SQL Kit</a></div>
-</div>
-<script>window.SITE_NAV = {crumb:['Guides','../','SQL CTEs: How to Build a Query in…']};</script>
+</main>
+<div class="dock"><button class="go" id="go" type="button">Start step 1</button></div>
+</div><script>window.SITE_NAV = {crumb:['Guides','../','@h1']};</script>
 <script>
 /* site-standards v01 (2026-11-30): breadcrumb, site footer with Privacy choices, dock height for scroll padding.
    Page sets window.SITE_NAV = {crumb:[label, href, current], links:[[label, href], ...], ver:'x'} before this runs. */
@@ -1009,6 +429,8 @@ Sam Okafor | 1 |  765</code></pre></div>
   function watch() { fill(); dockH(); scrollers(); var d = document.querySelector('.dock'); if (d && window.ResizeObserver) new ResizeObserver(dockH).observe(d); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 })();
+</script>
+<script>
 (function(){
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const F=[['aqua','Aqua','#6fd3ee','#1aa3c7','#0f86a8','#fff','#dff3fa','#0a5f78'],['tangerine','Tangerine','#ffc27a','#ff9a2e','#e57d10','#4a2400','#ffefdc','#9a4a00'],['grape','Grape','#c3a4ea','#8b5cc4','#6d3fa8','#fff','#efe6fa','#4d2a80'],['lime','Lime','#b5e58a','#7cc242','#5ea52a','#1f3d0c','#eaf7dc','#2f6b0f'],['strawberry','Strawberry','#f7a0b3','#e44a6c','#c8304f','#fff','#fde6ec','#8f1d36'],['blueberry','Blueberry','#94b8f5','#3f7be0','#2a5fc0','#fff','#e3ecfc','#1d4590'],['black','Black','#5c5c66','#2b2b31','#111114','#fff','#ececef','#18181b'],['slate','Slate','#a3b1bf','#5f6f80','#435160','#fff','#e8edf2','#2f3b48'],['matrix','Matrix','#4dff88','#00c853','#00872f','#001a08','#0b2414','#4dff88']];
@@ -1016,21 +438,35 @@ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v
 let t={};try{t=JSON.parse(get('candy.theme.v1'))||{}}catch(e){}
 const isM=m=>m==='light'||m==='dark';
 let fl=F.some(f=>f[0]===t.flavor)?t.flavor:'blueberry',cm=isM(t.mode)?t.mode:null;
-let mode=cm||(isM(get('apk-theme'))?get('apk-theme'):(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+let mode=isM(get('apk-theme'))?get('apk-theme'):cm||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 const save=()=>put('candy.theme.v1',JSON.stringify(cm?{flavor:fl,mode:cm}:{flavor:fl}));
 function paint(){const f=F.find(x=>x[0]===fl),r=document.documentElement;r.dataset.theme=mode;r.dataset.flavor=fl;['--fa','--fb','--fc','--fink','--fsoft','--fdeep'].forEach((k,i)=>r.style.setProperty(k,f[i+2]));
 $$('.dot').forEach(d=>d.setAttribute('aria-pressed',d.dataset.f===fl));$('.fname').textContent=f[1];$('#lights').textContent=mode==='dark'?'☀':'☾';$('#lights').setAttribute('aria-pressed',mode==='dark')}
-$('#palette').innerHTML=F.map(f=>`<button class="dot" type="button" data-f="${f[0]}" aria-label="${f[1]}"><span style="background:linear-gradient(160deg,${f[2]},${f[3]})"></span></button>`).join('')+'<span class="fname"></span><button class="xbtn" type="button" id="lights" aria-label="Dark mode"></button>';
+$('#palette').innerHTML=F.map(f=>`<button class="dot" data-f="${f[0]}" aria-label="${f[1]}"><span style="background:linear-gradient(160deg,${f[2]},${f[3]})"></span></button>`).join('')+'<span class="fname"></span><button class="xbtn" id="lights" aria-label="Dark mode"></button>';
 $('#pal').onclick=()=>{const p=$('#palette');p.hidden=!p.hidden;$('#pal').setAttribute('aria-expanded',!p.hidden)};
-$('#palette').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lights'){mode=cm=mode==='dark'?'light':'dark';put('apk-theme',mode)}else fl=b.dataset.f;save();paint();const l=$('#live');if(l)l.textContent=b.id==='lights'?(mode==='dark'?'Dark mode on':'Dark mode off'):F.find(x=>x[0]===fl)[1]};
+$('#palette').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lights'){mode=cm=mode==='dark'?'light':'dark';put('apk-theme',mode)}else fl=b.dataset.f;save();paint()};
 paint();
-$$('.copy').forEach(b=>b.onclick=()=>{const c=b.nextElementSibling,txt=c.textContent;const fail=()=>{const s=getSelection(),r=document.createRange();r.selectNodeContents(c);s.removeAllRanges();s.addRange(r);b.textContent='Selected'};
+$$('.opts').forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));
+o.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const ok=b.dataset.ok==='1';const c=o.closest('.check');if(c&&!c.dataset.first)c.dataset.first=ok?'1':'0';if(c&&ok)c.dataset.done='1';k.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?'Correct. '+w.dataset.why:'Not quite. Tap the review link below, then try again.';if(ok)progress()}});
+function progress(){const st=$$('details.step');let n=0;st.forEach(s=>{const cs=$$('.check',s);if(cs.length&&cs.every(c=>c.dataset.done)){n++;const ic=s.querySelector('.rowicon');if(!ic.classList.contains('done')){ic.classList.add('done');ic.textContent='✓';s.querySelector('.rowtext>span').insertAdjacentHTML('beforeend','<span class="sr"> (done)</span>')}}});const all=$$('.check');if(all.every(c=>c.dataset.done)){const w=$('#wrapup');if(w.hidden){$('#wu-first').textContent=all.filter(c=>c.dataset.first==='1').length+' of '+all.length;$('#wu-steps').textContent=n+' of '+st.length;w.hidden=false;$('#wu-live').textContent='All checks done. That was enough for today.'}}}
+$$('.copy').forEach(b=>b.onclick=()=>{const txt=b.nextElementSibling.textContent;const fail=()=>{const s=getSelection(),r=document.createRange();r.selectNodeContents(b.nextElementSibling);s.removeAllRanges();s.addRange(r);b.textContent='Selected'};
 try{navigator.clipboard.writeText(txt).then(()=>b.textContent='Copied',fail)}catch(e){fail()}setTimeout(()=>b.textContent='Copy',2000)});
-function scrollers(){$$('.scroll,.figure,pre').forEach(p=>{if(p.scrollWidth>p.clientWidth&&!p.hasAttribute('tabindex')){p.tabIndex=0;p.setAttribute('role','region');p.setAttribute('aria-label',p.tagName==='PRE'?'Code, scrolls sideways':p.classList.contains('figure')?'Figure, scrolls sideways':'Table, scrolls sideways')}})}
-scrollers();addEventListener('resize',scrollers);addEventListener('load',scrollers);if(document.fonts)document.fonts.ready.then(scrollers);
-function hash(){if(!location.hash)return;let el=null;try{el=document.querySelector(location.hash)}catch(e){}if(!el)return;const d=el.closest('details');if(d&&!d.open){d.open=true;el.scrollIntoView()}}
-addEventListener('hashchange',hash);hash();
+const steps=$$('details.step'),go=$('#go');const T=[];
+steps.forEach((s,i)=>{T.push({el:s,step:i});const cs=$$('.check',s);cs.forEach((c,j)=>T.push({el:c,step:i,c:j+1,n:cs.length}))});
+let at=-1;
+function label(){const n=T[at+1];if(!n){go.textContent='Practice in the SQL Kit';return}
+go.textContent=n.c?(n.n>1?'Knowledge check '+n.c+' of '+n.n:'Knowledge check')+' · step '+(n.step+1):at<0?'Start step 1':'Next: step '+(n.step+1)}
+function show(i){const t=T[i];t.el.closest('details').open=true;t.el.scrollIntoView({block:t.c?'center':'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(t.c)t.el.focus({preventScroll:true})}
+go.onclick=()=>{if(at>=T.length-1){$('#kit').click();return}at++;show(at);label()};
+let busy=0;go.addEventListener('click',()=>{busy=Date.now()});
+function sync(){if(Date.now()-busy<900)return;const y=innerHeight*0.45;let k=-1;T.forEach((t,i)=>{if(t.el.getBoundingClientRect().top<y)k=i});if(k!==at){at=k;label()}}
+addEventListener('scroll',()=>{clearTimeout(sync.t);sync.t=setTimeout(sync,120)},{passive:true});
+steps.forEach((s,i)=>s.querySelector('summary').addEventListener('click',()=>{if(!s.open){at=T.findIndex(t=>t.el===s);label()}}));
+function hash(){const id=decodeURIComponent(location.hash.slice(1));const el=id&&document.getElementById(id);const d=el&&el.closest('details');if(!d)return;d.open=true;const i=T.findIndex(t=>t.el===d);if(i>=0){at=i;label()}el.scrollIntoView()}
+addEventListener('hashchange',hash);$$('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(a.hash===location.hash)hash()}));hash();label();
 })();
+</script>
+<script>
 /* candy color tip v1: shown under the open palette until the visitor taps Got it or picks a color/mode. Shared key candy.hint.v1 = "1". */
 (function(){
   var K='candy.hint.v1',h=document.getElementById('palhint');if(!h)return;
@@ -1044,6 +480,4 @@ addEventListener('hashchange',hash);hash();
   sync();
 })();
 </script>
-<script>/* guide quick check v1 */(()=>{document.querySelectorAll(".opts").forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));o.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const ok=b.dataset.ok==="1";k.forEach(x=>x.classList.remove("right","wrong"));b.classList.add(ok?"right":"wrong");const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?"Correct. "+w.dataset.why:"Not quite. Reread this step and try again."}})})();</script>
-</body>
-</html>
+</body></html>
