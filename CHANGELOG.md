@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.34.0] — 2026-12-15 — SQL window function guides merged into one
+
+### Changed
+- `guides/sql-window-functions/` is now version 3.0 and holds "Running Total in SQL". 9 open steps in 3 parts, 13 knowledge checks, each with a review link. Every query ran in SQLite on one 16-order practice table that readers can create.
+- `guides/sql-running-total/` redirects to `sql-window-functions/#running-total`. Removed from the sitemap and the guide list.
+
+### Archived
+- The old pages are in `99_Archive/guides/sql-window-functions_v2/` and `99_Archive/guides/sql-running-total/`.
+
 ## [4.33.0] — 2026-12-15 — SQL dates guides merged into one
 
 ### Changed
