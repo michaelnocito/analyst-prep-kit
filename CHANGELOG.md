@@ -9,6 +9,12 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.30.0] — 2026-12-15 — SQL foundations guides merged into one
+
+- Merged "SQL Aliases", "COUNT in SQL", "LIKE in SQL", "NULL in SQL" and "GROUP BY and HAVING" into "SQL Foundations" at /guides/sql-foundations/ (three parts, 10 open steps, 18 knowledge checks, one practice tickets table, every number checked in SQLite). Joins, CASE, CTEs, windows and indexes now point to their own guides.
+- Old addresses redirect to the matching step: /guides/sql-aliasing/ to #aliases, /guides/sql-count-function/ to #three-counts, /guides/sql-like-pattern-matching/ to #where-and-like, /guides/sql-null/ to #null-is-unknown, /guides/sql-group-by-having/ to #group-by.
+- Retired pages and the previous SQL Foundations page moved to 99_Archive/guides/. Guides list, sitemap and search index updated (111 guides).
+
 ## [4.29.0] — 2026-12-15 — Excel IF guides merged into one
 
 - Merged "IFERROR in Excel" and "Nested IF vs IFS" into "Excel IF Functions: IF vs COUNTIF, Nested IF vs IFS, and IFERROR" at /guides/excel-if-family/ (three parts, 10 open steps, 14 knowledge checks, the guide layout from the SQL comments pilot).
