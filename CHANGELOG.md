@@ -9,6 +9,12 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.29.0] — 2026-12-15 — Excel IF guides merged into one
+
+- Merged "IFERROR in Excel" and "Nested IF vs IFS" into "Excel IF Functions: IF vs COUNTIF, Nested IF vs IFS, and IFERROR" at /guides/excel-if-family/ (three parts, 10 open steps, 14 knowledge checks, the guide layout from the SQL comments pilot).
+- Old addresses redirect to the matching part: /guides/excel-ifs-vs-nested-if/ to #more-labels, /guides/excel-iferror/ to #errors.
+- Retired pages moved to 99_Archive/guides/. Guides list, sitemap and search index updated (116 guides).
+
 ## [4.28.0] — 2026-12-15 — SQL comment guides merged into one
 
 - Merged "SQL Teaching Comments" and "SQL COMMENT ON TABLE" into "SQL Comments: Hide Code, Explain Queries and Document Tables" (three parts, 10 steps, open by default so the guide reads straight through). The Next button walks each step, then its knowledge checks, then the next step, and follows the reader when they scroll. Each knowledge check has a "Not sure? Review" link back to the part it tests.
