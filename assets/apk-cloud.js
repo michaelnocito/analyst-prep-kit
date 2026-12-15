@@ -2,7 +2,7 @@
    Rules: never upload unless the account was read first; merge, never blind overwrite;
    API keys and display settings are never synced. */
 (function () {
-  const KEYS = ['sqlkit.progress.v1', 'epk', 'ppk', 'tpk', 'spk', 'pbikt-v1', 'ipk', 'sim2', 'apk-final',
+  const KEYS = ['sqlkit.progress.v1', 'xlkit.progress.v1', 'epk', 'ppk', 'tpk', 'spk', 'pbikt-v1', 'ipk', 'sim2', 'apk-final',
     'sqlSprint.v1', 'excelSprint.v1', 'tableauSprint.v1',
     'apk-projects-v1', 'apk-sql-drill-ladder', 'sqlDrill.v1', 'ss.progress',
     ...['epk', 'ppk', 'tpk', 'spk', 'pbikt'].flatMap((p) => ['-streak', '-recalls', '-recall-wins', '-last-visit'].map((s) => p + s))];

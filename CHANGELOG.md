@@ -9,11 +9,62 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
-## [4.23.0] — 2026-12-12 — SQL comment guides merged into one
+## [4.28.0] — 2026-12-15 — SQL comment guides merged into one
 
 - Merged "SQL Teaching Comments" and "SQL COMMENT ON TABLE" into "SQL Comments: Hide Code, Explain Queries and Document Tables" (three parts, 10 steps, open by default so the guide reads straight through). The Next button walks each step, then its knowledge checks, then the next step, and follows the reader when they scroll. Each knowledge check has a "Not sure? Review" link back to the part it tests.
 - Old addresses redirect to the matching part: /guides/sql-teaching-comments/ to #teach, /guides/sql-comment-on-table/ to #document-tables.
 - Retired pages moved to 99_Archive/guides/. Guides list, sitemap and search index updated (118 guides).
+
+---
+
+## [4.27.0] — 2026-12-15 — SQL kit: question stays in view
+- The SQL kit's question now sits in a bar at the top of the screen and
+  stays there while you scroll, so the task is always in view while you
+  read How it works, the sample tables and your answer. Same pattern as
+  Excel kit 1.5.
+
+---
+
+## [4.26.0] — 2026-12-15 — Excel kit 1.5: question stays in view
+- The Excel kit's question now sits in a bar at the top of the screen and
+  stays there while you scroll, so the task is always in view while you
+  read the sheet and answer.
+
+---
+
+## [4.25.0] — 2026-12-14 — Analyst Sprint retired
+- Home: the Practice arcade drops the two Analyst Sprint tiles (Excel and SQL);
+  it now holds SQL Drill.
+- The Sprint pages now redirect to the kits (prep-companion-apps 2.0.0): Excel
+  and SQL to the matching kit, the Sprint home and the Tableau Sprint to this
+  home page. Their last builds are archived, not deleted.
+- Privacy policy notes the Sprints are retired and archived.
+
+---
+
+## [4.24.0] — 2026-12-14 — SQL kit: practice path on SELECT and WHERE
+- The SELECT & FROM and WHERE lessons are now a short practice path: Read it,
+  Pick it, Fix it and Build it (three questions each), then a locked Blank
+  page check typed from memory. 13 new questions, each checked on the kit's
+  SQL engine. Home has two optional Practice path tiles; every other lesson
+  works as before.
+- Read it questions open a sample table to look at; worked examples run on
+  sample data.
+- The kit now loads sql.js 1.12.0. Saved progress is kept.
+
+---
+
+## [4.23.0] — 2026-12-14 — Excel kit 1.4: practice path on every lesson
+- Every Excel kit lesson is now a short practice path: Read it, Pick it,
+  Fix it and Build it (three questions each), then a locked Blank page check
+  typed from memory. 231 new questions, each checked on the kit's formula
+  engine.
+- "How it works" replaces "Quick refresher"; explainers open with a line
+  that links back to the lesson before.
+- Answer boxes are easier to see on a phone; Fill blanks and the Type box
+  have darker borders and a "Your formula" label.
+
+---
 
 ## [4.22.0] — 2026-12-12 — 39 low-traffic guides retired
 - Retired 39 guides that drew under 5 views in 90 days (Sep 13 to Dec 12,
