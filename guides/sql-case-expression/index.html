@@ -1,7 +1,7 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
-<!-- guides/sql-case-expression/index.html · v2.0 (2026-11-28): Candy design, 7 steps, practice tables, tested queries, accuracy fixes. -->
+<!-- guides/sql-case-expression/index.html · v3.0 (2026-12-12): merged sql-teaching-comments and sql-comment-on-table into three parts, 20 steps. v3.1 (2026-12-12): steps open by default and folded into 10. v3.3: each knowledge check links back to the part it tests ("Not sure? Review"). v3.2: the dock button walks each step, then its knowledge checks, then the next step, and follows the reader on scroll. -->
 <!-- GA owner opt-out: load any page with ?ga=off to stop being counted, ?ga=on to undo. -->
 <script>
   (function () {
@@ -37,24 +37,22 @@
      crossorigin="anonymous"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SQL CASE WHEN, Explained for Beginners (Both Forms, and the NULL Trap) — Skill by Skill</title>
-<meta name="description" content="Beginner guide to SQL CASE WHEN THEN ELSE END: both forms of CASE, why the order of the WHEN clauses changes the answer, why WHEN col = NULL never matches, where a CASE can go in a query, and how analysts use it for cleaning, bucketing, flags and conditional aggregation.">
+<title>The SQL CASE Expression: If/Else Logic and Customer Segments &mdash; Skill by Skill</title>
+<meta name="description" content="SQL CASE explained with tables you can run: how the first true WHEN wins, the NULL trap, where CASE can go, overlapping rules, and how to segment customers with CASE and check the result.">
 <link rel="canonical" href="https://michaelnocito.github.io/analyst-prep-kit/guides/sql-case-expression/">
-<meta property="og:title" content="The SQL CASE Expression, Explained for Beginners">
-<meta property="og:description" content="CASE WHEN, THEN, ELSE, END — how SQL's if/else really works, taught with a real data-cleaning problem from Billboard chart history.">
+<meta property="og:title" content="The SQL CASE Expression: If/Else Logic and Customer Segments">
+<meta property="og:description" content="CASE is SQL if/else. The first true WHEN wins, NULL never equals anything, and a segment query has to add back to the total. Every rule with small tables you can run.">
 <meta property="og:type" content="article">
-<meta property="og:image" content="https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-case-expression.png">
 <meta property="og:url" content="https://michaelnocito.github.io/analyst-prep-kit/guides/sql-case-expression/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-case-expression.png">
 
 <!-- SEO:JSONLD:START -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "The SQL CASE Expression, Explained for Beginners",
-  "description": "Beginner guide to SQL CASE WHEN THEN ELSE END: both forms of CASE, why the order of the WHEN clauses changes the answer, why WHEN col = NULL never matches, where a CASE can go in a query, and how analysts use it for cleaning, bucketing, flags and conditional aggregation.",
+  "headline": "The SQL CASE Expression: If/Else Logic and Customer Segments",
+  "description": "SQL CASE explained with tables you can run: how the first true WHEN wins, the NULL trap, where CASE can go, overlapping rules, and how to segment customers with CASE and check the result.",
   "url": "https://michaelnocito.github.io/analyst-prep-kit/guides/sql-case-expression/",
   "mainEntityOfPage": {
     "@type": "WebPage",
@@ -65,11 +63,14 @@
     "name": "Michael Nocito",
     "url": "https://michaelnocito.github.io"
   },
-  "publisher": {"@type": "Organization", "name": "Skill by Skill", "url": "https://michaelnocito.github.io/analyst-prep-kit/"},
+  "publisher": {
+    "@type": "Organization",
+    "name": "Skill by Skill",
+    "url": "https://michaelnocito.github.io/analyst-prep-kit/"
+  },
   "inLanguage": "en",
   "datePublished": "2026-07-14",
-  "dateModified": "2026-11-28",
-  "image": "https://michaelnocito.github.io/analyst-prep-kit/assets/social/sql-case-expression.png"
+  "dateModified": "2026-12-15"
 }
 </script>
 <script type="application/ld+json">
@@ -92,8 +93,48 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "The SQL CASE Expression, Explained for Beginners",
+      "name": "SQL CASE",
       "item": "https://michaelnocito.github.io/analyst-prep-kit/guides/sql-case-expression/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What does CASE do in SQL?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "CASE is SQL if/else. It checks WHEN tests from the top, returns the THEN value of the first true one and skips the rest. If none is true, it returns the ELSE value, or NULL when there is no ELSE."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does WHEN col = NULL never match?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "NULL means unknown, so col = NULL is unknown rather than true, and CASE treats unknown as not matched. Use WHEN col IS NULL instead, and put it first."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I segment customers with CASE?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Roll the orders up to one row per customer first, then put the CASE on that total, group by the label, and check that the customer count and total spend match the source table."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I use fixed cut-offs or NTILE for segments?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Fixed cut-offs keep the same meaning over time, which suits tiers. NTILE makes groups of equal size, which suits comparing the top group with the rest, but its cut-offs move with the data."
+      }
     }
   ]
 }
@@ -134,7 +175,7 @@ pre{margin:0;padding:12px;overflow-x:auto;clear:both}pre code{padding:0;backgrou
 .check{border-top:2px solid var(--sep);padding-top:10px;display:flex;flex-direction:column;gap:8px}.opts{display:flex;flex-direction:column;gap:8px}
 .opt{text-align:left;padding:11px 14px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;font-weight:700}
 .opt.right{border-color:#7cc242;background:#e4f5d3;color:#203040}.opt.wrong{border-color:#e44a6c;background:#fde6ec;color:#203040}.why{font-size:14px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--sep);vertical-align:top}th{font-size:12px;color:var(--muted)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:auto;max-width:100%;font-size:14px}th,td{text-align:left;padding:8px 14px 8px 6px;border-bottom:1px solid var(--sep);vertical-align:top}th{font-size:12px;color:var(--muted)}
 .guidefoot{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:8px;text-align:center}
 .dock{position:sticky;bottom:0;z-index:5;display:flex;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 18px rgba(20,50,80,.1);padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
 .go{flex:1;min-height:54px;border:0;border-radius:999px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);font-weight:800;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 18px;text-align:center}
@@ -143,7 +184,6 @@ pre{margin:0;padding:12px;overflow-x:auto;clear:both}pre code{padding:0;backgrou
 .palhint::before{content:"";position:absolute;top:-5px;left:24px;width:12px;height:12px;background:var(--warm);transform:rotate(45deg);border-radius:2px}
 .palhint>span{flex:1;min-width:0;position:relative}
 .palhint button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,80,.12);position:relative}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}.peek{margin-top:8px;border-radius:12px;background:var(--tile)}.peek>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-weight:800;font-size:14px;cursor:pointer;list-style:none}.peek>summary::-webkit-details-marker{display:none}.peek[open]>summary .chev{transform:rotate(90deg)}.peek .scroll{padding:0 8px 8px}
     /* site-standards v01 (2026-11-30): skip link, breadcrumb, site footer, privacy choices, dock scroll padding */
     html{scroll-padding-bottom:calc(var(--dockh,96px) + 16px)}
     .skip{position:absolute;left:12px;top:-80px;z-index:50;padding:10px 16px;border-radius:999px;background:var(--card);color:var(--tdeep);font-weight:800;box-shadow:var(--shadow);text-decoration:none}
@@ -174,13 +214,25 @@ pre{margin:0;padding:12px;overflow-x:auto;clear:both}pre code{padding:0;backgrou
     .gaswitch[aria-checked="true"] .knob::after{left:21px}
     @media (max-width:340px){.sitefoot ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media (max-width:560px) and (max-height:700px){.crumb{margin:-12px 0 -8px}.crumb a{min-height:26px}}
-[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}[hidden]{display:none!important}
 :root{--accent:var(--tdeep)}.top{padding-top:calc(14px + env(safe-area-inset-top))}
 td code{white-space:nowrap;overflow-wrap:normal;font-size:12.5px;padding:0;background:none}
 html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fb)"]{fill:#8a8a95}html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fa)"]{fill:#c4c4cc}
 pre code{white-space:pre}
 /* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
-/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}</style>
+/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}.substep{margin:1.6em 0 .4em;font-size:1.05rem}
+.check:focus{outline:3px solid var(--ring,currentColor);outline-offset:4px}
+.check .review{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-weight:700;color:inherit;text-underline-offset:3px}
+.linkback{font-weight:600;margin:0 0 .6em;padding-left:.7em;border-left:4px solid currentColor;opacity:.85}
+.rowicon.done{background:#e7e7e7;color:#333}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrapup .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.6em 0}
+.wrapup .tile{border-radius:14px;padding:12px;background:rgba(0,0,0,.05);text-align:center}
+.wrapup .tile b{display:block;font-size:1.6rem}
+.wrapup .btns{display:flex;flex-wrap:wrap;gap:10px}
+.wrapup .btns a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid currentColor;color:inherit}
+@media (prefers-reduced-motion:no-preference){.wrapup:not([hidden]){animation:wrapin .3s ease-out}@keyframes wrapin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a><div class="app">
@@ -188,9 +240,10 @@ pre code{white-space:pre}
 <div class="palette" id="palette" role="group" aria-label="Colors and light mode"></div>
 <div class="palhint" id="palhint" data-for="palette" role="note" hidden><span><b>New here?</b> Tap a color to make it yours. It follows you to every page.</span><button type="button" aria-label="Got it, hide the color tip">Got it</button></div>
 <main id="main" tabindex="-1">
-<div class="intro"><div><span class="eyebrow">Guide · SQL basics</span><h1>The SQL CASE Expression</h1><p class="meta">Content design by <a href="../../about.html" rel="author">Michael Nocito</a> &middot; Drafted with Claude (AI) · Updated <time datetime="2026-11-28">November 28, 2026</time></p></div><span class="spot" aria-hidden="true"><svg width="52" height="52" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="12" rx="6" fill="var(--fc)"/><rect x="6" y="22" width="40" height="12" rx="6" fill="var(--fb)"/><rect x="6" y="38" width="28" height="12" rx="6" fill="var(--fa)"/><path d="M50 28l8 0M54 24l4 4-4 4" stroke="var(--fb)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="var(--fink)"/></svg></span></div>
+
+<div class="intro"><div><span class="eyebrow">Guide · SQL basics</span><h1>The SQL CASE Expression</h1><p class="meta">Content design by <a href="../../about.html" rel="author">Michael Nocito</a> &middot; Drafted with Claude (AI) · Updated <time datetime="2026-12-15">December 15, 2026</time></p></div><span class="spot" aria-hidden="true"><svg width="52" height="52" viewBox="0 0 64 64"><rect x="4" y="10" width="56" height="40" rx="10" fill="var(--fb)"/><path d="M16 50v10l12-10z" fill="var(--fb)"/><path d="M13 24h9M27 24h9" stroke="var(--fink)" stroke-width="4" stroke-linecap="round"/><path d="M13 36h36" stroke="var(--fa)" stroke-width="4" stroke-linecap="round"/></svg></span></div>
 <p><code>CASE</code> is SQL's if/else. It checks <code>WHEN</code> tests from the top, returns the <code>THEN</code> value of the first one that is true, and skips the rest. If none is true, you get the <code>ELSE</code> value, or NULL when there is no <code>ELSE</code>.</p>
-<div class="card pad"><span class="eyebrow">Quick answer</span><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
+<p>This guide has three parts: <a href="#how-case-works">how CASE decides</a>, <a href="#using-case">using CASE well</a>, and <a href="#segments">segmenting customers with CASE</a>.</p><div class="card pad"><span class="eyebrow">Quick answer</span><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
        CASE
          WHEN spend IS NULL THEN 'unknown'
          WHEN spend &gt;= 1000 THEN 'high'
@@ -219,8 +272,10 @@ INSERT INTO credits VALUES
   ('Elvis Presley With The Jordanaires'),
   ('2Pac Duet With Mopreme'),
   ('Patti Austin A Duet With James Ingram');</code></pre></div><p class="meta">Runs in SQLite, PostgreSQL, MySQL and DuckDB. No database yet? <a href="../set-up-a-sql-database/">Set one up</a>.</p></div>
-<h2>The steps</h2>
-<details class="card step raised" id="how-case-decides"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">1</span><span class="rowtext"><span>How CASE decides</span><small>The first true WHEN wins</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Each row goes down the list. The first test that is true gives the value. This form is called a <b>searched CASE</b>.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
+
+
+<h2 id="how-case-works">Part 1: How CASE decides</h2><p>CASE reads its WHEN lines from the top and stops at the first true one. The order, the short form and NULL all follow from that one rule.</p>
+<details class="card step raised" id="how-case-decides" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">1</span><span class="rowtext"><span>How CASE decides</span><small>The first true WHEN wins</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Each row goes down the list. The first test that is true gives the value. This form is called a <b>searched CASE</b>.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
        CASE
          WHEN spend &gt;= 1000 THEN 'high'
          WHEN spend &gt;= 300  THEN 'mid'
@@ -230,8 +285,8 @@ FROM customers
 ORDER BY name;</code></pre></div><div class="scroll"><table><tr><th>name</th><th>spend</th><th>band</th></tr><tr><td>Alvarez</td><td>1400</td><td>high</td></tr><tr><td>Brennan</td><td>1250</td><td>high</td></tr><tr><td>Cho</td><td>90</td><td>low</td></tr><tr><td>Diaz</td><td>620</td><td>mid</td></tr><tr><td>…</td><td>…</td><td>…</td></tr><tr><td>Jansen</td><td>NULL</td><td>low</td></tr></table></div><p>Alvarez's 1400 also passes <code>spend &gt;= 300</code>, but that test is never checked. Jansen has no spend, fails both tests and lands in <code>ELSE</code>. Step 4 fixes that.</p><p>Remove the <code>ELSE</code> and every row that matches nothing gets NULL:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
        CASE WHEN spend &gt;= 1000 THEN 'high' END AS band
 FROM customers
-ORDER BY name;</code></pre></div><p>Four rows say <b>high</b>. The other six are NULL.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>A row matches no WHEN and the CASE has no ELSE. What does it return?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">NULL</button><button type="button" class="opt" data-ok="0">An error</button><button type="button" class="opt" data-ok="0">The last THEN value</button></div><p class="why" role="status" hidden data-why="With no ELSE, an unmatched row gets NULL, and nothing warns you."></p></div></div></details>
-<details class="card step raised" id="order-is-logic"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">2</span><span class="rowtext"><span>Order is logic</span><small>Specific tests above general ones</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Because the first match wins, a general test placed first can hide a specific one. Which label never appears here?</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT band, COUNT(*) AS customers
+ORDER BY name;</code></pre></div><p>Four rows say <b>high</b>. The other six are NULL.</p><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check</span><p><b>A row matches no WHEN and the CASE has no ELSE. What does it return?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">NULL</button><button type="button" class="opt" data-ok="0">An error</button><button type="button" class="opt" data-ok="0">The last THEN value</button></div><p class="why" role="status" hidden data-why="With no ELSE, an unmatched row gets NULL, and nothing warns you."></p><a class="review" href="#how-case-decides">Not sure? Review “How CASE decides”</a></div></div></details>
+<details class="card step raised" id="order-is-logic" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">2</span><span class="rowtext"><span>Order is logic</span><small>Specific tests above general ones</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">Step 1 showed that CASE stops at the first true WHEN. That makes the order of the lines part of the logic.</p><p>Because the first match wins, a general test placed first can hide a specific one. Which label never appears here?</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT band, COUNT(*) AS customers
 FROM (
   SELECT CASE
            WHEN spend &gt;= 100 THEN 'over 100'
@@ -241,7 +296,7 @@ FROM (
   FROM customers
 ) b
 GROUP BY band
-ORDER BY band;</code></pre></div><div class="scroll"><table><tr><th>band</th><th>customers</th></tr><tr><td>over 100</td><td>8</td></tr><tr><td>small</td><td>2</td></tr></table></div><p><b>over 500</b> never appears. Everyone over 500 is also over 100, so the first test takes them all. The query runs with no error. The fix is to put <code>spend &gt;= 500</code> first.</p><h3>A cleaning example</h3><p>The <code>credits</code> table holds chart credits. The goal is the main artist: the text before a joining word such as "Featuring" or "With". A first try:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT performer,
+ORDER BY band;</code></pre></div><div class="scroll"><table><tr><th>band</th><th>customers</th></tr><tr><td>over 100</td><td>8</td></tr><tr><td>small</td><td>2</td></tr></table></div><p><b>over 500</b> never appears. Everyone over 500 is also over 100, so the first test takes them all. The query runs with no error. The fix is to put <code>spend &gt;= 500</code> first.</p><h3 class="substep" id="order-is-logic-1">A cleaning example</h3><p>The <code>credits</code> table holds chart credits. The goal is the main artist: the text before a joining word such as "Featuring" or "With". A first try:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT performer,
   CASE
     WHEN INSTR(performer, ' Featuring ') &gt; 0
       THEN SUBSTR(performer, 1, INSTR(performer, ' Featuring ') - 1)
@@ -261,21 +316,21 @@ FROM credits;</code></pre></div><p><code>INSTR</code> finds where text starts. <
       THEN SUBSTR(performer, 1, INSTR(performer, ' With ') - 1)
     ELSE performer
   END AS primary_artist
-FROM credits;</code></pre></div><div class="scroll"><table><tr><th>performer</th><th>primary_artist</th></tr><tr><td>2 Chainz Featuring Drake</td><td>2 Chainz</td></tr><tr><td>Elvis Presley With The Jordanaires</td><td>Elvis Presley</td></tr><tr><td>2Pac Duet With Mopreme</td><td>2Pac</td></tr><tr><td>Patti Austin A Duet With James Ingram</td><td>Patti Austin</td></tr></table></div><div class="warmnote"><code>INSTR</code> works in SQLite, MySQL, DuckDB and Oracle. In PostgreSQL, write <code>STRPOS</code> in its place (tested). SQL Server uses <code>CHARINDEX</code> and <code>SUBSTRING</code> (docs only).</div><div class="check"><span class="eyebrow">Quick check</span><p><b>Two tests can both match a row. Where does the more specific one go?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Above</button><button type="button" class="opt" data-ok="0">Below the general one</button><button type="button" class="opt" data-ok="0">It doesn't matter</button></div><p class="why" role="status" hidden data-why="The first true test wins, so a general test placed first takes the rows the specific one was meant for."></p></div></div></details>
-<details class="card step raised" id="simple-case"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">3</span><span class="rowtext"><span>The short form</span><small>One column, equality only</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>When every test compares the same column to a value, put the column after <code>CASE</code>. This is called a <b>simple CASE</b>.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, region,
+FROM credits;</code></pre></div><div class="scroll"><table><tr><th>performer</th><th>primary_artist</th></tr><tr><td>2 Chainz Featuring Drake</td><td>2 Chainz</td></tr><tr><td>Elvis Presley With The Jordanaires</td><td>Elvis Presley</td></tr><tr><td>2Pac Duet With Mopreme</td><td>2Pac</td></tr><tr><td>Patti Austin A Duet With James Ingram</td><td>Patti Austin</td></tr></table></div><div class="warmnote"><code>INSTR</code> works in SQLite, MySQL, DuckDB and Oracle. In PostgreSQL, write <code>STRPOS</code> in its place (tested). SQL Server uses <code>CHARINDEX</code> and <code>SUBSTRING</code> (docs only).</div><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check</span><p><b>Two tests can both match a row. Where does the more specific one go?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Above</button><button type="button" class="opt" data-ok="0">Below the general one</button><button type="button" class="opt" data-ok="0">It doesn't matter</button></div><p class="why" role="status" hidden data-why="The first true test wins, so a general test placed first takes the rows the specific one was meant for."></p><a class="review" href="#order-is-logic">Not sure? Review “Order is logic”</a></div></div></details>
+<details class="card step raised" id="simple-case" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">3</span><span class="rowtext"><span>The short form</span><small>One column, equality only</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">Steps 1 and 2 used a full test on every line. When every test is "this column equals a value", there is a shorter way to write it.</p><p>When every test compares the same column to a value, put the column after <code>CASE</code>. This is called a <b>simple CASE</b>.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, region,
        CASE region
          WHEN 'East' THEN 'Team A'
          WHEN 'West' THEN 'Team B'
          ELSE 'Unassigned'
        END AS team
 FROM customers
-ORDER BY name;</code></pre></div><p>It means the same as <code>WHEN region = 'East'</code> on each line. Fowler has no region, so Fowler gets <b>Unassigned</b>.</p><p>The short form only checks equality. For <code>&gt;</code>, <code>LIKE</code>, <code>IS NULL</code> or two columns, use the searched form from step 1.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>You need <code>spend &gt;= 1000</code> in a test. Which form works?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Searched: <code>CASE WHEN</code></button><button type="button" class="opt" data-ok="0">Simple: <code>CASE spend WHEN</code></button><button type="button" class="opt" data-ok="0">Either form</button></div><p class="why" role="status" hidden data-why="The simple form only tests equality. Comparisons such as >= need the searched form."></p></div></div></details>
-<details class="card step raised" id="case-null-trap"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">4</span><span class="rowtext"><span>The NULL trap</span><small>WHEN col = NULL never fires</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Jansen has no spend. Compare the two tests:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name,
+ORDER BY name;</code></pre></div><p>It means the same as <code>WHEN region = 'East'</code> on each line. Fowler has no region, so Fowler gets <b>Unassigned</b>.</p><p>The short form only checks equality. For <code>&gt;</code>, <code>LIKE</code>, <code>IS NULL</code> or two columns, use the searched form from step 1.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>You need <code>spend &gt;= 1000</code> in a test. Which form works?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Searched: <code>CASE WHEN</code></button><button type="button" class="opt" data-ok="0">Simple: <code>CASE spend WHEN</code></button><button type="button" class="opt" data-ok="0">Either form</button></div><p class="why" role="status" hidden data-why="The simple form only tests equality. Comparisons such as >= need the searched form."></p></div><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check</span><p><b>You need <code>spend &gt;= 1000</code> in a test. Which form works?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Searched: <code>CASE WHEN</code></button><button type="button" class="opt" data-ok="0">Simple: <code>CASE spend WHEN</code></button><button type="button" class="opt" data-ok="0">Either form</button></div><p class="why" role="status" hidden data-why="The simple form only tests equality. Comparisons such as >= need the searched form."></p><a class="review" href="#simple-case">Not sure? Review “The short form”</a></div></div></details>
+<details class="card step raised" id="case-null-trap" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">4</span><span class="rowtext"><span>The NULL trap</span><small>WHEN col = NULL never fires</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">Step 3 compared a column to values. NULL is the one value an equals test never finds.</p><p>Jansen has no spend. Compare the two tests:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name,
        CASE WHEN spend = NULL THEN 'missing' ELSE 'has spend' END AS wrong,
        CASE WHEN spend IS NULL THEN 'missing' ELSE 'has spend' END AS right_way
 FROM customers
 WHERE name IN ('Iyer', 'Jansen')
-ORDER BY name;</code></pre></div><div class="scroll"><table><tr><th>name</th><th>wrong</th><th>right_way</th></tr><tr><td>Iyer</td><td>has spend</td><td>has spend</td></tr><tr><td>Jansen</td><td>has spend</td><td>missing</td></tr></table></div><p><code>spend = NULL</code> is unknown, not true, so the test never fires. The short form has the same problem: <code>CASE spend WHEN NULL</code> is an equality test too. <a href="../sql-null/">NULL in SQL</a> explains why.</p><p>Make the NULL test the first line, with its own label:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
+ORDER BY name;</code></pre></div><div class="scroll"><table><tr><th>name</th><th>wrong</th><th>right_way</th></tr><tr><td>Iyer</td><td>has spend</td><td>has spend</td></tr><tr><td>Jansen</td><td>has spend</td><td>missing</td></tr></table></div><p><code>spend = NULL</code> is unknown, not true, so the test never fires. The short form has the same problem: <code>CASE spend WHEN NULL</code> is an equality test too. <a href="../sql-foundations/#null-is-unknown">NULL in SQL</a> explains why.</p><p>Make the NULL test the first line, with its own label:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
        CASE
          WHEN spend IS NULL THEN 'unknown'
          WHEN spend &gt;= 1000 THEN 'high'
@@ -284,23 +339,24 @@ ORDER BY name;</code></pre></div><div class="scroll"><table><tr><th>name</th><th
        END AS band
 FROM customers
 WHERE name IN ('Cho', 'Jansen')
-ORDER BY name;</code></pre></div><div class="scroll"><table><tr><th>name</th><th>spend</th><th>band</th></tr><tr><td>Cho</td><td>90</td><td>low</td></tr><tr><td>Jansen</td><td>NULL</td><td>unknown</td></tr></table></div><p>Before, Jansen read as a low spender. Now the report says the spend is unknown.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>Which test catches a missing spend?</b></p><div class="opts"><button type="button" class="opt" data-ok="1"><code>WHEN spend IS NULL</code></button><button type="button" class="opt" data-ok="0"><code>WHEN spend = NULL</code></button><button type="button" class="opt" data-ok="0"><code>CASE spend WHEN NULL</code></button></div><p class="why" role="status" hidden data-why="Only IS NULL returns true for a missing value. The other two are equality tests, which give unknown."></p></div></div></details>
-<details class="card step raised" id="where-case-goes"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">5</span><span class="rowtext"><span>Where CASE can go</span><small>SELECT, ORDER BY, GROUP BY, SUM</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p><code>CASE</code> returns a value, so it can go where a column can: <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>GROUP BY</code>, inside <code>SUM</code> or <code>COUNT</code>, and in <code>UPDATE … SET</code>.</p><h3>Sort in a business order</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, region
+ORDER BY name;</code></pre></div><div class="scroll"><table><tr><th>name</th><th>spend</th><th>band</th></tr><tr><td>Cho</td><td>90</td><td>low</td></tr><tr><td>Jansen</td><td>NULL</td><td>unknown</td></tr></table></div><p>Before, Jansen read as a low spender. Now the report says the spend is unknown.</p><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check</span><p><b>Which test catches a missing spend?</b></p><div class="opts"><button type="button" class="opt" data-ok="1"><code>WHEN spend IS NULL</code></button><button type="button" class="opt" data-ok="0"><code>WHEN spend = NULL</code></button><button type="button" class="opt" data-ok="0"><code>CASE spend WHEN NULL</code></button></div><p class="why" role="status" hidden data-why="Only IS NULL returns true for a missing value. The other two are equality tests, which give unknown."></p><a class="review" href="#case-null-trap">Not sure? Review “The NULL trap”</a></div></div></details>
+<h2 id="using-case">Part 2: Using CASE well</h2><p>CASE works anywhere SQL expects a value. These steps cover where to put it, what to do when two rules both apply, and how to test it.</p>
+<details class="card step raised" id="where-case-goes" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">5</span><span class="rowtext"><span>Where CASE can go</span><small>SELECT, ORDER BY, GROUP BY, SUM</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">Steps 1 to 4 put CASE in SELECT to label rows. It works anywhere SQL expects a value.</p><p><code>CASE</code> returns a value, so it can go where a column can: <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>GROUP BY</code>, inside <code>SUM</code> or <code>COUNT</code>, and in <code>UPDATE … SET</code>.</p><h3 class="substep" id="where-case-goes-1">Sort in a business order</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, region
 FROM customers
 ORDER BY CASE region
            WHEN 'West' THEN 1
            WHEN 'East' THEN 2
            ELSE 3
          END,
-         name;</code></pre></div><p>The four West customers come first, then the five East, then Fowler. The numbers are only sort keys.</p><h3>Group by a band</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT CASE WHEN spend &gt;= 1000 THEN 'high' ELSE 'other' END AS band,
+         name;</code></pre></div><p>The four West customers come first, then the five East, then Fowler. The numbers are only sort keys.</p><h3 class="substep" id="where-case-goes-2">Group by a band</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT CASE WHEN spend &gt;= 1000 THEN 'high' ELSE 'other' END AS band,
        COUNT(*) AS customers
 FROM customers
 GROUP BY CASE WHEN spend &gt;= 1000 THEN 'high' ELSE 'other' END
-ORDER BY band;</code></pre></div><div class="scroll"><table><tr><th>band</th><th>customers</th></tr><tr><td>high</td><td>4</td></tr><tr><td>other</td><td>6</td></tr></table></div><h3>Count several things in one query</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) AS customers,
+ORDER BY band;</code></pre></div><div class="scroll"><table><tr><th>band</th><th>customers</th></tr><tr><td>high</td><td>4</td></tr><tr><td>other</td><td>6</td></tr></table></div><h3 class="substep" id="where-case-goes-3">Count several things in one query</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT COUNT(*) AS customers,
        SUM(CASE WHEN region = 'East' THEN 1 ELSE 0 END) AS east,
        SUM(CASE WHEN region = 'West' THEN 1 ELSE 0 END) AS west,
        COUNT(CASE WHEN spend &gt;= 1000 THEN 1 END)        AS high_spend
-FROM customers;</code></pre></div><div class="scroll"><table><tr><th>customers</th><th>east</th><th>west</th><th>high_spend</th></tr><tr><td>10</td><td>5</td><td>4</td><td>4</td></tr></table></div><p><code>COUNT</code> works without <code>ELSE</code> because unmatched rows become NULL, and <code>COUNT</code> skips NULLs.</p><h3>Filter on the result</h3><p><code>WHERE band = 'high'</code> in the same query works in SQLite and DuckDB but fails in PostgreSQL and MySQL. A <a href="../sql-ctes/">CTE</a> works in all four:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH banded AS (
+FROM customers;</code></pre></div><div class="scroll"><table><tr><th>customers</th><th>east</th><th>west</th><th>high_spend</th></tr><tr><td>10</td><td>5</td><td>4</td><td>4</td></tr></table></div><p><code>COUNT</code> works without <code>ELSE</code> because unmatched rows become NULL, and <code>COUNT</code> skips NULLs.</p><h3 class="substep" id="where-case-goes-4">Filter on the result</h3><p><code>WHERE band = 'high'</code> in the same query works in SQLite and DuckDB but fails in PostgreSQL and MySQL. A <a href="../sql-ctes/">CTE</a> works in all four:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH banded AS (
   SELECT name,
          CASE WHEN spend &gt;= 1000 THEN 'high' ELSE 'other' END AS band
   FROM customers
@@ -308,8 +364,8 @@ FROM customers;</code></pre></div><div class="scroll"><table><tr><th>customers</
 SELECT name
 FROM banded
 WHERE band = 'high'
-ORDER BY name;</code></pre></div><div class="scroll"><table><tr><th>name</th></tr><tr><td>Alvarez</td></tr><tr><td>Brennan</td></tr><tr><td>Ellis</td></tr><tr><td>Hale</td></tr></table></div><div class="check"><span class="eyebrow">Quick check</span><p><b>Why does <code>COUNT(CASE WHEN … THEN 1 END)</code> count only matches?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Non-matches are NULL</button><button type="button" class="opt" data-ok="0">COUNT only counts the number 1</button><button type="button" class="opt" data-ok="0">CASE drops rows from the table</button></div><p class="why" role="status" hidden data-why="With no ELSE, non-matching rows give NULL, and COUNT skips NULLs."></p></div></div></details>
-<details class="card step raised" id="sql-case-overlapping-conditions"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">6</span><span class="rowtext"><span>Overlapping rules</span><small>One customer, two segments</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p>Three segment rules: <b>new</b> = signed up in the last 30 days, <b>vip</b> = spend of 1000 or more, <b>at risk</b> = no order in over 90 days. Hale signed up 3 days ago and has spent 1050. Which segment does Hale get?</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
+ORDER BY name;</code></pre></div><div class="scroll"><table><tr><th>name</th></tr><tr><td>Alvarez</td></tr><tr><td>Brennan</td></tr><tr><td>Ellis</td></tr><tr><td>Hale</td></tr></table></div><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check</span><p><b>Why does <code>COUNT(CASE WHEN … THEN 1 END)</code> count only matches?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Non-matches are NULL</button><button type="button" class="opt" data-ok="0">COUNT only counts the number 1</button><button type="button" class="opt" data-ok="0">CASE drops rows from the table</button></div><p class="why" role="status" hidden data-why="With no ELSE, non-matching rows give NULL, and COUNT skips NULLs."></p><a class="review" href="#where-case-goes">Not sure? Review “Where CASE can go”</a></div></div></details>
+<details class="card step raised" id="sql-case-overlapping-conditions" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">6</span><span class="rowtext"><span>Overlapping rules</span><small>One customer, two segments</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">Step 5 grouped and counted by a CASE label. When two rules can both be true, a label hides one of them.</p><p>Three segment rules: <b>new</b> = signed up in the last 30 days, <b>vip</b> = spend of 1000 or more, <b>at risk</b> = no order in over 90 days. Hale signed up 3 days ago and has spent 1050. Which segment does Hale get?</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
        CASE
          WHEN days_since_signup &lt;= 30 THEN 'new'
          WHEN spend &gt;= 1000           THEN 'vip'
@@ -317,7 +373,7 @@ ORDER BY name;</code></pre></div><div class="scroll"><table><tr><th>name</th></t
          ELSE 'active'
        END AS segment
 FROM customers
-ORDER BY name;</code></pre></div><p>Hale is <b>new</b>, only because that line comes first. Hale is also a VIP. Two rules that can both be true for one row are called <b>overlapping</b>.</p><h3>Move one line, change the report</h3><p>Put the VIP line first and rerun. Alvarez and Hale move from new to vip:</p><div class="scroll"><table><tr><th>segment</th><th>new first</th><th>vip first</th></tr><tr><td>new</td><td>4</td><td>2</td></tr><tr><td>vip</td><td>2</td><td>4</td></tr><tr><td>at risk</td><td>3</td><td>3</td></tr><tr><td>active</td><td>1</td><td>1</td></tr><tr><td><b>Total</b></td><td><b>10</b></td><td><b>10</b></td></tr></table></div><p>The total is 10 both times, so a total check won't catch it. Only the split moves.</p><h3>Use one flag per rule</h3><p>Ellis has spent 2100 and last ordered 193 days ago. In both orders Ellis is labeled vip, so the report never shows that Ellis is also at risk. Flags keep every fact:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name,
+ORDER BY name;</code></pre></div><p>Hale is <b>new</b>, only because that line comes first. Hale is also a VIP. Two rules that can both be true for one row are called <b>overlapping</b>.</p><h3 class="substep" id="sql-case-overlapping-conditions-1">Move one line, change the report</h3><p>Put the VIP line first and rerun. Alvarez and Hale move from new to vip:</p><div class="scroll"><table><tr><th>segment</th><th>new first</th><th>vip first</th></tr><tr><td>new</td><td>4</td><td>2</td></tr><tr><td>vip</td><td>2</td><td>4</td></tr><tr><td>at risk</td><td>3</td><td>3</td></tr><tr><td>active</td><td>1</td><td>1</td></tr><tr><td><b>Total</b></td><td><b>10</b></td><td><b>10</b></td></tr></table></div><p>The total is 10 both times, so a total check won't catch it. Only the split moves.</p><h3 class="substep" id="sql-case-overlapping-conditions-2">Use one flag per rule</h3><p>Ellis has spent 2100 and last ordered 193 days ago. In both orders Ellis is labeled vip, so the report never shows that Ellis is also at risk. Flags keep every fact:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name,
        CASE WHEN days_since_signup &lt;= 30 THEN 1 ELSE 0 END AS is_new,
        CASE WHEN spend &gt;= 1000           THEN 1 ELSE 0 END AS is_vip,
        CASE WHEN days_since_order &gt; 90   THEN 1 ELSE 0 END AS is_at_risk
@@ -331,8 +387,8 @@ FROM (
 ) f
 WHERE rules_met &gt; 1;</code></pre></div><div class="scroll"><table><tr><th>overlaps</th></tr><tr><td>3</td></tr></table></div><p>If the count is above 0, the line order is a business decision. Agree it with whoever owns the numbers, then write it down above the <code>CASE</code>:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>-- Priority is on purpose: a customer who is both
 -- new and VIP counts as new for their first 30 days.
--- (Example note: who agreed it, and when.)</code></pre></div><p>The comment format is in <a href="../sql-teaching-comments/">commenting SQL so it teaches</a>.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>You swap two overlapping WHEN lines. What can change?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">The count per label</button><button type="button" class="opt" data-ok="0">The total number of rows returned</button><button type="button" class="opt" data-ok="0">Nothing at all</button></div><p class="why" role="status" hidden data-why="Rows that meet both rules move to the other label. The total stays the same."></p></div></div></details>
-<details class="card step raised" id="test-a-case"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">7</span><span class="rowtext"><span>Test any CASE</span><small>Three checks and edge cases</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><ol><li><b>Count rows per label.</b> A label with 0 rows is either a rule nobody meets or a line an earlier test makes unreachable (step 2).</li><li><b>Count overlaps with flags.</b> Above 0 means line order decides results (step 6).</li><li><b>Preview input next to output.</b> Read the original value beside the <code>CASE</code> result before you build on it. That is how the "2Pac Duet" error showed up.</li></ol><h3>Edge cases</h3><p><b>Bands with BETWEEN share an edge.</b> <code>BETWEEN 0 AND 10</code> and <code>BETWEEN 10 AND 20</code> both include 10, so 10 goes to whichever line comes first. Use one open end per band:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
+-- (Example note: who agreed it, and when.)</code></pre></div><p>The comment format is in <a href="../sql-comments/#teach">commenting SQL so it teaches</a>.</p><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check</span><p><b>You swap two overlapping WHEN lines. What can change?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">The count per label</button><button type="button" class="opt" data-ok="0">The total number of rows returned</button><button type="button" class="opt" data-ok="0">Nothing at all</button></div><p class="why" role="status" hidden data-why="Rows that meet both rules move to the other label. The total stays the same."></p><a class="review" href="#sql-case-overlapping-conditions">Not sure? Review “Overlapping rules”</a></div></div></details>
+<details class="card step raised" id="test-a-case" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">7</span><span class="rowtext"><span>Test any CASE</span><small>Three checks and edge cases</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">Step 6 showed one way a CASE goes wrong. These checks catch the rest before anyone sees the numbers.</p><ol><li><b>Count rows per label.</b> A label with 0 rows is either a rule nobody meets or a line an earlier test makes unreachable (step 2).</li><li><b>Count overlaps with flags.</b> Above 0 means line order decides results (step 6).</li><li><b>Preview input next to output.</b> Read the original value beside the <code>CASE</code> result before you build on it. That is how the "2Pac Duet" error showed up.</li></ol><h3 class="substep" id="test-a-case-1">Edge cases</h3><p><b>Bands with BETWEEN share an edge.</b> <code>BETWEEN 0 AND 10</code> and <code>BETWEEN 10 AND 20</code> both include 10, so 10 goes to whichever line comes first. Use one open end per band:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>SELECT name, spend,
        CASE
          WHEN spend IS NULL THEN 'unknown'
          WHEN spend &lt; 500   THEN 'small'
@@ -340,13 +396,68 @@ WHERE rules_met &gt; 1;</code></pre></div><div class="scroll"><table><tr><th>ove
          ELSE 'large'
        END AS band
 FROM customers
-ORDER BY spend;</code></pre></div><p>Four customers are small, one is mid, four are large and Jansen is unknown. Where Jansen sorts depends on the database.</p><p><b>Write the ELSE.</b> Without it, unmatched rows become NULL and show up as a blank group. Something readable, such as <code>ELSE 'unclassified'</code>, is easier to spot.</p><p><b>CASE can't skip an aggregate.</b> PostgreSQL and SQL Server work out <code>SUM</code>, <code>MIN</code> and similar inside a <code>CASE</code> before the <code>WHEN</code> tests. A division by zero inside one can still fail (tested in PostgreSQL; SQL Server per Microsoft docs). To avoid dividing by zero, use <code>total / NULLIF(n, 0)</code>, which gives NULL instead.</p><p><b>Thresholds in many queries.</b> If several queries share the same bands, keep the cutoffs in a small table and join to it, so a change happens in one place.</p><div class="check"><span class="eyebrow">Quick check</span><p><b>A label in your CASE has 0 rows. What should you check first?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">An earlier, looser WHEN</button><button type="button" class="opt" data-ok="0">Whether the ELSE line is missing</button><button type="button" class="opt" data-ok="0">Whether the table is empty</button></div><p class="why" role="status" hidden data-why="A looser test above it can take every row first, so the label is unreachable."></p></div></div></details>
-<details class="card raised" id="cheat-sheet"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">✓</span><span class="rowtext"><span>Cheat sheet</span><small>One table</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><div class="scroll"><table><tr><th>Task</th><th>Do this</th></tr><tr><td>Different tests per line</td><td><code>CASE WHEN … THEN …</code></td></tr><tr><td>One column, equal values</td><td><code>CASE col WHEN 'a' THEN …</code></td></tr><tr><td>Two tests can match</td><td>Specific line first</td></tr><tr><td>Catch missing values</td><td><code>WHEN col IS NULL</code>, first</td></tr><tr><td>Never</td><td><code>WHEN col = NULL</code></td></tr><tr><td>No ELSE</td><td>Unmatched rows are NULL</td></tr><tr><td>Business sort order</td><td><code>ORDER BY CASE …</code></td></tr><tr><td>Count matches</td><td><code>COUNT(CASE …)</code>, no ELSE</td></tr><tr><td>Filter on the result</td><td>Use a CTE</td></tr><tr><td>Rules overlap</td><td>One flag per rule</td></tr><tr><td>Divide safely</td><td><code>x / NULLIF(n, 0)</code></td></tr></table></div></div></details>
-<div class="card pad"><h3>Try this next</h3><p>Open a <code>CASE</code> you use often. Count rows per label, then build one flag per rule and count the rows with more than one flag.</p></div>
+ORDER BY spend;</code></pre></div><p>Four customers are small, one is mid, four are large and Jansen is unknown. Where Jansen sorts depends on the database.</p><p><b>Write the ELSE.</b> Without it, unmatched rows become NULL and show up as a blank group. Something readable, such as <code>ELSE 'unclassified'</code>, is easier to spot.</p><p><b>CASE can't skip an aggregate.</b> PostgreSQL and SQL Server work out <code>SUM</code>, <code>MIN</code> and similar inside a <code>CASE</code> before the <code>WHEN</code> tests. A division by zero inside one can still fail (tested in PostgreSQL; SQL Server per Microsoft docs). To avoid dividing by zero, use <code>total / NULLIF(n, 0)</code>, which gives NULL instead.</p><p><b>Thresholds in many queries.</b> If several queries share the same bands, keep the cutoffs in a small table and join to it, so a change happens in one place.</p><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check</span><p><b>A label in your CASE has 0 rows. What should you check first?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">An earlier, looser WHEN</button><button type="button" class="opt" data-ok="0">Whether the ELSE line is missing</button><button type="button" class="opt" data-ok="0">Whether the table is empty</button></div><p class="why" role="status" hidden data-why="A looser test above it can take every row first, so the label is unreachable."></p><a class="review" href="#test-a-case">Not sure? Review “Test any CASE”</a></div></div></details>
+<h2 id="segments">Part 3: Segment customers with CASE</h2><p>A segment is a CASE label on a customer. Build it on one row per customer, then check that every customer and every dollar comes back out.</p>
+<details class="card step raised" id="segment-customers" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">8</span><span class="rowtext"><span>Segment customers in four moves</span><small>Label, group, then check it adds up</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">Steps 1 to 7 labeled rows one at a time. A segment labels customers, so the rows have to become one per customer first.</p><p>A customer segment is a CASE label on a customer, such as High, Mid or Low spenders. The trap is that purchases come one row per order, so a CASE on that table labels orders, not people. Run this once to add a small purchases table: 12 customers, 19 orders, 2,430 in spend.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>CREATE TABLE purchases (customer_id VARCHAR(5), amount INT);
+INSERT INTO purchases VALUES
+  ('C1',100),('C1',150),('C1',100),
+  ('C2',150),('C2',200),('C2',120),
+  ('C3',110),('C3',100),
+  ('C4',150),('C5',60),
+  ('C6',120),('C6',150),
+  ('C7',100),('C7',200),
+  ('C8',130),('C9',70),('C10',190),
+  ('C11',85),('C12',145);</code></pre></div><p>The query does the job in four moves. Roll the orders up to one row per customer, give each customer one label, group by the label, then check that nothing was lost.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH per_customer AS (          -- move 1: one row per customer
+  SELECT customer_id,
+         COUNT(*)    AS orders,
+         SUM(amount) AS spend
+  FROM purchases
+  GROUP BY customer_id
+),
+labeled AS (                    -- move 2: one label per customer
+  SELECT *,
+         CASE
+           WHEN spend &gt;= 300 THEN 'High'
+           WHEN spend &gt;= 150 THEN 'Mid'
+           ELSE 'Low'
+         END AS segment
+  FROM per_customer
+)
+SELECT segment,                 -- move 3: group by the label
+       COUNT(*)   AS customers,
+       SUM(spend) AS spend
+FROM labeled
+GROUP BY segment
+ORDER BY spend DESC;</code></pre></div><div class="scroll"><table><tr><th>segment</th><th>customers</th><th>spend</th></tr><tr><td>High</td><td>3</td><td>1120</td></tr><tr><td>Mid</td><td>4</td><td>820</td></tr><tr><td>Low</td><td>5</td><td>490</td></tr></table></div><p>That reads as one sentence for a report: 3 of 12 customers bring in 46.1% of spend. Move 4 is the step people skip. The customers and the spend that went in must both come out:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>-- move 4: what went in must come out
+WITH per_customer AS (
+  SELECT customer_id, SUM(amount) AS spend
+  FROM purchases GROUP BY customer_id
+)
+SELECT (SELECT COUNT(DISTINCT customer_id) FROM purchases) AS customers_in,
+       (SELECT COUNT(*) FROM per_customer)                 AS customers_out,
+       (SELECT SUM(amount) FROM purchases)                 AS spend_in,
+       (SELECT SUM(spend) FROM per_customer)               AS spend_out;</code></pre></div><div class="scroll"><table><tr><th>customers_in</th><th>customers_out</th><th>spend_in</th><th>spend_out</th></tr><tr><td>12</td><td>12</td><td>2430</td><td>2430</td></tr></table></div><h3 class="substep" id="segment-order">The order of the WHEN lines is the segment</h3><p>Swap the first two lines, so <code>spend &gt;= 150</code> comes before <code>spend &gt;= 300</code>, and every High customer also passes the Mid test first. The result shows Mid with 7 customers and 1,940 in spend, and High disappears with no error. This is step 2 again, with a cost: a report built on it says you have no top customers.</p><h3 class="substep" id="segment-else">Always write the ELSE</h3><p>Leave out the ELSE and set the Mid line to <code>spend &gt;= 151</code> by mistake, and 6 customers with 640 in spend come out as NULL. They still add back to 12 customers and 2,430, so move 4 passes. Count the NULL label on its own. A row with a NULL segment means a rule has a gap.</p><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check 1 of 2</span><p><b>The purchases table has one row per order. Why roll it up to one row per customer before the CASE?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">So each customer gets one label from their total spend</button><button type="button" class="opt" data-ok="0">Because CASE cannot run on a large table</button><button type="button" class="opt" data-ok="0">So the query runs faster</button></div><p class="why" role="status" hidden data-why="A CASE on the orders table labels each order. A customer with three small orders would land in Low three times, even if their total puts them in High."></p><a class="review" href="#segment-customers">Not sure? Review “Segment customers in four moves”</a></div><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check 2 of 2</span><p><b>The segment table shows 12 customers and 2,430 in spend, the same as the purchases table. What does that prove?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">No customer was lost or counted twice</button><button type="button" class="opt" data-ok="0">The cut-offs are the right ones</button><button type="button" class="opt" data-ok="0">Every customer has a label that is not NULL</button></div><p class="why" role="status" hidden data-why="Matching totals prove the rows all came through once. They say nothing about whether 300 and 150 are good cut-offs, and a NULL label still adds up."></p><a class="review" href="#segment-customers">Not sure? Review “Segment customers in four moves”</a></div></div></details>
+<details class="card step raised" id="choose-cut-offs" open><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">9</span><span class="rowtext"><span>Cut-offs you choose or the data chooses</span><small>Fixed bands or equal thirds</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><p class="linkback">Step 8 used fixed cut-offs of 300 and 150. Those numbers were a choice, and the data can make it for you instead.</p><p>A fixed band uses a number you pick, such as 300. It keeps the same meaning from month to month, so a customer who moves to High really spent more. <code>NTILE(3)</code> splits the customers into three groups of the same size, ranked by spend. It always gives you a top third, but the line moves every time the data does.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>WITH per_customer AS (
+  SELECT customer_id, SUM(amount) AS spend
+  FROM purchases GROUP BY customer_id
+)
+SELECT customer_id, spend,
+       CASE
+         WHEN spend &gt;= 300 THEN 'High'
+         WHEN spend &gt;= 150 THEN 'Mid'
+         ELSE 'Low'
+       END AS fixed_band,
+       NTILE(3) OVER (ORDER BY spend DESC) AS third
+FROM per_customer
+ORDER BY spend DESC;</code></pre></div><p>The thirds come out at 4, 4 and 4 customers. The top third runs from 270 to 470, the middle from 145 to 210, and the bottom from 60 to 130. Two customers land in different groups under the two methods:</p><div class="scroll"><table><tr><th>customer_id</th><th>spend</th><th>fixed band</th><th>third</th></tr><tr><td>C6</td><td>270</td><td>Mid</td><td>Top</td></tr><tr><td>C12</td><td>145</td><td>Low</td><td>Middle</td></tr></table></div><p>Use fixed bands when the label has to mean the same thing next month, as for a loyalty tier. Use NTILE when you want to compare the top group with the rest and the exact cut-off does not matter. Ties are the catch: NTILE gives customers with the same spend a group by row order, so two people who spent the same can land in different thirds. State which method you used and where the cut-offs fall in every report, because a reader cannot tell from the labels alone.</p><h3 class="substep" id="segment-edges">Check these before you share a segment</h3><ul><li><b>Missing spend.</b> A NULL total fails every WHEN and falls to the ELSE, so it lands in Low. Give it its own line first, as in step 4.</li><li><b>Customers with no orders.</b> They are not in the purchases table, so they never get a label. Start from the customer list with a LEFT JOIN if they should count as Low.</li><li><b>The time window.</b> "Spend" over a month and over a year give different segments. Write the window into the query and the report.</li><li><b>One definition.</b> Keep the CASE in one view or CTE, so every report uses the same cut-offs.</li></ul><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check 1 of 2</span><p><b>You want a loyalty tier that means the same spend every month. Which method fits?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Fixed bands with cut-offs you choose</button><button type="button" class="opt" data-ok="0">NTILE(3) on spend</button><button type="button" class="opt" data-ok="0">Either one gives the same result</button></div><p class="why" role="status" hidden data-why="NTILE always fills each group to the same size, so its cut-offs move with the data. A tier has to mean a fixed amount of spend."></p><a class="review" href="#choose-cut-offs">Not sure? Review “Cut-offs you choose or the data chooses”</a></div><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check 2 of 2</span><p><b>C6 spent 270. Why is C6 Mid with fixed bands but in the top third with NTILE?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">The top third starts at 270, below the fixed cut-off of 300</button><button type="button" class="opt" data-ok="0">NTILE sorts customers by ID</button><button type="button" class="opt" data-ok="0">C6 has a NULL in spend</button></div><p class="why" role="status" hidden data-why="NTILE put the 4 biggest spenders in the top group, and the fourth one spent 270. The fixed rule needs 300."></p><a class="review" href="#choose-cut-offs">Not sure? Review “Cut-offs you choose or the data chooses”</a></div></div></details>
+<details class="card raised" id="cheat-sheet"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">✓</span><span class="rowtext"><span>Cheat sheet</span><small>One table</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><div class="scroll"><table><tr><th>Task</th><th>Do this</th></tr><tr><td>Different tests per line</td><td><code>CASE WHEN … THEN …</code></td></tr><tr><td>One column, equal values</td><td><code>CASE col WHEN 'a' THEN …</code></td></tr><tr><td>Two tests can match</td><td>Specific line first</td></tr><tr><td>Catch missing values</td><td><code>WHEN col IS NULL</code>, first</td></tr><tr><td>Never</td><td><code>WHEN col = NULL</code></td></tr><tr><td>No ELSE</td><td>Unmatched rows are NULL</td></tr><tr><td>Business sort order</td><td><code>ORDER BY CASE …</code></td></tr><tr><td>Count matches</td><td><code>COUNT(CASE …)</code>, no ELSE</td></tr><tr><td>Filter on the result</td><td>Use a CTE</td></tr><tr><td>Rules overlap</td><td>One flag per rule</td></tr><tr><td>Segment customers</td><td>One row per customer, then CASE</td></tr><tr><td>Check a segment</td><td>Customers and spend in = out</td></tr><tr><td>Equal-size groups</td><td><code>NTILE(3) OVER (ORDER BY …)</code></td></tr><tr><td>Divide safely</td><td><code>x / NULLIF(n, 0)</code></td></tr></table></div></div></details>
+<div class="card pad"><h3>Try this next</h3><p>Open a <code>CASE</code> you use often. Count rows per label, check the total matches the table, then count the NULL label on its own.</p></div>
 <div class="card pad"><span class="eyebrow">Practice</span><h3>SQL Kit</h3><p>Practice <code>SELECT</code>, <code>WHERE</code>, <code>JOIN</code> and <code>GROUP BY</code> in your browser. Nothing to install.</p><p><a id="kit" href="../../sql/">Open the SQL Kit</a> · <a href="../../drill/">SQL Drill</a></p></div>
 <div class="card pad"><span class="eyebrow">Free guide</span><h3>SQL for Analysts</h3><p>Reads queries line by line in plain words.</p><p><a href="https://michaelnocito.gumroad.com/l/sql-for-analysts?utm_source=analyst-prep-kit&amp;utm_medium=guide&amp;utm_campaign=sql-for-analysts" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','guide_book_click',{kit:'guide-sql-case-expression'})">Download the free guide</a> · <a href="https://michaelnocito.gumroad.com/l/sql-complete?utm_source=analyst-prep-kit&amp;utm_medium=guide-top&amp;utm_campaign=sql-complete" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','sql_bundle_click',{kit:'guide-sql-case-expression'})">Free SQL bundle</a></p></div>
-<details class="card raised"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">+</span><span class="rowtext"><span>Related guides</span><small>Segments, NULLs and SQL basics</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><ul><li><a href="../../">Skill by Skill</a></li><li><a href="../sql-foundations/">SQL Foundations</a></li><li><a href="../sql-group-by-having/">GROUP BY and HAVING</a></li><li><a href="../sql-ctes/">SQL CTEs</a></li><li><a href="../sql-window-functions/">Window Functions</a></li><li><a href="../tableau-relationships/">Tableau Relationships</a></li><li><a href="../tableau-sets/">Tableau Sets</a></li><li><a href="../../drill/">SQL Drill</a></li><li><a href="../what-is-data-analysis/">What Is Data Analysis?</a></li><li><a href="../sql-comments/">How to Comment in SQL</a></li><li><a href="../sql-teaching-comments/">Commenting SQL</a></li><li><a href="../set-up-a-sql-database/">Set Up a SQL Database</a></li><li><a href="../set-up-a-sql-database/#which-sql-database-to-install">Which Database to Install</a></li><li><a href="../handle-large-datasets/">Handle Large Datasets</a></li><li><a href="../git-for-analysts/">Git for Analysts</a></li><li><a href="../sql-and-python/">SQL + Python</a></li><li><a href="../exploratory-data-analysis/">Exploratory Data Analysis</a></li><li><a href="../documenting-data-limitations/">Documenting Limitations</a></li><li><a href="../data-driven-thresholds/">Data-Driven Thresholds</a></li><li><a href="../defining-metrics/">Defining Metrics</a></li><li><a href="../entity-resolution/">Entity Resolution</a></li><li><a href="../technical-tenacity/">Technical Tenacity</a></li><li><a href="../sql-joins/">SQL JOINs</a></li><li><a href="../sql-count-function/">COUNT in SQL</a></li><li><a href="../sql-aliasing/">SQL Aliases</a></li><li><a href="../../sql/">SQL Kit</a></li><li><a href="../">All guides</a></li></ul></div></details>
-<div class="guidefoot"><p><a href="../../">Skill by Skill</a> · <a href="../../sql/">SQL Kit</a></p><p>Version 2.0</p></div>
+<details class="card raised"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">+</span><span class="rowtext"><span>Related guides</span><small>Segments, NULLs and SQL basics</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><ul><li><a href="../../">Skill by Skill</a></li><li><a href="../sql-foundations/">SQL Foundations</a></li><li><a href="../sql-ctes/">SQL CTEs</a></li><li><a href="../sql-window-functions/">Window Functions</a></li><li><a href="../tableau-relationships/">Tableau Relationships</a></li><li><a href="../../drill/">SQL Drill</a></li><li><a href="../what-is-data-analysis/">What Is Data Analysis?</a></li><li><a href="../sql-comments/">How to Comment in SQL</a></li><li><a href="../set-up-a-sql-database/">Set Up a SQL Database</a></li><li><a href="../set-up-a-sql-database/#which-sql-database-to-install">Which Database to Install</a></li><li><a href="../handle-large-datasets/">Handle Large Datasets</a></li><li><a href="../git-for-analysts/">Git for Analysts</a></li><li><a href="../sql-and-python/">SQL + Python</a></li><li><a href="../exploratory-data-analysis/">Exploratory Data Analysis</a></li><li><a href="../documenting-data-limitations/">Documenting Limitations</a></li><li><a href="../data-driven-thresholds/">Data-Driven Thresholds</a></li><li><a href="../defining-metrics/">Defining Metrics</a></li><li><a href="../entity-resolution/">Entity Resolution</a></li><li><a href="../technical-tenacity/">Technical Tenacity</a></li><li><a href="../sql-joins/">SQL JOINs</a></li><li><a href="../../sql/">SQL Kit</a></li><li><a href="../">All guides</a></li></ul></div></details>
+<section class="card raised wrapup" id="wrapup" tabindex="-1" hidden aria-labelledby="wrapup-h"><h2 id="wrapup-h">That was enough for today</h2><p>You read all 9 steps and answered every knowledge check.</p><div class="tiles"><div class="tile"><b id="wu-first">0</b>right on the first try</div><div class="tile"><b id="wu-steps">9</b>steps done</div></div><div class="btns"><a href="../../sql/">Practice in the SQL Kit</a><a href="../">Stop here</a></div></section>
+<p class="sr" id="wu-live" role="status"></p>
+<div class="guidefoot"><p><a href="../../">Skill by Skill</a> · <a href="../../sql/">SQL Kit</a></p><p>Version 3.0</p></div>
 <div data-site-footer></div>
 </main>
 <div class="dock"><button class="go" id="go" type="button">Start step 1</button></div>
@@ -416,14 +527,22 @@ $('#pal').onclick=()=>{const p=$('#palette');p.hidden=!p.hidden;$('#pal').setAtt
 $('#palette').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lights'){mode=cm=mode==='dark'?'light':'dark';put('apk-theme',mode)}else fl=b.dataset.f;save();paint()};
 paint();
 $$('.opts').forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));
-o.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const ok=b.dataset.ok==='1';k.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?'Correct. '+w.dataset.why:'Not quite. Reread this step and try again.'}});
+o.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const ok=b.dataset.ok==='1';const c=o.closest('.check');if(c&&!c.dataset.first)c.dataset.first=ok?'1':'0';if(c&&ok)c.dataset.done='1';k.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?'Correct. '+w.dataset.why:'Not quite. Tap the review link below, then try again.';if(ok)progress()}});
+function progress(){const st=$$('details.step');let n=0;st.forEach(s=>{const cs=$$('.check',s);if(cs.length&&cs.every(c=>c.dataset.done)){n++;const ic=s.querySelector('.rowicon');if(!ic.classList.contains('done')){ic.classList.add('done');ic.textContent='✓';s.querySelector('.rowtext>span').insertAdjacentHTML('beforeend','<span class="sr"> (done)</span>')}}});const all=$$('.check');if(all.every(c=>c.dataset.done)){const w=$('#wrapup');if(w.hidden){$('#wu-first').textContent=all.filter(c=>c.dataset.first==='1').length+' of '+all.length;$('#wu-steps').textContent=n+' of '+st.length;w.hidden=false;$('#wu-live').textContent='All checks done. That was enough for today.'}}}
 $$('.copy').forEach(b=>b.onclick=()=>{const txt=b.nextElementSibling.textContent;const fail=()=>{const s=getSelection(),r=document.createRange();r.selectNodeContents(b.nextElementSibling);s.removeAllRanges();s.addRange(r);b.textContent='Selected'};
 try{navigator.clipboard.writeText(txt).then(()=>b.textContent='Copied',fail)}catch(e){fail()}setTimeout(()=>b.textContent='Copy',2000)});
-const steps=$$('details.step'),go=$('#go');let at=-1;
-function label(){go.textContent=at<0?'Start step 1':at<steps.length-1?'Next: step '+(at+2):'Open the SQL Kit'}
-go.onclick=()=>{if(at>=steps.length-1){$('#kit').click();return}if(at>=0)steps[at].open=false;at++;steps[at].open=true;steps[at].scrollIntoView({block:'start'});label()};
-steps.forEach((s,i)=>s.querySelector('summary').addEventListener('click',()=>{if(!s.open){at=i;label()}}));
-function hash(){const d=$$('details[id]').find(x=>'#'+x.id===location.hash);if(!d)return;d.open=true;const i=steps.indexOf(d);if(i>=0){at=i;label()}d.scrollIntoView()}
+const steps=$$('details.step'),go=$('#go');const T=[];
+steps.forEach((s,i)=>{T.push({el:s,step:i});const cs=$$('.check',s);cs.forEach((c,j)=>T.push({el:c,step:i,c:j+1,n:cs.length}))});
+let at=-1;
+function label(){const n=T[at+1];if(!n){go.textContent='Practice in the SQL Kit';return}
+go.textContent=n.c?(n.n>1?'Knowledge check '+n.c+' of '+n.n:'Knowledge check')+' · step '+(n.step+1):at<0?'Start step 1':'Next: step '+(n.step+1)}
+function show(i){const t=T[i];t.el.closest('details').open=true;t.el.scrollIntoView({block:t.c?'center':'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(t.c)t.el.focus({preventScroll:true})}
+go.onclick=()=>{if(at>=T.length-1){$('#kit').click();return}at++;show(at);label()};
+let busy=0;go.addEventListener('click',()=>{busy=Date.now()});
+function sync(){if(Date.now()-busy<900)return;const y=innerHeight*0.45;let k=-1;T.forEach((t,i)=>{if(t.el.getBoundingClientRect().top<y)k=i});if(k!==at){at=k;label()}}
+addEventListener('scroll',()=>{clearTimeout(sync.t);sync.t=setTimeout(sync,120)},{passive:true});
+steps.forEach((s,i)=>s.querySelector('summary').addEventListener('click',()=>{if(!s.open){at=T.findIndex(t=>t.el===s);label()}}));
+function hash(){const id=decodeURIComponent(location.hash.slice(1));const el=id&&document.getElementById(id);const d=el&&el.closest('details');if(!d)return;d.open=true;const i=T.findIndex(t=>t.el===d);if(i>=0){at=i;label()}el.scrollIntoView()}
 addEventListener('hashchange',hash);$$('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(a.hash===location.hash)hash()}));hash();label();
 })();
 </script>
