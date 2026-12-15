@@ -9,6 +9,17 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.32.0] — 2026-12-15 — SQL CASE guides merged into one
+
+### Changed
+- `guides/sql-case-expression/` is now version 3.0 and holds "Segment Customers with CASE". 9 open steps in 3 parts, 11 knowledge checks, each with a review link.
+- New step 8, "Segment customers in four moves", uses a 12-customer purchases table. New step 9 compares fixed cut-offs with `NTILE(3)`. All numbers checked in SQLite.
+- `guides/sql-segment-with-case/` redirects to `sql-case-expression/#segment-customers`. Removed from the sitemap and the guide list.
+- Links on the CASE page that pointed at retired guides now go to their new sections.
+
+### Archived
+- The old pages are in `99_Archive/guides/sql-case-expression_v2/` and `99_Archive/guides/sql-segment-with-case/`.
+
 ## [4.31.0] — 2026-12-15 — SQL joins guides merged into one
 
 - Folded "One Cell, Many Values" into "SQL JOINs" as a new step 8, "When one cell holds a list", with its own practice table (numbers checked in SQLite).
