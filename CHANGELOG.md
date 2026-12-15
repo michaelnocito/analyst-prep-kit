@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.39.0] — 2026-12-15 — SQL with Python, AI review and indexing guides merged into one
+
+### Changed
+- `guides/sql-and-python/` is now "SQL with Python, AI Review and Indexes" (v3.0): 11 steps in three parts (#python, #ai-review, #indexes), 14 knowledge checks, practice data in each part. Python and SQL ran in Python 3.13 with SQLite 3.45; index timings are the August 2026 measurements, with plans rechecked.
+- SQL Kit lesson guide link, SQL JOINs and SQL CTEs now point to the merged guide. Guides index: one card replaces three; sitemap lastmod updated.
+
+### Removed
+- `guides/review-ai-generated-sql/` and `guides/sql-indexing-for-analysts/` are now redirects to `sql-and-python/#ai-review` and `#indexes`. The original pages are in `99_Archive/guides/sql-and-python_v2`, `99_Archive/guides/review-ai-generated-sql` and `99_Archive/guides/sql-indexing-for-analysts`.
+
 ## [4.38.0] — 2026-12-15 — Cohort retention and funnel guides merged into one
 
 ### Changed
