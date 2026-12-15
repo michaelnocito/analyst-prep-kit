@@ -9,6 +9,13 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.26.0] — 2026-12-15 — Excel kit 1.5: question stays in view
+- The Excel kit's question now sits in a bar at the top of the screen and
+  stays there while you scroll, so the task is always in view while you
+  read the sheet and answer.
+
+---
+
 ## [4.25.0] — 2026-12-14 — Analyst Sprint retired
 - Home: the Practice arcade drops the two Analyst Sprint tiles (Excel and SQL);
   it now holds SQL Drill.
