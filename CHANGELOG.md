@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.36.0] — 2026-12-15 — Duplicates, reconciliation, entity resolution and data quality guides merged into one
+
+### Changed
+- `guides/sql-find-duplicates/` is now version 3.0, "Find Duplicates, Reconcile Tables and Match Messy Names in SQL". It holds "How to Reconcile Two Tables in SQL", "Entity Resolution for Beginners" (with the fuzzy matching section) and "Data Quality Checks". 11 open steps in 4 parts, 17 knowledge checks, each with a review link. Every query ran in SQLite 3.45 on practice tables readers can create: 16 orders, a damaged copy of them, 14 customers and 9 company names.
+- `guides/sql-reconciliation/` redirects to `sql-find-duplicates/#reconcile`, `guides/entity-resolution/` to `#matching`, and `guides/data-quality-checks/` to `#quality-checks`. `guides/fuzzy-matching-names/` now redirects straight to `#fuzzy-matching-names`. All three removed from the sitemap and the guide list; links in other guides point at the new anchors.
+
+### Archived
+- The old pages are in `99_Archive/guides/sql-find-duplicates_v2/`, `99_Archive/guides/sql-reconciliation/`, `99_Archive/guides/entity-resolution/` and `99_Archive/guides/data-quality-checks/`.
+
 ## [4.35.0] — 2026-12-15 — SQL CTE, subquery and temp table guides merged into one
 
 ### Changed
