@@ -247,6 +247,14 @@ pre.sample{margin:0;background:var(--code);border:1px solid var(--line);border-r
 .bugcall{display:flex;flex-direction:column;gap:2px;background:var(--warm);color:var(--warm-ink);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4}
 .bugcall b{font-size:15px}
 .prompt{margin:0;font-family:var(--round);font-weight:400;font-size:21px;line-height:1.25}
+/* sticky question bar: shows the question at the top once it scrolls out of view */
+.askbar{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(560px,100%);z-index:6;box-sizing:border-box;background:var(--card);border-radius:0 0 18px 18px;box-shadow:0 6px 16px rgba(20,50,80,.14);padding:calc(8px + env(safe-area-inset-top)) 16px 10px;display:flex;gap:10px;align-items:flex-start;border:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer;width:min(560px,100%)}
+.askbar[hidden]{display:none}
+.askbar .aq{flex:1;min-width:0;font-family:var(--round);font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.askbar[aria-expanded="true"] .aq{display:block;-webkit-line-clamp:unset}
+.askbar .ac{flex:none;font:800 12px var(--sans);color:var(--muted);padding-top:2px}
+@media (prefers-reduced-motion:no-preference){.askbar{animation:askin .15s ease-out}@keyframes askin{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}}
+
 .opts{display:flex;flex-direction:column;gap:8px}
 .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:18px;background:var(--card);cursor:pointer;font-weight:700}
 .opt .k{flex:none;width:26px;height:26px;border-radius:50%;background:var(--chipbg);color:var(--tdeep);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
@@ -3206,6 +3214,20 @@ function drawAsk() {
     sub + '<div id="infoBox"></div>' + (q.kind === "claim" ? "" : '<div id="sheetSlot" class="stack" style="gap:10px"></div>') + (q.tag === "bug" ? '<div class="bugcall" role="note"><b>You are finding a bug</b><span>The formula below has one mistake. Read the goal, then pick the fix.</span></div>' : "") + (q.kind === "claim" ? '<section class="claimcard"><span class="eyebrow">The claim · ' + esc((caseById(RUN.caseId) || {}).source || "Weekly update") + '</span><h1 class="prompt">' + esc(prompt) + "</h1></section>"
       : '<h1 class="prompt">' + esc(prompt) + "</h1>") + '<div id="qbody" class="stack" style="gap:10px"></div>';
   wireQuit();
+  (function stickyAsk() {
+    const p = $("#main .prompt"); if (!p) return;
+    if (window._askObs) window._askObs.disconnect();
+    const b = document.createElement("button"); b.type = "button"; b.className = "askbar"; b.hidden = true; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", "Question. Tap to show all of it.");
+    b.innerHTML = '<span class="aq"></span><span class="ac" aria-hidden="true">More</span>'; b.firstChild.textContent = p.textContent;
+    b.addEventListener("click", () => { const x = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", x); b.lastChild.textContent = x ? "Less" : "More"; });
+    view().prepend(b);
+    let off = false;
+    const upd = () => { b.hidden = !off || window.scrollY < 40; if (b.hidden) { b.setAttribute("aria-expanded", "false"); b.lastChild.textContent = "More"; } };
+    window._askObs = new IntersectionObserver(es => { off = !es[es.length - 1].isIntersecting; upd(); });
+    window._askObs.observe(p);
+    if (window._askScroll) window.removeEventListener("scroll", window._askScroll);
+    window._askScroll = upd; window.addEventListener("scroll", upd, { passive: true });
+  })();
   if (std) {
     const drawHow = () => { $("#infoBox").innerHTML = UI.hideInfo || !howR ? "" : howHtml(howR, firstOfRound && !sl.tries && !RUN.card); wireHow(); };
     drawHow();
