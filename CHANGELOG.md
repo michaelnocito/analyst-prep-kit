@@ -9,6 +9,14 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.27.0] — 2026-12-15 — SQL kit: question stays in view
+- The SQL kit's question now sits in a bar at the top of the screen and
+  stays there while you scroll, so the task is always in view while you
+  read How it works, the sample tables and your answer. Same pattern as
+  Excel kit 1.5.
+
+---
+
 ## [4.26.0] — 2026-12-15 — Excel kit 1.5: question stays in view
 - The Excel kit's question now sits in a bar at the top of the screen and
   stays there while you scroll, so the task is always in view while you
