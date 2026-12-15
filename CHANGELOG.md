@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.38.0] — 2026-12-15 — Cohort retention and funnel guides merged into one
+
+### Changed
+- `guides/sql-cohort-retention/` is now "Cohort Retention and Funnel Conversion in SQL" (v2.0): 11 steps in two parts (#cohorts, #funnels), 14 knowledge checks, practice tables in the page, every query run in SQLite 3.45.
+- Guides index: one card replaces two; sitemap lastmod updated.
+
+### Removed
+- `guides/sql-funnel-analysis/` is now a redirect to `sql-cohort-retention/#funnels`. The original pages are in `99_Archive/guides/sql-cohort-retention_v1` and `99_Archive/guides/sql-funnel-analysis`.
+
 ## [4.37.0] — 2026-12-15 — SQL kit: practice path on all 55 lessons
 
 ### Added
