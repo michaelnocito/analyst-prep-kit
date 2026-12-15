@@ -9,6 +9,14 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.37.0] — 2026-12-15 — SQL kit: practice path on all 55 lessons
+
+### Added
+- `sql/` (shell v16.1, content release 28): every one of the 55 lessons now has the practice path, with Read it, Pick it, Fix it and Build it cards and a locked Blank page check. Before this, only SELECT & FROM and WHERE had it. Every new question was checked on the kit's own SQL engine and played through in Blocks, Fill and Type.
+
+### Changed
+- Home no longer shows the practice path tiles once every lesson has the path. The frozen question bar from v15.1 is kept. Saved progress keeps the same key, so nothing is lost.
+
 ## [4.36.0] — 2026-12-15 — Duplicates, reconciliation, entity resolution and data quality guides merged into one
 
 ### Changed
