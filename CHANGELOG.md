@@ -9,6 +9,13 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.42.0] — 2026-12-16 — Excel Kit 1.9 and SQL Kit v20: pictures in How it works
+
+### Added
+- Excel kit: 17 lessons that describe a layout or a movement (cell addresses, $ locks, lookups, pivots, text splits, IFS, INDEX/MATCH, SUMPRODUCT, named ranges, spills, duplicates, reconciliation, running totals, funnels, P&L, Pareto, correlation) get a labeled picture under How it works, built from the practice workbook.
+- SQL kit: 11 lessons get the same kind of picture, built from the practice tables (SELECT, WHERE, GROUP BY, HAVING, keys, join fan-out, outer joins, set operators, window functions, LAG, running totals).
+- Pictures show on the Read it and Build it cards and stay one tap away on each question. Labels sit next to the parts they describe, wide tables scroll inside the picture, and colors work in light and dark mode.
+
 ## [4.41.0] — 2026-12-16 — Excel Kit 1.8 and SQL Kit v19: More about this
 
 ### Added
