@@ -9,6 +9,18 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.44.0] — 2026-12-16 — Excel Kit 1.11 and SQL Kit v22: smaller first lessons, fewer screens
+
+### Added
+- Excel kit: Text, Numbers and Dates is now Numbers and Text plus Dates Are Numbers. Your First Functions is now Add It Up with SUM, Average, Smallest and Biggest, and Count What Is There. 46 lessons.
+- SQL kit: A Query Returns a Table; NULL = Unknown is now NULL Means Unknown plus When a Filter Meets NULL. 56 lessons.
+- Each new lesson has its own How it works, 13 questions, practice cards, More about this and a worked example.
+
+### Changed
+- Both kits: tapping a practice card opens How it works straight away, with one line on what the card has you do. The card detail and intro screens are gone, and See it worked folds into How it works as a closed section.
+- New lessons take the next free lesson number, so saved logs and My data keep their numbers.
+- Home page lesson counts: Excel 46, SQL 56.
+
 ## [4.43.0] — 2026-12-16 — Excel Kit 1.10 and SQL Kit v21: a slower start
 
 ### Added
