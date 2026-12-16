@@ -9,6 +9,14 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.40.0] — 2026-12-16 — Excel Kit 1.7 and SQL Kit v18: quick fixes from comments
+
+### Changed
+- Both kits: sample tables cap their height and show a visible scroll bar, edge shading where more columns or rows sit off screen, and a header row that stays put while scrolling.
+- Both kits: picked blocks read as one formula or query in a single bar, with Undo and Clear. SQL starts each clause (FROM, WHERE, GROUP BY, ORDER BY and so on) on a new line.
+- Both kits: the Blank page key row shows the same general keys on every question, so it no longer hints at the answer.
+- Excel: 91 prompts now say what to work out before naming the cell ("Write a formula in H2 that shows..."); find-the-bug prompts open with "Find the bug." SQL: 9 table-first prompts now lead with the goal and name the table after.
+
 ## [4.39.0] — 2026-12-15 — SQL with Python, AI review and indexing guides merged into one
 
 ### Changed
