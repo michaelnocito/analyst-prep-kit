@@ -9,6 +9,13 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.43.0] — 2026-12-16 — Excel Kit 1.10 and SQL Kit v21: a slower start
+
+### Added
+- Excel kit, Units 1-2 (9 lessons): each practice card (Read it, Pick it, Fix it, Build it) now opens with a See it worked screen after How it works. It solves one task step by step on the practice workbook, then hands over with Your turn. 36 worked examples.
+- SQL kit, first two units (10 lessons): the same See it worked screen on each practice card, solved on the practice tables. 40 worked examples.
+- The step bar counts the new screen, Back returns to How it works, and later units keep the old flow.
+
 ## [4.42.0] — 2026-12-16 — Excel Kit 1.9 and SQL Kit v20: pictures in How it works
 
 ### Added
