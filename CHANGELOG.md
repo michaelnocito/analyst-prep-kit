@@ -9,6 +9,12 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.41.0] — 2026-12-16 — Excel Kit 1.8 and SQL Kit v19: More about this
+
+### Added
+- Both kits: a closed "More about this" section under How it works, on each card's first screen and on each question. It opens to where the skill shows up at work, the lesson's example read aloud piece by piece, and a pro tip. All 43 Excel and 55 SQL lessons.
+- Both kits: the lesson-done screen now says what you can do after the lesson and names the next lesson.
+
 ## [4.40.0] — 2026-12-16 — Excel Kit 1.7 and SQL Kit v18: quick fixes from comments
 
 ### Changed
