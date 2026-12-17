@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.46.0] - 2026-12-17
+
+### Added
+- SQL Kit shell v23 (release 34): 8 everyday office lessons in two new units. Everyday SQL Basics (after Aggregation & Shaping): From Excel to SQL, Find Your Way Around a Database, Read a Query You Didn't Write, Query Safely. Everyday Reports (after Joins): Report Math, Monthly Totals and Top N, Overdue, Top Customers and No Orders, Take Results to Excel. 64 lessons; new lessons take lesson_id 57-64.
+
+### Changed
+- SQL Kit unit achievements now follow the unit id, not its place in the list.
+- Home page SQL Kit count: 64 lessons.
+
 ## [4.45.0] — 2026-12-17 — Excel Kit 1.12: everyday office lessons
 
 ### Added
