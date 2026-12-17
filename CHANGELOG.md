@@ -9,6 +9,18 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.45.0] — 2026-12-17 — Excel Kit 1.12: everyday office lessons
+
+### Added
+- Excel kit: 14 everyday office lessons in two new units after First Formulas. Everyday Office Basics covers fill, number formats, sort and filter, keeping headers in view, find and replace, moving and reshaping data, and shortcuts. Everyday Office Work covers percents and rounding, other sheets, due dates, readable charts, importing and exporting, printing, and sharing and protecting a workbook.
+- Each new lesson has How it works, 13 questions on the practice cards (Read it, Pick it, Fix it, Build it, Blank page) and More about this. The kit now has 60 lessons; the new lessons take lesson_id 47-60, so saved progress keeps its numbers.
+
+### Changed
+- Excel kit: the unit achievements (Lookup pro, Pivot builder, Data cleaner) now follow their unit, not its place in the list.
+- Home: Excel Kit shows 60 lessons.
+
+---
+
 ## [4.44.0] — 2026-12-16 — Excel Kit 1.11 and SQL Kit v22: smaller first lessons, fewer screens
 
 ### Added
