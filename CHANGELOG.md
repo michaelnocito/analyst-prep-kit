@@ -9,6 +9,21 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.48.0] - 2026-12-20
+
+### Changed
+- Kits regroup (PR 94): the specialty units in the Excel and SQL kits moved to an "Optional extras" group after the main path (From Question to Metric, Financial Analysis or Finance Basics, and Statistics and Claims, which was "Advanced Analyst Toolkit"). Extras stay open to everyone and no longer count toward kit progress. Saved progress keys are unchanged. "Analyst" removed from the SQL kit and the SQL Drill intro.
+- Guide merges (PRs 96 to 101): the remaining 21 merge groups were each combined into one straight-through guide with a content update for December 2026, US spelling and no "analyst" wording. Finance, data migration, statistics, charts, start here, thinking through data, Excel cleaning, pivots, charts, dates, tables, lookups, summing, tool installs, Power BI DAX, pandas, Tableau, SQL setup, large datasets and SQL dates, windows and CTEs.
+- Merged guide redo (PR 95): the 8 guides merged earlier (IF family, SQL foundations, comments, joins, CASE, duplicates, cohorts and funnels, SQL with Python) were checked again, fixed and given back the ideas the first merges dropped.
+- Live guides: 100 before, 29 after. Retired guides live in 99_Archive/guides/ and each old address keeps a redirect stub that lands on the matching section.
+- Guides page: cards only for the 29 live guides, each card's title and description taken from its guide, new reading times and search keywords (keywords now include the titles of the guides merged into each one), "Good first reads" point at live guides, and no "analyst" in the title, description or headings.
+- Every internal link to a retired guide (142 links in guides, the hub and the SQL Drill) now points straight at the merged guide and section. 32 redirect stubs fixed: 10 that pointed at another stub now point straight at the live section, 20 that fell back to the guides page now land on the matching section (for example sql-anti-join to sql-joins#rows-that-disappear), and 2 that chained to a retired Power BI guide go straight to the guides page.
+- Sitemap: 71 retired guide addresses removed. Site search: guides rebuilt, the SQL and Excel kit lessons now follow the current units and open their unit, and the four retired kits are out of the index.
+- "Analyst" removed from the remaining visible text (redirect stub titles, a practice prompt). Michael's job title, Implementation Analyst, stays.
+
+### Added
+- tools/check-guide-redirects.py: checks that no live page links to a redirect stub, that every stub points straight at a live guide, and that every #anchor it sends readers to exists.
+
 ## [4.47.0] - 2026-12-20
 
 ### Changed

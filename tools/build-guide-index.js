@@ -225,7 +225,9 @@ const STOP = new Set(('a an the and or but of in on at to for from with without 
   'that this these those what why how when which who you your yours we our they their them not no nor so than then ' +
   'there here all any both each few more most other some such only own same too very can will just do does did doing ' +
   'done have has had having if into out up down over under again further once about against between through during ' +
-  'before after above below off one two three four five six seven eight nine ten every real plus').split(' '));
+  'before after above below off one two three four five six seven eight nine ten every real plus ' +
+  /* Visible text on the site never says analyst (2026-12-20), so keep it out of the keywords too. */
+  'analyst analysts moved').split(' '));
 
 const toks = s => (s || '').toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').split(' ')
   .filter(w => w.length > 2 && !STOP.has(w) && !/^\d+$/.test(w));
@@ -234,11 +236,27 @@ const toks = s => (s || '').toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').split(' 
    strip below misses and every keyword list picks up "mdash analyst prep kit". */
 const clean = s => s.replace(/<[^>]*>/g, '')
   .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"')
-  .replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  .replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
   .replace(/&mdash;|&#8212;/g, '—').replace(/&ndash;|&#8211;/g, '–')
   .replace(/\s+/g, ' ').trim();
 
-// The file is CRLF throughout. Work in LF, restore on write.
+/* Merged guides (2026-12-20). A retired guide keeps a redirect stub that points
+   at the guide it now lives in, and the stub still carries the old <title>. Those
+   titles, slugs and ALIASES rules go on the merged guide's card, so a search for
+   an old topic (anti join, iferror, slicers) still finds where it went. */
+const RETIRED = {};
+for (const d of fs.readdirSync(ROOT)) {
+  const f = path.join(ROOT, d, 'index.html');
+  if (!fs.existsSync(f)) continue;
+  const g = fs.readFileSync(f, 'utf8');
+  const r = g.match(/http-equiv="refresh"\s+content="0;\s*url=\.\.\/([a-z0-9-]+)\//);
+  if (!r) continue;
+  const t = g.match(/<title>([\s\S]*?)<\/title>/i);
+  (RETIRED[r[1]] = RETIRED[r[1]] || []).push({ slug: d, title: t ? clean(t[1]).replace(/\s*—\s*moved$/, '') : '' });
+}
+
+// Keep the line endings the file already has. Work in LF, restore on write.
+const CRLF = /\r\n/.test(fs.readFileSync(FILE, 'utf8'));
 let html = fs.readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
 
 /* Pass 1: collect each card with the <h2> section above it. */
@@ -288,11 +306,13 @@ for (const c of cards) {
   }
 
   const visible = new Set(toks(c.title + ' ' + c.desc + ' ' + c.section));
-  const kw = [...new Set(toks(pageTitle + ' ' + metaDesc + ' ' + slug.replace(/-/g, ' ')))].filter(w => !visible.has(w));
+  const retired = RETIRED[slug] || [];
+  const oldWords = retired.map(r => r.title + ' ' + r.slug.replace(/-/g, ' ')).join(' ');
+  const kw = [...new Set(toks(pageTitle + ' ' + metaDesc + ' ' + slug.replace(/-/g, ' ') + ' ' + oldWords))].filter(w => !visible.has(w));
   const have = new Set(kw);
   for (const r of ALIASES) {
-    if (!r.test.test(slug)) continue;
-    for (const w of r.add.split(' ')) if (!have.has(w)) { have.add(w); kw.push(w); }
+    if (!r.test.test(slug) && !retired.some(x => r.test.test(x.slug))) continue;
+    for (const w of r.add.split(' ')) if (!have.has(w) && !visible.has(w)) { have.add(w); kw.push(w); }
   }
 
   const tools = new Set(TOOL_BY_SECTION[c.section] || []);
@@ -319,7 +339,7 @@ html = html.replace(/<a class="gcard"[^>]*href="([^"]+)"[^>]*>/g, (full, href) =
     (d.mins ? ' data-min="' + d.mins + '"' : '') + ' data-kw="' + d.kw + '">';
 });
 
-fs.writeFileSync(FILE, html.replace(/\n/g, '\r\n'));
+fs.writeFileSync(FILE, CRLF ? html.replace(/\n/g, '\r\n') : html);
 
 const counts = {};
 for (const d of meta.values()) for (const t of d.tools) counts[t] = (counts[t] || 0) + 1;

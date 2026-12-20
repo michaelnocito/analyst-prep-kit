@@ -57,7 +57,8 @@ while ((m = re.exec(html)) !== null) {
   });
 }
 
-if (guides.length < 100) throw new Error('only found ' + guides.length + ' guides, refusing to write a truncated index');
+// 29 guides after the 2026-12-20 merges; a much smaller count means the card markup changed.
+if (guides.length < 20) throw new Error('only found ' + guides.length + ' guides, refusing to write a truncated index');
 
 const ix = JSON.parse(fs.readFileSync(OUT, 'utf8'));
 const before = (ix.guides || []).length;
