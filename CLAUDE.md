@@ -39,4 +39,5 @@ on the SQL comments merge ("C and update skills").
 - A step's number turns into a gray check once all its checks are answered right (in-page only, nothing saved).
 - No new guide animations (Michael, 2026-12-13, "B"): keep the one on SQL joins, build no more.
 - Result tables fit their content (`width:auto`), so a small query result looks small, not stretched across the page.
+- Desktop layout (Michael, 2026-12-19/20, straight to live): every explain-first guide carries the guide-desktop block (top bar, deep color title panel, sticky contents rail). After building or merging a guide, run `python3 tools/guide-desktop/apply.py guides/<slug>/index.html`. See tools/guide-desktop/README.md.
 - After the last check, a "That was enough for today" panel shows checks right on the first try and steps done, with "Keep going" (the kit) and "Stop here" (Guides). It is announced in a status region and has no motion under reduced motion.
