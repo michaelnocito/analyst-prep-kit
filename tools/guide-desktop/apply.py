@@ -32,7 +32,9 @@ def apply(path):
         i = s.index('id="contents"')
         j = s.index('</ol>', i) + len('</ol>')
         s = s[:j] + '<button class="go railgo deskonly" type="button">Start section 1</button>' + s[j:]
-    # 3. css + js
+    # 3. fix the step walk: $$ takes one argument, so count each section's own checks
+    s = s.replace("$$('.check',s)", "[...s.querySelectorAll('.check')]")
+    # 4. css + js
     s = re.sub(r'\n?<style id="guide-desktop">.*?</style>', '', s, flags=re.S)
     s = re.sub(r'\n?<script id="guide-desktop-js">.*?</script>', '', s, flags=re.S)
     k = s.rindex('</style>', 0, s.index('</head>')) + len('</style>')

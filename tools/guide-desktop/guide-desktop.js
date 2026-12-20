@@ -6,6 +6,9 @@
     rg.addEventListener('click',function(){go.click()});}
   var items=[].slice.call(document.querySelectorAll('#contents .toc a[href^="#"]')).map(function(a){
     return {li:a.closest('li'),el:document.getElementById(decodeURIComponent(a.hash.slice(1)))}}).filter(function(x){return x.el&&x.li});
+  /* toc lines read "Link: what it covers"; keep the colon in its own span so PC can drop it when the link sits on its own line */
+  [].forEach.call(document.querySelectorAll('#contents .toc li'),function(li){var n=li.querySelector('a');n=n&&n.nextSibling;
+    if(n&&n.nodeType===3&&/^:\s/.test(n.data)){var sp=document.createElement('span');sp.className='tocsep';sp.textContent=': ';n.data=n.data.replace(/^:\s+/,'');li.insertBefore(sp,n)}});
   if(!items.length)return;
   function mark(){var y=innerHeight*0.35,k=-1;items.forEach(function(x,i){if(x.el.getBoundingClientRect().top<y)k=i});
     items.forEach(function(x,i){var on=i===k;x.li.classList.toggle('on',on);var a=x.li.querySelector('a');if(on)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}
