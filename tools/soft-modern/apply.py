@@ -26,7 +26,10 @@ def apply(p):
     s = re.sub(r'<div class="palette" id="palette"(?![^>]*\bhidden\b)([^>]*)>', r'<div class="palette" id="palette"\1 hidden>', s)
     s = re.sub(r'<div class="palhint" id="palhint"[\s\S]*?</div>', '', s, count=1)
     s = re.sub(re.escape(C0) + r'[\s\S]*?' + re.escape(C1) + r'\n?', '', s)
-    i = s.rfind('</style>', 0, s.find('</head>') if '</head>' in s else len(s))
+    end = s.find('</head>') if '</head>' in s else len(s)
+    i = s.rfind('</style>', 0, end)
+    while i > 0 and s.rfind('<noscript', 0, i) > s.rfind('</noscript>', 0, i):
+        i = s.rfind('</style>', 0, s.rfind('<noscript', 0, i))
     s = s[:i] + C0 + '\n' + CSS + '\n' + C1 + '\n' + s[i:]
     s = re.sub(re.escape(J0) + r'[\s\S]*?' + re.escape(J1) + r'\n?', '', s)
     j = s.rfind('</body>')
