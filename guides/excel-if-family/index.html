@@ -297,12 +297,13 @@ details.more>.morebody{padding:0 14px 14px;display:flex;flex-direction:column;ga
   .intro .spot svg{width:84px;height:84px}
   main>p{max-width:68ch;line-height:1.6}
   /* the contents card is the rail */
-  main>#contents{grid-column:1;grid-row:2/span 200;position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;margin:0;padding:22px 22px 20px;gap:12px;border-radius:22px;background:var(--tile);box-shadow:none}
+  main>#contents{grid-column:1;grid-row:2/span 200;position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);display:flex;flex-direction:column;margin:0;padding:22px 22px 20px;gap:12px;border-radius:22px;background:var(--tile);box-shadow:none}
   #contents>.eyebrow{font-size:14px;line-height:1.4}
-  #contents .toc{gap:2px;padding:0;list-style:none;counter-reset:toc;font-size:14px;line-height:1.4;color:var(--muted)}
+  #contents .toc{flex:0 1 auto;min-height:0;overflow:auto;gap:2px;padding:0;list-style:none;counter-reset:toc;font-size:14px;line-height:1.4;color:var(--muted)}
   #contents .toc li{counter-increment:toc;margin:0;padding:9px 10px 9px 44px;position:relative;border-radius:14px}
   #contents .toc li::before{content:counter(toc);position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:9px;background:var(--card);color:var(--tdeep);font:15px/26px var(--round);text-align:center}
   #contents .toc .tocsep{display:none}
+  #contents .toc .tocd{display:block}
   #contents .toc a{display:block;font-size:16px;font-weight:800;color:var(--ink);text-decoration:none}
   #contents .toc a:hover{color:var(--tdeep);text-decoration:underline}
   #contents .toc li.on{background:var(--card)}
@@ -343,6 +344,11 @@ details.more>.morebody{padding:0 14px 14px;display:flex;flex-direction:column;ga
   .sitefoot ul{display:flex;flex-wrap:wrap;gap:0 18px}
   .sitefoot li a,.sitefoot li button{width:auto}
   .sitefoot .choices{max-width:640px}
+}
+@media (min-width:1024px) and (max-height:860px){
+  #contents .toc .tocd{display:none}
+  #contents .toc li{padding-top:7px;padding-bottom:7px}
+  #contents .toc li::before{top:6px}
 }
 @media (min-width:1024px) and (max-width:1199px){
   .mast>.palette .fname{display:none}
@@ -510,8 +516,10 @@ addEventListener('hashchange',hash);$$('a[href^="#"]').forEach(a=>a.addEventList
   var items=[].slice.call(document.querySelectorAll('#contents .toc a[href^="#"]')).map(function(a){
     return {li:a.closest('li'),el:document.getElementById(decodeURIComponent(a.hash.slice(1)))}}).filter(function(x){return x.el&&x.li});
   /* toc lines read "Link: what it covers"; keep the colon in its own span so PC can drop it when the link sits on its own line */
-  [].forEach.call(document.querySelectorAll('#contents .toc li'),function(li){var n=li.querySelector('a');n=n&&n.nextSibling;
-    if(n&&n.nodeType===3&&/^:\s/.test(n.data)){var sp=document.createElement('span');sp.className='tocsep';sp.textContent=': ';n.data=n.data.replace(/^:\s+/,'');li.insertBefore(sp,n)}});
+  [].forEach.call(document.querySelectorAll('#contents .toc li'),function(li){var a=li.querySelector('a');if(!a||li.querySelector('.tocd'))return;
+    var n=a.nextSibling;if(!n)return;var d=document.createElement('span');d.className='tocd';
+    if(n.nodeType===3&&/^:\s/.test(n.data)){var sp=document.createElement('span');sp.className='tocsep';sp.textContent=': ';n.data=n.data.replace(/^:\s+/,'');li.insertBefore(sp,n)}
+    while(n){var x=n.nextSibling;d.appendChild(n);n=x}li.appendChild(d)});
   if(!items.length)return;
   function mark(){var y=innerHeight*0.35,k=-1;items.forEach(function(x,i){if(x.el.getBoundingClientRect().top<y)k=i});
     items.forEach(function(x,i){var on=i===k;x.li.classList.toggle('on',on);var a=x.li.querySelector('a');if(on)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}
