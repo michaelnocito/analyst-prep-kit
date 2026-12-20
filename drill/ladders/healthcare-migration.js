@@ -1,4 +1,4 @@
-// Ladder: a patient-record migration into a new EHR. Junior analyst on the data team.
+// Ladder: a patient-record migration into a new EHR. A new teammate on the data team.
 // Ported from SQL Dry Run's Healthcare Migration track (6 questions). Every query here
 // was run against the baked tables before it was written down.
 // rows = the row count the learner should get back.

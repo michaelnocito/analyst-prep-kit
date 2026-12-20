@@ -207,7 +207,7 @@ const CARD_DRILLS = {
  {p:"Sales in the 90 days after 2024-03-01 (date + modifier on a literal).",sql:"SELECT COUNT(*) FROM sales WHERE sale_date >= '2024-03-01' AND sale_date < date('2024-03-01','+90 day');"}]},
 "DATE_FORMAT(date, format)":{note:"DATE_FORMAT is MySQL. SQLite uses <code>strftime(format, date)</code> — %Y-%m gives '2024-03'.",tries:[
  {p:"Each sale's month as '2024-03' style.",sql:"SELECT sale_date, strftime('%Y-%m', sale_date) AS month FROM sales;"},
- {p:"Revenue per month — the #1 analyst date pattern.",sql:"SELECT strftime('%Y-%m', sale_date) AS month, SUM(amount) AS revenue FROM sales GROUP BY month ORDER BY month;"}]},
+ {p:"Revenue per month — the #1 date pattern at work.",sql:"SELECT strftime('%Y-%m', sale_date) AS month, SUM(amount) AS revenue FROM sales GROUP BY month ORDER BY month;"}]},
 "DATEDIFF(date1, date2)":{note:"DATEDIFF is MySQL. SQLite: subtract julianday() values to get days between dates.",tries:[
  {p:"Days between Jan 1 and Jun 30, 2024.",sql:"SELECT julianday('2024-06-30') - julianday('2024-01-01') AS days_between;"},
  {p:"Days since each customer's first purchase, relative to 2024-07-01.",sql:"SELECT customer_id, CAST(julianday('2024-07-01') - julianday(MIN(sale_date)) AS INTEGER) AS days_since_first FROM sales GROUP BY customer_id;"}]},

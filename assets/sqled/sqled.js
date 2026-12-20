@@ -58,7 +58,7 @@
   // CodeMirror's SQLite mode carries a keyword list, not a function list: COUNT happens to
   // be in it, SUM, AVG, MIN, MAX and ROUND are not. That makes completion look broken in a
   // way that is worse than having none, because it fires for one aggregate and not the next
-  // one on the same line. These are the functions a working analyst actually reaches for,
+  // one on the same line. These are the functions people actually reach for at work,
   // and they get merged into every completion list below.
   const FUNCTIONS = [
     'AVG', 'COUNT', 'MAX', 'MIN', 'SUM', 'TOTAL', 'GROUP_CONCAT',

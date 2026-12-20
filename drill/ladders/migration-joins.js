@@ -1,4 +1,4 @@
-// Ladder: joins, framed as a data migration. Junior analyst on a migration team.
+// Ladder: joins, framed as a data migration. A new teammate on a migration team.
 // Every query here was run against the baked tables before it was written down.
 // rows = the row count the learner should get back.
 //

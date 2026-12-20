@@ -1,4 +1,4 @@
-// Ladder: music gems, country section, generalist junior business analyst.
+// Ladder: music gems, country section, a new teammate in a business role.
 // Every query here was run against music_gems.db before it was written down.
 // rows = the row count the learner should get back.
 
@@ -61,7 +61,7 @@ LIMIT 10;`,
   { adds: 'Count the tracks each artist has',
     q: 'Which country artists appear most often in the collection?',
     why: 'GROUP BY, which collapses the rows to one per artist so you can count them.',
-    guide: { href: '../guides/sql-group-by-having/', label: 'Read: how GROUP BY works' },
+    guide: { href: '../guides/sql-foundations/#group-by', label: 'Read: how GROUP BY works' },
     header:
 `-- Purpose: Which country artists have the most gem tracks in the collection
 -- Source:  gem_page, one row = one artist after grouping`,
@@ -78,7 +78,7 @@ LIMIT 10;`,
   { adds: 'Keep only the artists with more than one track',
     q: 'Which artists show up more than once, and how often?',
     why: 'HAVING, which filters the groups after counting. The LIMIT comes off.',
-    guide: { href: '../guides/sql-group-by-having/', label: 'Read: WHERE against HAVING' },
+    guide: { href: '../guides/sql-foundations/#group-by', label: 'Read: WHERE against HAVING' },
     header:
 `-- Purpose: Country artists with more than one gem track, ranked by track count
 -- Source:  gem_page, one row = one artist after grouping
@@ -96,7 +96,7 @@ ORDER BY tracks DESC, artist;`,
   { adds: 'Add up the audience for each artist',
     q: 'Which repeat artist has the biggest total audience?',
     why: 'A second aggregate, so each artist reports total audience as well as track count.',
-    guide: { href: '../guides/sql-count-function/', label: 'Read: counting and summing' },
+    guide: { href: '../guides/sql-foundations/#three-counts', label: 'Read: counting and summing' },
     header:
 `-- Purpose: Repeat country artists ranked by the total audience across their gem tracks
 -- Source:  gem_page, one row = one artist after grouping
@@ -116,7 +116,7 @@ ORDER BY total_listeners DESC;`,
   { adds: 'Add how hard their fans replay them',
     q: 'Do the biggest artists also have the most loyal listeners?',
     why: 'An average, rounded, so the column is readable in a report.',
-    guide: { href: '../guides/sql-group-by-having/', label: 'Read: averages in a grouped query' },
+    guide: { href: '../guides/sql-foundations/#group-by', label: 'Read: averages in a grouped query' },
     header:
 `-- Purpose: Repeat country artists with audience size and how hard their fans replay them
 -- Source:  gem_page, one row = one artist after grouping
@@ -159,7 +159,7 @@ ORDER BY total_listeners DESC;`,
   { adds: 'Ask the question by decade instead of by artist',
     q: 'Which decade of artists holds the biggest audience?',
     why: 'Change the grain: group by decade instead of by artist.',
-    guide: { href: '../guides/defining-metrics/', label: 'Read: choosing the grain' },
+    guide: { href: '../guides/exploratory-data-analysis/#define-the-metric', label: 'Read: choosing the grain' },
     header:
 `-- Purpose: Which debut decades the country gem audience actually sits in
 -- Source:  gem_page joined to artist_era, one row = one debut decade
@@ -180,7 +180,7 @@ ORDER BY total_listeners DESC;`,
   { adds: 'Turn the totals into shares',
     q: 'What share of the country audience does each decade hold?',
     why: 'Share of total, using a subquery for the denominator.',
-    guide: { href: '../guides/data-driven-thresholds/', label: 'Read: turning totals into shares' },
+    guide: { href: '../guides/exploratory-data-analysis/#thresholds', label: 'Read: turning totals into shares' },
     header:
 `-- Purpose: Share of the country gem audience held by each debut decade
 -- Source:  gem_page joined to artist_era, one row = one debut decade
@@ -203,7 +203,7 @@ ORDER BY total_listeners DESC;`,
   { adds: 'Name the set once so you stop repeating it',
     q: 'Same shares, written so a reviewer can follow it.',
     why: 'A CTE, which names the filtered set once so the rest of the query stops repeating it.',
-    guide: { href: '../guides/sql-ctes/', label: 'Read: what a CTE is' },
+    guide: { href: '../guides/sql-dates/#name-a-step', label: 'Read: what a CTE is' },
     header:
 `-- Purpose: Share of the country gem audience by debut decade, built on a named set
 -- Source:  country_gems, one row = one country gem track with its artist's decade
@@ -259,7 +259,7 @@ ORDER BY total_listeners DESC;`,
   { adds: 'Finish on the two-row answer',
     q: 'Does the country audience sit with new artists or older ones?',
     why: 'The payoff: group by the bucket, and the whole ladder collapses into two rows a manager can act on.',
-    guide: { href: '../guides/defining-metrics/', label: 'Read: the number a manager acts on' },
+    guide: { href: '../guides/exploratory-data-analysis/#define-the-metric', label: 'Read: the number a manager acts on' },
     header:
 `-- Purpose: How the country gem audience splits between modern and catalog artists
 -- Source:  country_gems, one row = one era group
