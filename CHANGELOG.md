@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to Skill by Skill (formerly the Analyst Prep Kit). Loose Keep-a-Changelog
 conventions; semver where it makes sense for a static-site product:
@@ -8,6 +8,12 @@ conventions; semver where it makes sense for a static-site product:
 - MAJOR = structural changes that invalidate prior progress / URLs
 
 ---
+
+## [4.47.0] - 2026-12-20
+
+### Changed
+- Soft modern look on all 112 live pages (hub, about, contact, legal, kits, drill, final exam, 101 guides): Figtree type, flat borders, plain background, soft gradient tiles, Aqua default color, color picker closed until tapped, "New here?" tip removed, small press sparkle. Tool: tools/soft-modern/.
+- "Analyst" removed from visible text on the hub, about, privacy, terms and drill pages. The /analyst-prep-kit/ address is unchanged.
 
 ## [4.46.0] - 2026-12-17
 
