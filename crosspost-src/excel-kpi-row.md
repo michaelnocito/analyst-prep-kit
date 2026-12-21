@@ -92,6 +92,6 @@ Try the audit on the last dashboard you shipped: click its biggest number. Formu
 
 *Originally published on Analyst Prep Kit: [Four Numbers Across the Top Do More Than Four Charts](https://michaelnocito.github.io/analyst-prep-kit/guides/excel-kpi-row/)*
 
-*Visit the site for more beginner data analysis guides and free resources: [the full guide archive](https://michaelnocito.github.io/analyst-prep-kit/guides/) covers SQL, Excel, Power BI, Tableau, Python and statistics, and the [practice kits](https://michaelnocito.github.io/analyst-prep-kit/) run in your browser with nothing to install.*
+*Visit the site for more beginner data analysis guides and resources: [the full guide archive](https://michaelnocito.github.io/analyst-prep-kit/guides/) covers SQL, Excel, Power BI, Tableau, Python and statistics, and the [practice kits](https://michaelnocito.github.io/analyst-prep-kit/) run in your browser with nothing to install.*
 
-*Always free. Help keep the lights on: [tip the author on Gumroad](https://michaelnocito.gumroad.com/) if it helped.*
+*Help keep the lights on: [tip the author on Gumroad](https://michaelnocito.gumroad.com/) if it helped.*
