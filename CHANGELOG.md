@@ -9,6 +9,19 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.50.0] - 2026-12-21
+
+### Changed
+- Gumroad funnel (Michael: "it all is a funnel to gumroad"). Guides and kits now point only at products on the Gumroad storefront, never with a price.
+  - 30 guides that linked retired or unlisted books (the complete SQL set, Tableau, Python, Power BI, Statistics, Charts, Forecasting, Thinking) now link a live product: the SQL workbook, Excel for Everyday Work, the Data Migration Playbook, the Claude Code data work system, Prove It, the SQL Comment System or a studio app.
+  - 26 guides gain a "Go further" card after the section where the product fits (for example the Client Brief Studio after kickoff and scope, the Handoff Manual Builder after hypercare, Prove It after AI review). Guides with no close product match keep one end card only.
+  - Podcast guest prep adds the Content Repurposing Matrix; the year-end tax checklist adds the Solo Biz Renewal Vault.
+  - SQL and Excel kit Home: a "Go further" row of three products above About.
+  - Skill by Skill home: a "Books and tools" card with eight products; the footer line for the retired SQL set is gone; site search lists the other studio apps and drops the retired books.
+  - Guides page: a "Go further on Gumroad" line in eight sections.
+  - One GA4 event for every new link: `gumroad_click` with `product`, `kit` and `placement` (guide-mid, guide-end, kit-home, guides-index). UTM source is `skill-by-skill`.
+- Skill by Skill links (kits, SQL Drill) stay where they were; product cards sit after them.
+
 ## [4.49.1] - 2026-12-21
 
 ### Fixed
