@@ -155,3 +155,24 @@ but the 07-31 handoff had them unlisted.
   GA4 event on that property is `site_book_click` with a `page` label, so it
   can be told apart from the kit's `guide_book_click` and `hub_book_click`.
 - [ ] **B10 — Close-out (13 checks).** art/index, GA4 label audit across all new links, dead-slug sweep, hub vs guide event split verified in GA4, pack slugs confirmed, Gumroad-side cross-sell between the 12 products (the biggest structural gap: 12 listings with no connections between them)
+
+
+## 2026-12-21: funnel to live products only
+
+Michael: guides and kits are a funnel to Gumroad. Link only products on the
+storefront (michaelnocito.gumroad.com). Retired or unlisted: sql-complete,
+tableau, python, power-bi, statistics, charts, forecasting, thinking (the last
+four are being merged into one book). Live map used:
+
+| Topic | Product slug |
+|---|---|
+| SQL guides, SQL kit | sql-for-analysts (shown as "The SQL workbook") |
+| Excel, charts, stats, finance, Tableau, Power BI | excel-for-analysts ("Excel for Everyday Work") |
+| Migration, reconcile | data-migration-playbook |
+| Thinking, EDA, setup | analyst-os ("The Claude Code data work system"), prove-it |
+| SQL comments | sql-comment-system |
+| Small business guides | the matching studio app |
+
+Visible text never says "analyst" or a price. Weak matches with no mid card:
+Tableau (2), Power BI, how-charts-mislead, mean-vs-median, install tools,
+both SQL setup guides. Revisit when the merged book or new products ship.
