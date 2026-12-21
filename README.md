@@ -1,6 +1,6 @@
 # Skill by Skill
 
-A free, browser-based learning suite for the Excel and SQL skills you use at work. Two kits, no install, free to start, with optional sign-in to sync your progress across devices.
+A browser-based learning suite for the Excel and SQL skills you use at work. Two kits, no install, with optional sign-in to sync your progress across devices.
 
 **Live:** https://michaelnocito.github.io/analyst-prep-kit/
 
@@ -59,4 +59,4 @@ Actively in development. Content and layout may change between sessions. All pro
 
 ## License & credits
 
-Built by [Michael Nocito](https://michaelnocito.github.io). Core content is free to use. The CONTOSO and DataBridge Analytics datasets are fictional.
+Built by [Michael Nocito](https://michaelnocito.github.io). The CONTOSO and DataBridge Analytics datasets are fictional.

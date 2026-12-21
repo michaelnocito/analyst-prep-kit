@@ -86,7 +86,7 @@
      Book card. Sits directly above the footer on the kit hubs.
      Opt-in by path segment: a kit with no entry here gets no
      card, which is why the app shells (drill, final, projects)
-     stay clean. Every book is a free download on Gumroad;
+     stay clean. Every book is a download on Gumroad;
      page counts are the 2026-08-09 rebuild.
      ---------------------------------------------------------- */
   var BOOKS = {
@@ -246,8 +246,8 @@
     '<p><em>' + book.title + '</em> is ' + book.pages + ' pages, ' + book.what + '.</p>' +
     '<a class="apk-book-link" href="https://michaelnocito.gumroad.com/l/' + book.slug +
     '?utm_source=analyst-prep-kit&utm_medium=kit-hub&utm_campaign=' + book.slug + '" ' +
-    'target="_blank" rel="noopener">Download the free guide here &rarr;</a>' +
-    '<p class="apk-book-tip">Always free. Help keep the lights on: <a href=\"https://michaelnocito.gumroad.com/\" target=\"_blank\" rel=\"noopener\">tip the author on Gumroad</a> if it helped.</p>' +
+    'target="_blank" rel="noopener">Get the book on Gumroad &rarr;</a>' +
+    '<p class="apk-book-tip">Help keep the lights on: <a href=\"https://michaelnocito.gumroad.com/\" target=\"_blank\" rel=\"noopener\">tip the author on Gumroad</a> if it helped.</p>' +
     '</div>';
   document.body.insertBefore(b, f);
 

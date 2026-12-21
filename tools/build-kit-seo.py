@@ -79,7 +79,7 @@ KITS = {
     "sql": {
         "h": "About the SQL Kit",
         "p": [
-            "A free, in-browser course in SQL for people moving into data work. Queries run for real against a live database in the page, so nothing needs installing and there is no account to make before you start.",
+            "An in-browser course in SQL for people moving into data work. Queries run for real against a live database in the page, so nothing needs installing and there is no account to make before you start.",
             "It runs from what a table is through to the joins and window functions that interviews actually ask about. Forty-six practice problems, each with the answer and the reason it is right.",
         ],
         "units": ["Orientation, and what a database really is", "First queries: SELECT, WHERE, ORDER BY",
@@ -101,7 +101,7 @@ KITS = {
     "powerbi": {
         "h": "About the Power BI Kit",
         "p": [
-            "A free, in-browser introduction to Power BI that needs no install. Power BI Desktop is Windows only and a large download, so this kit teaches the model and the language first, in a form you can work through on any machine.",
+            "An in-browser introduction to Power BI that needs no install. Power BI Desktop is Windows only and a large download, so this kit teaches the model and the language first, in a form you can work through on any machine.",
             "The order is deliberate. Most Power BI trouble is not the buttons, it is a data model that was never shaped properly, so the star schema and the difference between a measure and a column come before the visuals.",
         ],
         "units": ["Before you build: shaping the question", "The interface and the data",
@@ -132,7 +132,7 @@ KITS = {
     "tableau": {
         "h": "About the Tableau Kit",
         "p": [
-            "Free in-browser practice for Tableau, covering both everyday dashboard work and the ground the Tableau Desktop Foundations certification tests.",
+            "In-browser practice for Tableau, covering both everyday dashboard work and the ground the Tableau Desktop Foundations certification tests.",
             "Tableau is quick to make a chart in and slow to make a correct one in. The kit spends its time on the parts that decide whether two sheets on the same data agree: relationships, level of detail, and what a filter is really doing.",
         ],
         "units": ["Before you build: foundations", "Tableau fundamentals",
@@ -232,7 +232,7 @@ KITS = {
     "excel-cert": {
         "h": "About Excel Certification Prep (MO-210)",
         "p": [
-            "Free preparation for the Microsoft Office Specialist Excel Associate certification, exam code MO-210. A study guide covering all five objective domains, plus a thirty-five question practice drill.",
+            "Preparation for the Microsoft Office Specialist Excel Associate certification, exam code MO-210. A study guide covering all five objective domains, plus a thirty-five question practice drill.",
             "MO-210 is a performance exam, so it asks you to do things rather than recognise them. The study guide is organised by Microsoft's published domains so you can see which areas you are still weak in.",
         ],
         "units": ["Manage worksheets and workbooks", "Manage data cells and ranges",
@@ -261,7 +261,7 @@ KITS = {
     "powerbi-cert": {
         "h": "About Power BI Certification Prep (PL-300)",
         "p": [
-            "Free preparation for the Microsoft PL-300 Power BI Data Analyst certification. A study guide across all four blueprint domains, plus a full fifty question, hundred minute practice exam.",
+            "Preparation for the Microsoft PL-300 Power BI Data Analyst certification. A study guide across all four blueprint domains, plus a full fifty question, hundred minute practice exam.",
             "PL-300 leans harder on modelling than most people expect. Preparing mostly on visuals is the common way to fail it, so the model and DAX domains get the most room here.",
         ],
         "units": ["Prepare the data", "Model the data",

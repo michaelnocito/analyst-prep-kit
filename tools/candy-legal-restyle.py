@@ -17,7 +17,7 @@ PAGES = {  # file: (crumb label, eyebrow, description if missing)
  'about.html': ('About', 'About', None),
  'contact.html': ('Contact', 'Contact', None),
  'privacy.html': ('Privacy', 'Legal', 'How Skill by Skill handles your data: progress stays in your browser, anonymous Google Analytics you can switch off, and how ads and cookies work.'),
- 'terms.html': ('Terms', 'Legal', 'Terms of use for Skill by Skill: free lessons, drills and guides for data analysts, provided as is with no outcome guarantee.'),
+ 'terms.html': ('Terms', 'Legal', 'Terms of use for Skill by Skill: lessons, drills and guides for data analysts, provided as is with no outcome guarantee.'),
 }
 
 def convert(path):
