@@ -75,6 +75,6 @@ The chart you pictured at the top: what was its order claiming, and how long did
 
 *Originally published on Analyst Prep Kit: [Sort Your Bar Chart or It Means Nothing](https://michaelnocito.github.io/analyst-prep-kit/guides/excel-sort-your-bars/)*
 
-*Visit the site for more beginner data analysis guides and free resources: [the full guide archive](https://michaelnocito.github.io/analyst-prep-kit/guides/) covers SQL, Excel, Power BI, Tableau, Python and statistics, and the [practice kits](https://michaelnocito.github.io/analyst-prep-kit/) run in your browser with nothing to install.*
+*Visit the site for more beginner data analysis guides and resources: [the full guide archive](https://michaelnocito.github.io/analyst-prep-kit/guides/) covers SQL, Excel, Power BI, Tableau, Python and statistics, and the [practice kits](https://michaelnocito.github.io/analyst-prep-kit/) run in your browser with nothing to install.*
 
-*Always free. Help keep the lights on: [tip the author on Gumroad](https://michaelnocito.gumroad.com/) if it helped.*
+*Help keep the lights on: [tip the author on Gumroad](https://michaelnocito.gumroad.com/) if it helped.*
