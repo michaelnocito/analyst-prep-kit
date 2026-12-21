@@ -94,6 +94,6 @@ So: the sentence you tried to write at the top of this page. Was it a claim, or 
 
 *Originally published on Analyst Prep Kit: [Write the Sentence Your Dashboard Is Arguing](https://michaelnocito.github.io/analyst-prep-kit/guides/excel-dashboard-claim/)*
 
-*Visit the site for more beginner data analysis guides and free resources: [the full guide archive](https://michaelnocito.github.io/analyst-prep-kit/guides/) covers SQL, Excel, Power BI, Tableau, Python and statistics, and the [practice kits](https://michaelnocito.github.io/analyst-prep-kit/) run in your browser with nothing to install.*
+*Visit the site for more beginner data analysis guides and resources: [the full guide archive](https://michaelnocito.github.io/analyst-prep-kit/guides/) covers SQL, Excel, Power BI, Tableau, Python and statistics, and the [practice kits](https://michaelnocito.github.io/analyst-prep-kit/) run in your browser with nothing to install.*
 
-*Always free. Help keep the lights on: [tip the author on Gumroad](https://michaelnocito.gumroad.com/) if it helped.*
+*Help keep the lights on: [tip the author on Gumroad](https://michaelnocito.gumroad.com/) if it helped.*

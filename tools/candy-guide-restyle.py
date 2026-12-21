@@ -147,7 +147,7 @@ def convert(path):
         return p
     main = re.sub(r'<p>(?:(?!</p>).)*</p>', fixp, main, flags=re.S)
 
-    # ---- book block: drop tip line, keep free download link ----
+    # ---- book block: drop tip line, keep the book link ----
     main = re.sub(r'\s*<p class="tipline"[^>]*>.*?</p>', '', main, flags=re.S)
     main = re.sub(r'<a class="coffee".*?</a>', '', main, flags=re.S)
 

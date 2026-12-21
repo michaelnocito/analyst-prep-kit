@@ -266,6 +266,6 @@ One last thought, and I would genuinely like other people's answers. Splitting m
 
 *Originally published on Analyst Prep Kit: [SQL CTEs: How to Build a Query in Steps You Can Check](https://michaelnocito.github.io/analyst-prep-kit/guides/sql-ctes/)*
 
-*Visit the site for more beginner data analysis guides and free resources: [the full guide archive](https://michaelnocito.github.io/analyst-prep-kit/guides/) covers SQL, Excel, Power BI, Tableau, Python and statistics, and the [practice kits](https://michaelnocito.github.io/analyst-prep-kit/) run in your browser with nothing to install.*
+*Visit the site for more beginner data analysis guides and resources: [the full guide archive](https://michaelnocito.github.io/analyst-prep-kit/guides/) covers SQL, Excel, Power BI, Tableau, Python and statistics, and the [practice kits](https://michaelnocito.github.io/analyst-prep-kit/) run in your browser with nothing to install.*
 
-*Always free. Help keep the lights on: [tip the author on Gumroad](https://michaelnocito.gumroad.com/) if it helped.*
+*Help keep the lights on: [tip the author on Gumroad](https://michaelnocito.gumroad.com/) if it helped.*
