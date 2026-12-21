@@ -169,7 +169,7 @@ four are being merged into one book). Live map used:
 | SQL guides, SQL kit | sql-for-analysts (shown as "The SQL workbook") |
 | Excel, charts, stats, finance, Tableau, Power BI | excel-for-analysts ("Excel for Everyday Work") |
 | Migration, reconcile | data-migration-playbook |
-| Thinking, EDA, setup | analyst-os ("The Claude Code data work system"), prove-it |
+| Thinking, EDA, setup | analyst-os ("The Data Work OS for Claude"), prove-it |
 | SQL comments | sql-comment-system |
 | Small business guides | the matching studio app |
 
