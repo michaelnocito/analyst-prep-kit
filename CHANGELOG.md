@@ -9,6 +9,11 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.48.2] - 2026-12-21
+
+### Changed
+- Removed the last "free" claims about Skill by Skill: the hub's tab title (now "SQL and Excel, One Skill at a Time"), hub description and welcome line, the Privacy and Terms pages, the Final Exam description, and three card labels in the guides. Facts about other companies' free tools stay.
+
 ## [4.48.1] - 2026-12-21
 
 ### Changed
