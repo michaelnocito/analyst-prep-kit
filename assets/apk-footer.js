@@ -32,7 +32,7 @@
      where a reader is already doing that product's work.
 
        The SQL Comment System -> the SQL surfaces.
-       The Data Analyst OS        -> SQL and Excel, the two kits
+       The Data Work OS for Claude -> SQL and Excel, the two kits
                                        whose readers are doing the
                                        job the OS runs workflows for.
 
@@ -43,7 +43,7 @@
      the click and any sale against a NAMED row in
      gumroad.com/dashboard/utm_links. Raw utm params on the product URL only
      ever produce an "(auto-generated)" row, which is why footer traffic was
-     unreadable. The Analyst OS gets its own code per surface, so SQL readers
+     unreadable. The Data Work OS gets its own code per surface, so SQL readers
      and Excel readers do not land in the same campaign.
      ---------------------------------------------------------- */
   var CROSS = [
@@ -52,7 +52,7 @@
       label: 'The SQL Comment System' },
     { kits: { sql: 'uhy9o948', 'sql-dry-run': 'uhy9o948', excel: '1ifxmp5y' },
       cls: 'apk-eco-os', ev: 'analyst_os_click',
-      label: 'The Data Analyst OS' }
+      label: 'The Data Work OS for Claude' }
   ];
 
   var packLink = CROSS.filter(function (c) { return c.kits[kit]; }).map(function (c) {
