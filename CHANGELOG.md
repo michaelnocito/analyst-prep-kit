@@ -9,6 +9,11 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.49.1] - 2026-12-21
+
+### Fixed
+- Split guides: the "Next: part 2" and "Missed part 1?" panels described the page they sat on instead of the other part. Each now describes the part it links to.
+
 ## [4.49.0] - 2026-12-21
 
 ### Changed
