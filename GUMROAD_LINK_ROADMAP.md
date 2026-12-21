@@ -31,8 +31,8 @@ Existing block, from `guides/sql-foundations/index.html`:
   <strong>One-line statement of the moment the reader is stuck.</strong>
   <p><em>Book Title</em> is N pages, ...</p>
   <a class="booklink" href="https://michaelnocito.gumroad.com/l/<slug>" target="_blank" rel="noopener"
-     onclick="if(window.gtag)gtag('event','guide_book_click',{kit:'guide-<slug>'})">Download the free guide here &rarr;</a>
-<p class="tipline" style="font-size:13px;color:var(--muted,#52525B);margin:10px 0 0;line-height:1.6">Always free. Help keep the lights on: <a href="https://michaelnocito.gumroad.com/" target="_blank" rel="noopener">tip the author on Gumroad</a> if it helped.</p>
+     onclick="if(window.gtag)gtag('event','guide_book_click',{kit:'guide-<slug>'})">Get the book on Gumroad &rarr;</a>
+<p class="tipline" style="font-size:13px;color:var(--muted,#52525B);margin:10px 0 0;line-height:1.6">Help keep the lights on: <a href="https://michaelnocito.gumroad.com/" target="_blank" rel="noopener">tip the author on Gumroad</a> if it helped.</p>
 </div>
 ```
 
@@ -57,7 +57,7 @@ Hub pages get `hub_book_click` instead of `guide_book_click`.
 | Migration | The Data Migration Playbook | data-migration-playbook |
 | Career / method | Thinking Like an Analyst | thinking-like-an-analyst |
 
-All books are free on Gumroad (pay what you want, $0 minimum).
+Book prices are set on Gumroad. Pages never show a price or call the books free (Michael, 2026-12-20).
 
 Open question, verify before Batch 9: whether pack-core, pack-bi and
 pack-everything are live listings with slugs. Memory has them built and staged
@@ -79,7 +79,7 @@ but the 07-31 handoff had them unlisted.
   - `statistics/` is a meta-refresh redirect to `stats/`. The real hub is
     `stats/`, which is where the card went. It was on the excluded list by
     mistake.
-  - All books are free on Gumroad ($0 minimum). Link text: Download the free guide here.
+  - Link text: Get the book on Gumroad (no price, no "free"; Michael, 2026-12-20).
   - **The include had no version query**, so the CDN and every returning
     visitor kept the pre-batch file. The card was live in the repo and
     invisible on the site. Now `apk-footer.js?v=2` on all 18 pages.

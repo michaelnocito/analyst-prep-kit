@@ -12,7 +12,7 @@ import io, os, re, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "guides")
 
-# Every book is a free download on Gumroad.
+# Every book is a download on Gumroad.
 # Page counts are the 2026-08-09 rebuild.
 BOOKS = {
     "excel":       ("Excel for Analysts",       "excel-for-analysts",       378),
@@ -42,8 +42,8 @@ BLOCK = (
  '    <p><em>{title}</em> is {pages} pages, {what}.</p>\n'
  '    <a class="booklink" href="https://michaelnocito.gumroad.com/l/{bslug}'
  '?utm_source=analyst-prep-kit&utm_medium=guide&utm_campaign={bslug}" target="_blank" rel="noopener"'
- ' onclick="if(window.gtag)gtag(\'event\',\'guide_book_click\',{{kit:\'guide-{slug}\'}})">Download the free guide here &rarr;</a>\n'
- '    <p class="tipline" style="font-size:13px;color:var(--muted,#52525B);margin:10px 0 0;line-height:1.6">Always free. Help keep the lights on: <a href="https://michaelnocito.gumroad.com/" target="_blank" rel="noopener">tip the author on Gumroad</a> if it helped.</p>\n'
+ ' onclick="if(window.gtag)gtag(\'event\',\'guide_book_click\',{{kit:\'guide-{slug}\'}})">Get the book on Gumroad &rarr;</a>\n'
+ '    <p class="tipline" style="font-size:13px;color:var(--muted,#52525B);margin:10px 0 0;line-height:1.6">Help keep the lights on: <a href="https://michaelnocito.gumroad.com/" target="_blank" rel="noopener">tip the author on Gumroad</a> if it helped.</p>\n'
  '  </div>\n\n'
 )
 
