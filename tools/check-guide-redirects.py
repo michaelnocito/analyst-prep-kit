@@ -5,7 +5,10 @@ Checks, from the repo root:
   1. Every redirect stub in guides/<slug>/index.html points straight at a live
      guide (or the guides index), never at another stub.
   2. Every #anchor a stub can send a reader to (its default and every value in
-     its small hash map) exists as an id on the target page.
+     its small hash map) exists as an id on the target page. A stub whose old
+     anchors now live in two guides (after the 2026-12-21 splits) carries a
+     second map, x={...}, for the other guide: x[h]?'../<other>/#'+x[h]:...;
+     those anchors are checked on that guide.
   3. No live page links to a stub: HTML pages and JS files outside 99_Archive,
      crosspost-src and the stubs themselves. Links are read from href/src
      attributes, href: '...' in JS, and absolute site URLs anywhere.
@@ -35,7 +38,10 @@ def ids_of(html):
 
 
 def parse_stub(html):
-    """Return (target_slug or '' for the guides index, default_anchor, map)."""
+    """Return (target_slug or '' for the guides index, default_anchor, map, extra).
+
+    extra is (other_slug, map) when the stub also sends some anchors to a
+    second guide (x={...}), else None."""
     url = re.search(r'http-equiv="refresh"\s+content="0;\s*url=([^"]*)"', html).group(1)
     m = re.match(r'\.\./(?:([a-z0-9-]+)/)?(?:#(.*))?$', url)
     if not m:
@@ -46,7 +52,12 @@ def parse_stub(html):
     if js:
         for k, v in re.findall(r'["\']#?([^"\']+)["\']\s*:\s*["\']#?([^"\']+)["\']', js.group(1)):
             hmap[k] = v
-    return target, default, hmap
+    extra = None
+    xs = re.search(r"x=\{([^}]*)\}", html)
+    if xs:
+        other = re.search(r"x\[h\]\?'\.\./([a-z0-9-]+)/#'", html).group(1)
+        extra = (other, dict(re.findall(r'["\']#?([^"\']+)["\']\s*:\s*["\']#?([^"\']+)["\']', xs.group(1))))
+    return target, default, hmap, extra
 
 
 def load_guides():
@@ -104,7 +115,15 @@ def main():
     ids = {s: ids_of(pages[s]) for s in live}
     problems = []
 
-    for slug, (target, default, hmap) in sorted(stubs.items()):
+    for slug, (target, default, hmap, extra) in sorted(stubs.items()):
+        if extra:
+            other, xmap = extra
+            if other not in live:
+                problems.append('stub %s sends some anchors to %s, which is not a live guide' % (slug, other))
+            else:
+                for a in xmap.values():
+                    if a not in ids[other]:
+                        problems.append('stub %s sends readers to %s#%s, which has no such id' % (slug, other, a))
         if target == '':
             continue  # retired with no matching section: goes to the guides index
         if target in stubs:

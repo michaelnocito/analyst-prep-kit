@@ -43,7 +43,7 @@ const TOOLS = {
      point. A first-run user test on 2026-08-11 pressed all seven chips and found
      the section vanished under five of them, because nobody hunting for margins
      presses SQL, and finance is the one dimension the row had no word for. */
-  sql: /^sql-|^which-sql|^set-up-a-sql|^sample-database|^practice-sql|^export-sql|^install-postgres|^set-up-duckdb|^entity-resolution|connect-python-to-a-sql|connect-excel-to-a-database|^handle-large|^gross-vs-operating|^liquidity-and-leverage|^net-present-value|^contribution-margin/,
+  sql: /^sql-|^which-sql|^set-up-a-sql|^duckdb-|^break-even-npv|^sample-database|^practice-sql|^export-sql|^install-postgres|^set-up-duckdb|^entity-resolution|connect-python-to-a-sql|connect-excel-to-a-database|^handle-large|^gross-vs-operating|^liquidity-and-leverage|^net-present-value|^contribution-margin/,
   powerbi: /^powerbi-|power-bi/,
   python: /^pandas-|^install-python|^install-jupyter|^sql-and-python|connect-python/,
   tableau: /^tableau-|tableau/,
