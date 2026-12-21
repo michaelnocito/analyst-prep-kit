@@ -9,6 +9,11 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.48.1] - 2026-12-21
+
+### Changed
+- Trimmed repetition from the 13 longest merged guides (over 5,000 words each): about 19 percent fewer words overall, 9 to 27 percent per guide. Every section, heading, anchor, knowledge check, example and result table is kept; only repeated explanations, restated warnings, recap lines and wordy sentences were cut.
+
 ## [4.48.0] - 2026-12-20
 
 ### Changed
