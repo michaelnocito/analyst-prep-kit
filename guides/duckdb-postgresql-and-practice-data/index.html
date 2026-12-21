@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- guides/duckdb-postgresql-and-practice-data/index.html · v1.0 (2026-12-21): part 2 of 2, split from set-up-a-sql-database v3.0 (its sections 7-10, renumbered 1-4). Nothing cut. -->
+<!-- GA owner opt-out: load any page with ?ga=off to stop being counted, ?ga=on to undo. -->
+<script>
+  (function () {
+    var localHost = location.protocol === 'file:' ||
+      /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
+      /^(192\.168\.|10\.)/.test(location.hostname);
+    var optedOut = false;
+    try {
+      var p = new URLSearchParams(location.search).get('ga');
+      if (p === 'off') localStorage.setItem('gaOptOut', '1');
+      else if (p === 'on') localStorage.removeItem('gaOptOut');
+      optedOut = localStorage.getItem('gaOptOut') === '1';
+    } catch (e) {}
+    if (localHost || optedOut) window['ga-disable-G-6C09BL3WH1'] = true;
+  })();
+</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6C09BL3WH1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+    gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'] });
+  gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']});
+  gtag('config', 'G-6C09BL3WH1', { send_page_view: false });
+</script>
+<script defer src="../../assets/ga-guard_v01.js"></script>
+<!-- Google AdSense (Auto ads). Overlay formats (anchor, side rail, vignette)
+     and Ad intents are switched OFF in the AdSense dashboard on purpose. -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7244244607936879"
+     crossorigin="anonymous"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DuckDB for CSV Files, PostgreSQL, and Datasets Worth Practicing On &mdash; Skill by Skill</title>
+<meta name="description" content="Set up more places to practice SQL: query CSV files and whole folders with DuckDB, check and fix column types, use pandas and save your work, install PostgreSQL and connect, and find datasets worth practicing on.">
+<link rel="canonical" href="https://michaelnocito.github.io/analyst-prep-kit/guides/duckdb-postgresql-and-practice-data/">
+<meta property="og:title" content="DuckDB, PostgreSQL and Data Worth Practicing On">
+<meta property="og:description" content="Query a CSV with no import, scale to a folder of files, connect to a PostgreSQL server, and find data worth asking about.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://michaelnocito.github.io/analyst-prep-kit/guides/duckdb-postgresql-and-practice-data/">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- SEO:JSONLD:START -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "DuckDB, PostgreSQL and Data Worth Practicing On",
+  "description": "Set up more places to practice SQL: query CSV files and whole folders with DuckDB, check and fix column types, use pandas and save your work, install PostgreSQL and connect, and find datasets worth practicing on.",
+  "url": "https://michaelnocito.github.io/analyst-prep-kit/guides/duckdb-postgresql-and-practice-data/",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://michaelnocito.github.io/analyst-prep-kit/guides/duckdb-postgresql-and-practice-data/"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Michael Nocito",
+    "url": "https://michaelnocito.github.io"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Skill by Skill",
+    "url": "https://michaelnocito.github.io/analyst-prep-kit/"
+  },
+  "inLanguage": "en",
+  "datePublished": "2026-12-21",
+  "dateModified": "2026-12-21"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Skill by Skill",
+      "item": "https://michaelnocito.github.io/analyst-prep-kit/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guides",
+      "item": "https://michaelnocito.github.io/analyst-prep-kit/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "DuckDB, PostgreSQL and Data Worth Practicing On",
+      "item": "https://michaelnocito.github.io/analyst-prep-kit/guides/duckdb-postgresql-and-practice-data/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Where can I find free datasets to practice with?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Government portals such as data.gov, Kaggle, Our World in Data and the World Bank. Pick one with a date, a category and a number column, and thousands of rows."
+      }
+    }
+  ]
+}
+</script>
+<!-- SEO:JSONLD:END -->
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--fa:#6fd3ee;--fb:#1aa3c7;--fc:#0f86a8;--fink:#fff;--fsoft:#dff3fa;--fdeep:#0a5f78;--bg:#fff;--card:#fff;--ink:#203040;--muted:#5a6b7a;--line:#d7e3ea;--sep:#eef3f6;--chipbg:#eef5f8;--tile:var(--fsoft);--tdeep:var(--fdeep);--warm:#fff3dc;--warm-ink:#8a5a00;--code:#f3f8fb;--shadow:0 2px 8px rgba(20,50,80,.08);--round:"Varela Round","Nunito",system-ui,sans-serif;--sans:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Cousine",ui-monospace,Consolas,monospace;color-scheme:light}
+html[data-theme="dark"]{--bg:#16182a;--card:#222540;--ink:#f1f3fb;--muted:#aab0c8;--line:#353a5e;--sep:#2d3152;--chipbg:#2b2f50;--tile:color-mix(in srgb,var(--fb) 22%,#222540);--tdeep:var(--fa);--warm:#3a3020;--warm-ink:#ffd27a;--code:#1b1e36;--shadow:0 2px 8px rgba(0,0,0,.3);color-scheme:dark}
+html[data-theme="dark"][data-flavor="black"]{--tdeep:#e4e4e8;--tile:#2c2c33}html[data-theme="dark"][data-flavor="slate"]{--tdeep:#c9d4df}
+html[data-flavor="matrix"]{--bg:#020a04;--card:#07140b;--ink:#b8ffcc;--muted:#5fd98a;--line:#14542a;--sep:#0c2e17;--chipbg:#0b2414;--tile:#0b2414;--tdeep:#4dff88;--warm:#0b2414;--warm-ink:#7dffa6;--code:#03100a;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--bg);scroll-padding:12px 0 110px}body{margin:0;color:var(--ink);font:600 16px/1.55 var(--sans);background:linear-gradient(var(--tile),var(--bg) 260px) no-repeat;background-color:var(--bg);-webkit-text-size-adjust:100%}
+a{color:var(--tdeep)}button{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--fb);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}.brand{flex:1;font:20px var(--round);color:var(--tdeep)}
+.pill{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 2px 6px rgba(20,50,80,.1)}
+.xbtn{width:36px;height:36px;border:0;border-radius:50%;background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(20,50,80,.1);cursor:pointer}
+.palette{display:flex;align-items:center;flex-wrap:wrap;margin:0 16px 4px;padding:6px 10px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.dot{width:26px;height:32px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}.dot span{width:16px;height:16px;border-radius:50%}.dot[aria-pressed="true"] span{outline:2px solid var(--tdeep);outline-offset:2px}.fname{flex:1;margin-left:6px;font-size:13px;color:var(--muted)}
+main{flex:1;padding:6px 16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--round);font-weight:400;line-height:1.2}h1{font-size:28px;margin:0}h2{font-size:20px;margin:8px 0 0}h3{font-size:17px;margin:6px 0 0}p{margin:0}ul,ol{margin:0;padding-left:20px}li{margin:3px 0}
+.intro{display:flex;gap:12px;align-items:flex-start}.intro>div:first-child{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.spot{width:64px;height:64px;flex:none;border-radius:18px;background:var(--tile);display:flex;align-items:center;justify-content:center}
+.eyebrow{font-size:12px;font-weight:800;color:var(--tdeep)}.meta{font-size:13px;color:var(--muted)}.label{font-size:12px;font-weight:800;color:var(--muted)}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow)}.pad{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.raised{box-shadow:0 4px 0 color-mix(in srgb,var(--fb) 28%,var(--line)),0 3px 12px rgba(20,50,80,.1)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--tile);border-radius:14px;padding:10px}.stat b{display:block;font:400 21px var(--round);color:var(--tdeep)}.stat span{font-size:11px;font-weight:800;color:var(--muted)}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+.rowbtn{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 14px;border-radius:18px}.press:active{transform:translateY(3px)}
+.rowicon{width:38px;height:38px;flex:none;border-radius:12px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);display:flex;align-items:center;justify-content:center;font:18px var(--round)}
+.rowtext{flex:1;display:flex;flex-direction:column;min-width:0;font-weight:800;font-size:15px}.rowtext small{font-size:12px;color:var(--muted);font-weight:700}
+.chev{font-size:24px;color:var(--muted)}details[open]>summary .chev{transform:rotate(90deg)}
+.rowbody{padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+code{font-family:var(--mono);font-size:.9em;background:var(--code);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+.codebox{background:var(--code);border-radius:12px;min-width:0}.copy{float:right;margin:6px;border:0;border-radius:999px;background:var(--card);font-size:12px;font-weight:800;padding:5px 12px;cursor:pointer}
+pre{margin:0;padding:12px;overflow-x:auto;clear:both}pre code{padding:0;background:none;font-size:13px;overflow-wrap:normal}
+.warmnote{padding:10px 12px;border-radius:12px;background:var(--warm);color:var(--warm-ink);font-size:14px}
+.check{border-top:2px solid var(--sep);padding-top:10px;display:flex;flex-direction:column;gap:8px}.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:11px 14px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;font-weight:700}
+.opt.right{border-color:#7cc242;background:#e4f5d3;color:#203040}.opt.wrong{border-color:#e44a6c;background:#fde6ec;color:#203040}.why{font-size:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:auto;max-width:100%;font-size:14px}th,td{text-align:left;padding:8px 14px 8px 6px;border-bottom:1px solid var(--sep);vertical-align:top}th{font-size:12px;color:var(--muted)}
+.guidefoot{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:8px;text-align:center}
+.dock{position:sticky;bottom:0;z-index:5;display:flex;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 18px rgba(20,50,80,.1);padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+.go{flex:1;min-height:54px;border:0;border-radius:999px;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);font-weight:800;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 18px;text-align:center}
+/* candy color tip v1: first-visit callout under the open palette strip */
+.palhint{position:relative;display:flex;align-items:center;gap:10px;margin:8px 16px 6px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--warm);color:var(--warm-ink);font-size:13px;font-weight:700;line-height:1.35}
+.palhint::before{content:"";position:absolute;top:-5px;left:24px;width:12px;height:12px;background:var(--warm);transform:rotate(45deg);border-radius:2px}
+.palhint>span{flex:1;min-width:0;position:relative}
+.palhint button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(20,50,80,.12);position:relative}
+    /* site-standards v01 (2026-11-30): skip link, breadcrumb, site footer, privacy choices, dock scroll padding */
+    html{scroll-padding-bottom:calc(var(--dockh,96px) + 16px)}
+    .skip{position:absolute;left:12px;top:-80px;z-index:50;padding:10px 16px;border-radius:999px;background:var(--card);color:var(--tdeep);font-weight:800;box-shadow:var(--shadow);text-decoration:none}
+    .skip:focus{position:static;display:inline-block;margin:8px 16px 0}
+    main:focus{outline:none}
+    .top:has(>.crumb){flex-wrap:wrap;row-gap:0}
+    .crumb{flex-basis:100%;margin:-8px 0 -6px}
+    .crumb ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:800;flex-wrap:wrap}
+    .crumb a{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--tdeep);text-decoration:none}
+    .crumb a:hover{text-decoration:underline}
+    .crumb [aria-current]{color:var(--muted)}
+    .crumb .sep{color:var(--muted)}
+    .sitefoot{margin-top:6px;padding:14px 4px 4px;border-top:1px solid var(--line)}
+    .sitefoot h2{margin:0 0 4px;font-family:var(--sans);font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+    .sitefoot ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px}
+    .sitefoot li a,.sitefoot li button{display:flex;align-items:center;min-height:44px;width:100%;padding:0 4px;border:0;background:none;color:var(--tdeep);font:inherit;font-weight:800;font-size:14px;text-align:left;text-decoration:none;cursor:pointer}
+    .sitefoot li a:hover,.sitefoot li button:hover{text-decoration:underline}
+    .sitefoot .wide{grid-column:1/-1}
+    .sitefoot .legal{margin:8px 4px 0;font-size:12px;color:var(--muted)}.sitefoot .legal a{display:inline-flex;align-items:center;min-height:24px}
+    .choices{margin:6px 0 4px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+    .choices h3{margin:0;font-family:var(--round);font-weight:400;font-size:20px}
+    .choices p{margin:0;font-size:14px}
+    .choices .note{color:var(--muted)}
+    .gaswitch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;width:100%;padding:8px 12px;border:0;border-radius:14px;background:var(--tile);color:var(--ink);font:inherit;font-weight:800;text-align:left;cursor:pointer}
+    .gaswitch .knob{width:46px;height:28px;flex:none;border-radius:999px;background:var(--pe);position:relative}
+    .gaswitch .knob::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+    .gaswitch[aria-checked="true"] .knob{background:var(--fb)}
+    .gaswitch[aria-checked="true"] .knob::after{left:21px}
+    @media (max-width:340px){.sitefoot ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:560px) and (max-height:700px){.crumb{margin:-12px 0 -8px}.crumb a{min-height:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}[hidden]{display:none!important}
+:root{--accent:var(--tdeep)}.top{padding-top:calc(14px + env(safe-area-inset-top))}
+td code{white-space:nowrap;overflow-wrap:normal;font-size:12.5px;padding:0;background:none}
+html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fb)"]{fill:#8a8a95}html[data-theme="dark"][data-flavor="black"] .spot [fill="var(--fa)"]{fill:#c4c4cc}
+pre code{white-space:pre}
+/* site-standards tap44 guides v01 (2026-12-01) */ .pill,.top button,.xbtn,.palhint button{min-height:44px}.top button,.xbtn{min-width:44px}.palette .dot{height:44px}.copy{min-height:44px;padding:0 16px}
+/* guide opt code contrast v1 */ .opt.right code,.opt.wrong code{background:rgba(255,255,255,.65);color:#203040}.substep{margin:1.6em 0 .4em;font-size:1.05rem}
+.check:focus{outline:3px solid var(--ring,currentColor);outline-offset:4px}
+.check .review{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-weight:700;color:inherit;text-underline-offset:3px}
+.linkback{font-weight:600;margin:0 0 .6em;padding-left:.7em;border-left:4px solid currentColor;opacity:.85}
+.rowicon.done{background:#e7e7e7;color:#333}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrapup .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.6em 0}
+.wrapup .tile{border-radius:14px;padding:12px;background:rgba(0,0,0,.05);text-align:center}
+.wrapup .tile b{display:block;font-size:1.6rem}
+.wrapup .btns{display:flex;flex-wrap:wrap;gap:10px}
+.wrapup .btns a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid currentColor;color:inherit}
+@media (prefers-reduced-motion:no-preference){.wrapup:not([hidden]){animation:wrapin .3s ease-out}@keyframes wrapin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+</style>
+<style>
+/* explain-first guide shape v1 (2026-12-17) */
+.sect{padding:18px 16px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:72px}
+.sect h2.rowtext{margin:0;display:flex;flex-direction:column;gap:2px;font-size:22px;line-height:1.2}
+.sect h2.rowtext small{font-size:14px;font-weight:600;color:var(--muted)}
+.secthead{display:flex;gap:12px;align-items:flex-start}
+.secthead .rowicon{flex:none}
+.sect .mins{font-size:13px;color:var(--muted);font-weight:700}
+.sect>.readq{position:sticky;top:6px;z-index:2;box-shadow:0 4px 12px rgba(20,50,80,.12)}
+.readq{margin:0;padding:10px 14px;border-left:4px solid var(--fb);border-radius:10px;background:var(--fsoft);color:var(--fdeep)}
+.readq .eyebrow{display:block;margin-bottom:2px}
+.figure,.example{display:flex;flex-direction:column;gap:6px;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--card);min-width:0}
+.figure svg.diagram{max-width:420px;width:100%;height:auto}
+.figcap{margin:0;font-size:14px;color:var(--muted)}
+.sect td.hl,.figure td.hl,.example td.hl{background:var(--fsoft);color:var(--fdeep);font-weight:800;box-shadow:inset 0 0 0 2px var(--fb)}
+.sect tr.hlr td{background:var(--fsoft);color:var(--fdeep);font-weight:700}
+.sect tr.drop td{color:var(--muted);text-decoration:line-through}
+.pair{display:flex;flex-wrap:wrap;gap:10px}.pair>.figure{flex:1 1 220px}
+.nowcan{margin:0;padding:10px 14px;border-radius:12px;background:var(--warm);color:var(--warm-ink)}
+details.more{border:2px solid var(--line);border-radius:12px;background:var(--card)}
+details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:8px 14px;font-weight:800;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"+";display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--fsoft);color:var(--fdeep);flex:none}
+details.more[open]>summary::before{content:"−"}
+details.more>.morebody{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.practice{margin:0;font-weight:700}
+.quick{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.toc{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px}
+</style>
+<style id="guide-desktop">
+/* guide desktop v01 (2026-12-20): header strip + desktop layout for explain-first guides. Phone layout below 1024px is unchanged. Source: tools/guide-desktop/guide-desktop.css */
+.mast{display:flex;flex-direction:column}
+.deskonly{display:none}
+@media (min-width:1024px){
+  .app{max-width:1240px;padding-left:32px;padding-right:32px}
+  .mast{position:relative;z-index:6;flex-direction:row;align-items:center;gap:12px;margin:20px 8px 6px;padding:10px 12px 10px 22px;background:var(--card);border-radius:24px;box-shadow:0 4px 0 color-mix(in srgb,var(--fb) 22%,var(--line)),0 6px 20px rgba(20,50,80,.10)}
+  .mast>.top{display:contents}
+  .mast .crumb{flex:none;margin:0}
+  .mast .crumb li:not(:first-child){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .mast .crumb a{padding:0 12px;border-radius:999px;background:var(--chipbg)}
+  .brand{flex:none;font-size:26px}
+  .mast #pal{display:none}
+  .mast>.palette,.mast>.palette[hidden]{display:flex!important;order:2;flex:none;flex-wrap:nowrap;margin:0 auto 0 12px;padding:0 4px 0 10px;background:var(--chipbg);box-shadow:none}
+  .mast>.palette .fname{flex:none;margin:0 10px 0 6px}
+  .mast>.palette .xbtn{background:var(--card)}
+  .deskonly{display:inline-flex}
+  .hdlink{order:4;flex:none;white-space:nowrap;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;background:var(--chipbg);color:var(--ink);font-size:15px;font-weight:800;text-decoration:none}
+  .mast>.palhint{position:absolute;top:calc(100% + 10px);left:300px;width:420px;margin:0;box-shadow:0 6px 18px rgba(20,50,80,.16)}
+  .mast a:hover,.mast button:hover{filter:brightness(1.04)}
+  .dock{display:none}
+  html{scroll-padding:24px 0 24px}
+  /* two columns: a sticky contents rail on the left, the reading column on the right */
+  main{display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:48px;row-gap:0;padding:18px 8px 40px;align-items:start;font-size:18px}
+  main>*{grid-column:2;margin-bottom:18px;min-width:0}
+  /* hero: a deep color panel across both columns */
+  main>.intro{grid-column:1/-1;grid-row:1;align-items:center;gap:28px;margin-bottom:28px;padding:34px 38px;border-radius:24px;background:var(--tdeep);color:var(--card);box-shadow:0 10px 28px color-mix(in srgb,var(--tdeep) 35%,transparent)}
+  .intro .eyebrow,.intro .meta,.intro .meta a{color:var(--card)}
+  .intro .eyebrow{font-size:14px}
+  .intro .meta{font-size:14px;opacity:.88}
+  .intro h1{font-size:44px;line-height:1.15}
+  .intro .spot{width:112px;height:112px;border-radius:28px;background:var(--card)}
+  .intro .spot svg{width:84px;height:84px}
+  main>p{max-width:68ch;line-height:1.6}
+  /* the contents card is the rail */
+  main>#contents{grid-column:1;grid-row:2/span 200;position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);display:flex;flex-direction:column;margin:0;padding:22px 22px 20px;gap:12px;border-radius:22px;background:var(--tile);box-shadow:none}
+  #contents>.eyebrow{font-size:14px;line-height:1.4}
+  #contents .toc{flex:0 1 auto;min-height:0;overflow:auto;gap:2px;padding:0;list-style:none;counter-reset:toc;font-size:14px;line-height:1.4;color:var(--muted)}
+  #contents .toc li{counter-increment:toc;margin:0;padding:9px 10px 9px 44px;position:relative;border-radius:14px}
+  #contents .toc li::before{content:counter(toc);position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:9px;background:var(--card);color:var(--tdeep);font:15px/26px var(--round);text-align:center}
+  #contents .toc .tocsep{display:none}
+  #contents .toc .tocd{display:block}
+  #contents .toc a{display:block;font-size:16px;font-weight:800;color:var(--ink);text-decoration:none}
+  #contents .toc a:hover{color:var(--tdeep);text-decoration:underline}
+  #contents .toc li.on{background:var(--card)}
+  #contents .toc li.on::before{background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink)}
+  #contents .toc li.on a{color:var(--tdeep)}
+  #contents .railgo{display:flex;flex:none;min-height:52px;margin-top:4px;font-size:16px}
+  /* reading column */
+  .card.pad{padding:24px 30px;gap:12px}
+  .sect{padding:30px 36px 32px;gap:16px;scroll-margin-top:24px}
+  .sect h2.rowtext{font-size:30px}
+  .sect h2.rowtext small{font-size:16px}
+  .secthead{gap:16px;align-items:center}
+  .secthead .rowicon{width:52px;height:52px;border-radius:16px;font-size:24px}
+  .sect .mins{font-size:14px}
+  .readq{padding:14px 20px;font-size:18px}
+  .sect>.readq{top:16px}
+  .figure,.example{padding:16px 18px}
+  .figcap,.why,.warmnote{font-size:16px}
+  .figure svg.diagram{max-width:520px}
+  table{font-size:15.5px}th{font-size:13px}
+  td code{font-size:14px}
+  pre{padding:16px 18px}pre code{font-size:15px;line-height:1.55}
+  .copy{font-size:13px}
+  .opt{padding:14px 18px;font-size:17px}
+  .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .opt{display:flex;align-items:center}
+  .check{padding-top:14px;gap:10px}
+  .check .eyebrow{font-size:13px}
+  details.more>summary{font-size:17px;padding:10px 18px}
+  details.more>.morebody{padding:0 18px 18px}
+  .rowbtn{min-height:68px;padding:12px 20px}
+  .rowtext{font-size:17px}.rowtext small{font-size:14px}
+  .rowbody{padding:4px 22px 22px}
+  .rowbody ul{columns:2;column-gap:32px}
+  .wrapup{padding:28px 32px}
+  .guidefoot{font-size:14px}
+  .sitefoot{padding:18px 4px 4px}
+  .sitefoot ul{display:flex;flex-wrap:wrap;gap:0 18px}
+  .sitefoot li a,.sitefoot li button{width:auto}
+  .sitefoot .choices{max-width:640px}
+}
+@media (min-width:1024px) and (max-height:860px){
+  #contents .toc .tocd{display:none}
+  #contents .toc li{padding-top:7px;padding-bottom:7px}
+  #contents .toc li::before{top:6px}
+}
+@media (min-width:1024px) and (max-width:1199px){
+  .mast>.palette .fname{display:none}
+  .mast>.palette .xbtn{margin-left:4px}
+  main{grid-template-columns:270px minmax(0,1fr);column-gap:32px}
+  main>.intro{padding:28px 30px}
+  .intro h1{font-size:38px}
+  .sect{padding:26px 28px 28px}
+  .opts{grid-template-columns:1fr}
+  .rowbody ul{columns:1}
+}
+/* soft-modern:start */
+/* soft modern v02 (2026-12-21; v01 2026-12-20): the homepage look for Skill by Skill pages. Figtree type, flat borders instead of hard shadows, no gloss, plain page background, soft gradient tiles, deep flavor buttons, small press sparkle. Layout unchanged. Applied by tools/soft-modern/apply.py. */
+html:root{--round:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--grad:linear-gradient(145deg,var(--fsoft),color-mix(in srgb,var(--fa) 32%,var(--card)))}
+html:not([data-flavor="matrix"]){--bg:#ffffff;--card:#ffffff;--line:#e3e7ec;--sep:#eef1f4;--chipbg:#f2f4f6;--field:#f4f5f7;--shadow:none}
+html[data-theme="dark"]:not([data-flavor="matrix"]){--bg:#111319;--card:#1a1d26;--line:#2c303c;--sep:#242833;--chipbg:#242833;--field:#1e212b}
+html[data-theme="dark"]{--grad:linear-gradient(145deg,color-mix(in srgb,var(--fb) 28%,var(--card)),color-mix(in srgb,var(--fb) 12%,var(--card)))}
+html[data-flavor="matrix"]{--grad:linear-gradient(145deg,#0b2414,#07140b)}
+html body{background:var(--bg)}
+html .gloss::before{display:none}
+html .raised,html .raised:active{box-shadow:none}
+html .press{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease}
+html .press:active{transform:translateY(1px)}
+html .card{border-radius:24px;border:1px solid var(--line);box-shadow:none}
+html .pill,html .xbtn,html .palette{box-shadow:none;border:1px solid var(--line)}
+html .dot span{width:18px;height:18px;box-shadow:none}
+html .dot span::after{display:none}
+html .dock{box-shadow:0 -1px 0 var(--line),0 -8px 24px rgba(20,40,60,.05)}
+html h1,html .brand{font-weight:800;letter-spacing:-.025em}
+html h2,html h3{letter-spacing:-.015em}
+html .go,html .arrow{background:linear-gradient(135deg,color-mix(in srgb,var(--tdeep) 78%,var(--fb)),var(--tdeep));color:var(--card);box-shadow:none;font-weight:700}
+html .chip{background:var(--tile);color:var(--tdeep);font-weight:700}
+html .rowicon{background:var(--grad);color:var(--fc);border-radius:14px}
+html[data-theme="dark"] .rowicon,html[data-flavor="matrix"] .rowicon{color:var(--fa)}
+html .sitefoot h2{letter-spacing:0;text-transform:none}
+@media (hover:hover){html a.card.press:hover,html .rowbtn:hover{transform:translateY(-2px)}}
+/* color picker closed until the palette button is tapped; no first-visit tip */
+html #palette[hidden],html #colors[hidden],html #palhint,html .palhint{display:none!important}
+/* desktop: same closed picker with its palette button, flat top bar */
+@media (min-width:1024px){
+  html .mast #pal,html .mast #pb{display:flex;order:2;flex:none;margin:0 auto 0 12px}
+  html .mast:has(>.palette:not([hidden])) #pal,html .mast:has(>.palette:not([hidden])) #pb{margin-right:0}
+  html .mast>.palette{margin-left:8px}
+  html .mast{box-shadow:none;border:1px solid var(--line)}
+}
+/* press sparkle (off with reduced motion) */
+.burst{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:60}
+.burst i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--fb);animation:burst .55s cubic-bezier(.2,.7,.3,1) forwards}
+.burst i.px{left:-2.5px;top:-2.5px;width:5px;height:5px;border-radius:1px;background:var(--fa)}
+@keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+/* 3D art and motion (v02, 2026-12-21): Fluent Emoji 3D art (Microsoft, MIT) in assets/art, bold type, scroll reveal, floating art, card tilt. All motion off under reduced motion. */
+.art3d{display:block;filter:drop-shadow(0 6px 8px rgba(20,40,70,.16));transition:transform .3s cubic-bezier(.2,.8,.3,1.2)}
+html .rowicon:has(.art3d),html .spot:has(.art3d),html .gicon:has(.art3d),html .topic-ico:has(.art3d){background:var(--grad)}
+html .rowicon .art3d{width:34px;height:34px}
+html .spot .art3d{width:80%;height:auto}
+html .skill-item .rowicon:has(.art3d){width:60px;height:60px;border-radius:18px}
+html .skill-item .rowicon .art3d{width:46px;height:46px}
+html .rowicon:has(.art3d){width:48px;height:48px;border-radius:15px}
+@media (hover:hover){html a:hover .art3d,html button:hover .art3d,html summary:hover .art3d{transform:translateY(-3px) rotate(-4deg) scale(1.08)}}
+.artstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;height:auto}
+.artstrip span{aspect-ratio:1/.9;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--grad)}
+.artstrip .art3d{width:58%;height:auto}
+.artstrip span:nth-child(1) .art3d{animation:bob 5s ease-in-out infinite}
+.artstrip span:nth-child(2) .art3d{animation:bob 5s ease-in-out -1.6s infinite}
+.artstrip span:nth-child(3) .art3d{animation:bob 5s ease-in-out -3.2s infinite}
+.heroart{animation:bob 6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+html h1{font-weight:800;letter-spacing:-.035em;line-height:1.05}
+html .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.3,1)}
+html .rv.in{opacity:1;transform:none}
+@media (min-width:1024px){html .card.press,html a.card{transform-style:preserve-3d}}
+@media (prefers-reduced-motion:reduce){html .rv{opacity:1;transform:none}.art3d,.artstrip .art3d,.heroart{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+/* soft-modern:end */
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a><div class="app">
+<header class="mast"><div class="top"><div data-site-crumb></div><span class="brand">Skill by Skill</span><button class="xbtn" id="pal" aria-label="Colors" aria-expanded="false" aria-controls="palette"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.200 0 1.800-.8 1.800-1.700 0-1.200-1-1.600-1-2.600 0-1 .800-1.700 1.900-1.700H17a4 4 0 0 0 4-4C21 6.600 17 3 12 3z"/><circle cx="7.500" cy="11" r="1.200"/><circle cx="10.500" cy="7" r="1.200"/><circle cx="15" cy="7.500" r="1.200"/></svg></button><a class="hdlink deskonly" href="../../sql/">SQL Kit</a></div>
+<div class="palette" id="palette" role="group" aria-label="Colors and light mode" hidden></div>
+</header>
+<main id="main" tabindex="-1">
+<div class="intro"><div><span class="eyebrow">Guide · Your first database · Part 2 of 2</span><h1>DuckDB, PostgreSQL and Data Worth Practicing On</h1><p class="meta">Content design by <a href="../../about.html" rel="author">Michael Nocito</a> &middot; Drafted with Claude (AI) · Updated <time datetime="2026-12-21">December 21, 2026</time></p></div><span class="spot" aria-hidden="true"><img class="art3d heroart" src="../../assets/art/toolbox_3d_v01.webp" alt="" width="72" height="72" decoding="async"></span></div>
+<p>This guide covers the next places to practice SQL: DuckDB for CSV files and folders of them, PostgreSQL for when a job or a team needs a server, and where to find datasets worth practicing on. <a href="../set-up-a-sql-database/">Part 1</a> covers browser tools, SQLite with DB Browser, loading a CSV and the Chinook sample database.</p>
+<p>Every route still ends with one habit: check that the data you loaded is the data you meant to load, with each column stored the way you meant.</p>
+<p><b>Just need the short version?</b> <a href="#quick-answer">The quick answer</a> picks your route in one table. <b>Want the whole setup?</b> The <a href="#contents">4 sections</a> below walk through it, about 3 minutes each, plus install time.</p>
+<div class="card pad partnav"><span class="eyebrow">Part 2 of 2</span><p>This guide follows part 1: <a href="../set-up-a-sql-database/">How to Set Up a SQL Practice Database</a>.</p></div>
+<div class="card pad" id="quick-answer"><span class="eyebrow">Quick answer</span><div class="scroll"><table><tr><th>Your situation</th><th>Start with</th></tr><tr><td>Questions across large CSV files</td><td>DuckDB, <a href="#install-duckdb">section 1</a></td></tr><tr><td>A job, a test or a team names PostgreSQL</td><td>PostgreSQL, <a href="#install-postgresql">section 3</a></td></tr></table></div><p><b>The check, on every route:</b> <code>SELECT COUNT(*) FROM your_table;</code> must match the rows you expected before you trust any answer.</p></div>
+<div class="card pad" id="contents"><span class="eyebrow">What the 4 sections cover · about 15 minutes, plus installs</span><ol class="toc"><li><a href="#install-duckdb">Query a CSV with DuckDB</a>: no import, but check the types</li><li><a href="#query-a-folder">Many files, pandas, and saving your work</a>: DuckDB beyond one file</li><li><a href="#install-postgresql">Install PostgreSQL and connect</a>: when a job or a team needs a server</li><li><a href="#find-datasets">Find data worth practicing on</a>: and keep it safe</li></ol><button class="go railgo deskonly" type="button">Start section 1</button></div>
+<p class="readq"><span class="eyebrow">Keep this question in mind as you read</span><b>How many rows did I expect, how many arrived, and is every value stored the way I meant?</b></p>
+<details class="more" id="practice-data"><summary>The practice files: weather, invoices and sales</summary><div class="morebody"><p>Three small files, used in this guide and in part 1. Save them in one folder.</p><div class="scroll"><table><tr><th>File</th><th>What it holds</th><th>Used in</th></tr><tr><td><a href="../set-up-a-sql-database/seattle-weather.csv">seattle-weather.csv</a></td><td>1,461 days of Seattle weather, 2012 to 2015, 6 columns, 48 KB</td><td>Part 1, sections 3 and 4</td></tr><tr><td><a href="../set-up-a-sql-database/invoices.csv">invoices.csv</a></td><td>412 invoices from the Chinook sample database: InvoiceId, Country, InvoiceDate, Total</td><td>Sections 1 and 2</td></tr><tr><td><a href="../set-up-a-sql-database/sales.csv">sales.csv</a></td><td>Five made-up sales rows, with one N/A on purpose</td><td>Section 3</td></tr></table></div><p class="figcap">Weather: NOAA data, as packaged by <a href="https://github.com/vega/vega-datasets">vega-datasets</a>; the weather column was derived for teaching. Chinook is by Luis Rocha (<a href="../set-up-a-sql-database/chinook-license.txt">license</a>).</p></div></details>
+<section class="card raised sect" id="install-duckdb" aria-labelledby="install-duckdb-h"><div class="secthead"><span class="rowicon" aria-hidden="true">1</span><h2 class="rowtext" id="install-duckdb-h"><span>Query a CSV with DuckDB</span><small>No import, but check the types</small></h2></div><p class="linkback">DuckDB queries a CSV without importing it.</p><p class="readq"><span class="eyebrow">Read with this question</span><b>A code column fails far down a file with a conversion error. What is a direct fix?</b></p><p>DuckDB is a free database that runs inside your Python program, built for summaries over large files. Put a CSV file name in quotes where a table name goes and it reads the file directly: no server, no import. In a terminal (on a Mac the command may be <code>python3</code>):</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>python -m pip install duckdb</code></pre></div><p>Save the next example as <code>practice.py</code> in the folder that holds <a href="../set-up-a-sql-database/invoices.csv">invoices.csv</a>, then run <code>python practice.py</code>. Tested with DuckDB 2.0.1 and Python 3.13.</p><h3 class="substep" id="query-a-csv">Query a CSV</h3><div class="example"><span class="eyebrow">Example, with its result</span><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>import duckdb
+
+duckdb.sql("""
+    SELECT Country,
+           COUNT(*) AS invoices,
+           ROUND(SUM(Total), 2) AS revenue
+    FROM 'invoices.csv'
+    GROUP BY Country
+    ORDER BY revenue DESC
+    LIMIT 5
+""").show()</code></pre></div><div class="scroll"><table><tr><th>Country</th><th>invoices</th><th>revenue</th></tr><tr><td>USA</td><td>91</td><td>523.06</td></tr><tr><td>Canada</td><td>56</td><td>303.96</td></tr><tr><td>France</td><td>35</td><td>195.1</td></tr><tr><td>Brazil</td><td>35</td><td>190.1</td></tr><tr><td>Germany</td><td>28</td><td>156.48</td></tr></table></div><p class="figcap">No <code>CREATE TABLE</code>, and no database file. "No files found that match the pattern" means DuckDB looked in the folder you ran Python from, which may not be the script's folder.</p></div><h3 class="substep" id="check-types">Check the column types</h3><p><code>duckdb.sql("DESCRIBE SELECT * FROM 'invoices.csv'").show()</code> lists each column's type: <code>BIGINT</code> (whole number), <code>VARCHAR</code> (text), <code>TIMESTAMP</code> (date and time), <code>DOUBLE</code> (decimal). Types are guessed from a sample, 20,480 rows by default, and a later value that doesn't fit stops the query: 30,000 numeric codes followed by one A7 failed with <code>Conversion Error: CSV Error on Line: 30002</code>. Name the type and it works:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>duckdb.sql("""
+    SELECT COUNT(*) AS row_count, MAX(code) AS max_code
+    FROM read_csv('late.csv', types = {'code': 'VARCHAR'})
+""").show()</code></pre></div><h3 class="substep" id="fix-text-numbers">Fix numbers stored as text</h3><p>One comma or N/A can make a whole column text, and <code>SUM</code> then fails. <code>REPLACE</code> removes the thousands comma; <code>TRY_CAST</code> returns NULL where plain <code>CAST</code> stops with an error:</p><div class="example"><span class="eyebrow">Example, with its result</span><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>duckdb.sql("""
+    SELECT order_id, amount,
+           TRY_CAST(REPLACE(amount, ',', '') AS DOUBLE) AS amount_num
+    FROM 'messy.csv'
+""").show()</code></pre></div><div class="scroll"><table><tr><th>order_id</th><th>amount</th><th>amount_num</th></tr><tr><td>00041</td><td>125.50</td><td>125.5</td></tr><tr><td>00042</td><td>1,240.00</td><td>1240.0</td></tr><tr><td>00043</td><td>N/A</td><td>NULL</td></tr></table></div><p class="figcap">The IDs kept their leading zeros. Look at every row that became NULL before you trust a total, and don't use this comma rule on files that write decimals with a comma.</p></div><div class="check" tabindex="-1"><span class="eyebrow">Back to the question · check 1 of 2</span><p><b>A code column fails far down a file with a conversion error. What is a direct fix?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Set that column's type to text</button><button type="button" class="opt" data-ok="0">Delete the rows after the error</button><button type="button" class="opt" data-ok="0">Add LIMIT to every query you run</button></div><p class="why" role="status" hidden data-why="types = {&#x27;code&#x27;: &#x27;VARCHAR&#x27;} keeps every code as written."></p><a class="review" href="#check-types">Not sure? Read “Check the column types” again</a></div><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check 2 of 2</span><p><b>What does TRY_CAST return for a value it cannot convert?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">NULL</button><button type="button" class="opt" data-ok="0">Zero</button><button type="button" class="opt" data-ok="0">The original text</button></div><p class="why" role="status" hidden data-why="The query keeps running, so count the NULLs."></p><a class="review" href="#fix-text-numbers">Not sure? Read “Fix numbers stored as text” again</a></div><p class="nowcan"><b>You can now</b> query a CSV in place, read its types and convert messy numbers safely.</p><p class="practice">Practice it: <a href="../../drill/">SQL Drill</a></p></section>
+<section class="card raised sect" id="query-a-folder" aria-labelledby="query-a-folder-h"><div class="secthead"><span class="rowicon" aria-hidden="true">2</span><h2 class="rowtext" id="query-a-folder-h"><span>Many files, pandas, and saving your work</span><small>DuckDB beyond one file</small></h2></div><p class="linkback">The same idea scales to a folder of files.</p><p class="readq"><span class="eyebrow">Read with this question</span><b>Monthly files may gain new columns over time. Which setting keeps them all?</b></p><p>Monthly exports often arrive one file per month. An asterisk reads every matching file as one table; three files of 7, 5 and 7 invoices returned 19 rows:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>duckdb.sql("SELECT COUNT(*) AS rows_across_files FROM 'months/*.csv'").show()</code></pre></div><p>If the files' columns differ, the plain pattern takes its columns from the first file: in a DuckDB 2.0.1 test, a second file's extra <code>channel</code> column was dropped without a message, and a later file missing a column stopped the query. <code>union_by_name = true</code> matches columns by name and fills gaps with NULL:</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>duckdb.sql("""
+    SELECT * FROM read_csv('shapes/*.csv', union_by_name = true)
+""").show()</code></pre></div><p>A renamed column shows up as two half-empty columns, so check the column list.</p><h3 class="substep" id="use-with-pandas">Results in, DataFrames out</h3><p>After <code>python -m pip install pandas</code>, <code>.df()</code> turns any result into a pandas DataFrame, and DuckDB can query a DataFrame by its variable name: <code>duckdb.sql("SELECT * FROM df WHERE n &gt; 40")</code>. Filter, join and group in SQL, then chart the smaller result in Python.</p><h3 class="substep" id="save-your-work">Save your work</h3><div class="example"><span class="eyebrow">Example, with its result</span><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>import duckdb
+
+duckdb.sql("""
+    COPY (SELECT Country, ROUND(SUM(Total), 2) AS revenue
+          FROM 'invoices.csv'
+          GROUP BY Country
+          ORDER BY revenue DESC)
+    TO 'revenue_by_country.csv' (HEADER)
+""")
+
+con = duckdb.connect("shop.duckdb")
+con.sql("CREATE OR REPLACE TABLE invoices AS SELECT * FROM 'invoices.csv'")
+con.sql("SELECT COUNT(*) AS saved_rows FROM invoices").show()
+con.close()</code></pre></div><div class="scroll"><table><tr><th>saved_rows</th></tr><tr><td>412</td></tr></table></div><p class="figcap"><code>COPY ... TO</code> writes a result file. <code>duckdb.connect("shop.duckdb")</code> opens a database file that keeps tables between runs. The saved table is a copy, so it does not change when the CSV changes.</p></div><div class="check" tabindex="-1"><span class="eyebrow">Back to the question · check 1 of 2</span><p><b>Monthly files may gain new columns over time. Which setting keeps them all?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">union_by_name = true</button><button type="button" class="opt" data-ok="0">A LIMIT clause on the query</button><button type="button" class="opt" data-ok="0">ORDER BY on the file name</button></div><p class="why" role="status" hidden data-why="It builds the column list from the names in all the files."></p><a class="review" href="#query-a-folder">Not sure? Read “Many files, pandas, and saving your work” again</a></div><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check 2 of 2</span><p><b>The CSV changes after you saved it as a DuckDB table. What does the table hold?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">The older copy</button><button type="button" class="opt" data-ok="0">The newest rows</button><button type="button" class="opt" data-ok="0">Both versions</button></div><p class="why" role="status" hidden data-why="A saved table is a copy. Query the file itself, or load it again."></p><a class="review" href="#save-your-work">Not sure? Read “Save your work” again</a></div><p class="nowcan"><b>You can now</b> query a folder of files, pass results to pandas and keep what you made.</p><details class="more" id="common-errors"><summary>More on this: Fix common DuckDB errors</summary><div class="morebody"><div class="scroll"><table><tr><th>Problem</th><th>What to try</th></tr><tr><td>No files found</td><td>Check the folder you ran Python in, or use a full path</td></tr><tr><td>Conversion Error on a CSV line</td><td>Set the type with <code>types</code>, or <code>nullstr</code> for text such as N/A</td></tr><tr><td>SUM rejects VARCHAR</td><td>Find the text values, then use <code>TRY_CAST</code></td></tr><tr><td>.df() reports a missing module</td><td>Install pandas in the same Python</td></tr><tr><td>Garbled table borders on Windows</td><td>Set <code>PYTHONIOENCODING</code> to utf-8 in the terminal</td></tr></table></div><p>DuckDB or SQLite? DuckDB stores and processes data by column, which suits summaries over many rows. SQLite suits an app making many small writes, and it comes with Python. Follow an SQL lesson with the one it uses.</p></div></details><p class="practice">Practice it: <a href="../../drill/">SQL Drill</a></p></section>
+<section class="card raised sect" id="install-postgresql" aria-labelledby="install-postgresql-h"><div class="secthead"><span class="rowicon" aria-hidden="true">3</span><h2 class="rowtext" id="install-postgresql-h"><span>Install PostgreSQL and connect</span><small>When a job or a team needs a server</small></h2></div><p class="linkback">A server is a program you connect to, not a file.</p><p class="readq"><span class="eyebrow">Read with this question</span><b>In localhost:5432, what is 5432?</b></p><p>The big change from SQLite: you connect to a running program instead of opening a file. Start at <a href="https://www.postgresql.org/download/">postgresql.org/download</a>. PostgreSQL 19 came out on November 19, 2026, but in December 2026 the Windows installer still ended at 18; nothing here needs 19, so take the newest version offered.</p><p>On Windows, the EDB installer includes the server, <b>pgAdmin</b> (a graphical query tool) and the <b>command line tools</b> such as <code>psql</code>; skip Stack Builder. Set a password for the <code>postgres</code> user (save it in a password manager) and keep the default port, 5432. On a Mac, use the EDB installer, Postgres.app or Homebrew, and follow the notes for the one you pick, since user names can differ.</p><h3 class="substep" id="connection-facts">The connection facts</h3><div class="scroll"><table><tr><th>Fact</th><th>Meaning</th><th>Local install</th></tr><tr><td>Host</td><td>Which computer</td><td>localhost</td></tr><tr><td>Port</td><td>Which numbered entry on it</td><td>5432</td></tr><tr><td>Database</td><td>Which database on the server</td><td>postgres at first</td></tr><tr><td>User</td><td>Who you are</td><td>postgres</td></tr></table></div><h3 class="substep" id="own-database">Make your own database</h3><p>Open a terminal in the folder that holds <a href="../set-up-a-sql-database/sales.csv">sales.csv</a> and connect (on Windows you can also open SQL Shell (psql) from the Start menu). Type your password when asked; nothing shows while you type.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>psql -h localhost -p 5432 -U postgres -d postgres</code></pre></div><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>CREATE DATABASE analytics;
+\c analytics</code></pre></div><p><code>\c</code> switches database, keeping practice work apart from the default one. New tables go in a schema, a named group of tables, <code>public</code> unless you say otherwise. Backslash commands work in psql, not in pgAdmin's Query Tool.</p><h3 class="substep" id="load-csv">Load a CSV</h3><p><code>\copy</code> loads into a table that already exists, so create it first. <code>order_id</code> is text so its leading zeros stay.</p><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>CREATE TABLE sales (
+    order_id   TEXT PRIMARY KEY,
+    order_date DATE,
+    region     TEXT,
+    amount     NUMERIC(10,2)
+);
+\copy sales FROM 'sales.csv' WITH (FORMAT csv, HEADER true)</code></pre></div><p>That load fails on purpose: <code>invalid input syntax for type numeric: "N/A"</code>, at line 6, and in our test none of the good rows were kept. Add <code>NULL 'N/A'</code> inside the brackets so PostgreSQL reads N/A as no value, and run it again:</p><div class="example"><span class="eyebrow">Example, with its result</span><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>\copy sales FROM 'sales.csv' WITH (FORMAT csv, HEADER true, NULL 'N/A')
+
+SELECT region, COUNT(*) AS orders, SUM(amount) AS revenue
+FROM sales
+GROUP BY region
+ORDER BY region;</code></pre></div><div class="scroll"><table><tr><th>region</th><th>orders</th><th>revenue</th></tr><tr><td>East</td><td>2</td><td>167.75</td></tr><tr><td>North</td><td>1</td><td>310.00</td></tr><tr><td>West</td><td>2</td><td>80.00</td></tr></table></div><p class="figcap">West has 2 orders but only one amount: <code>SUM</code> skips the NULL. <code>\copy</code> reads a file on your computer; <code>COPY</code> with a file name reads from the server's computer.</p></div><h3 class="substep" id="connect-python">Connect from Python, with no password in the file</h3><div class="codebox"><button class="copy" type="button">Copy</button><pre><code># python -m pip install sqlalchemy "psycopg[binary]" pandas
+import os
+from getpass import getpass
+import pandas as pd
+from sqlalchemy import URL, create_engine
+
+url = URL.create("postgresql+psycopg", username="postgres",
+                 password=os.environ.get("PGPASSWORD") or getpass(),
+                 host="localhost", port=5432, database="analytics")
+engine = create_engine(url)
+print(pd.read_sql("SELECT COUNT(*) AS row_count, SUM(amount) AS revenue FROM sales", engine))
+engine.dispose()</code></pre></div><p>It prints 5 rows and 557.75. <code>getpass</code> asks for the password when the script runs, so it never sits in a file you share or commit.</p><div class="check" tabindex="-1"><span class="eyebrow">Back to the question · check 1 of 2</span><p><b>In localhost:5432, what is 5432?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">The port</button><button type="button" class="opt" data-ok="0">The password</button><button type="button" class="opt" data-ok="0">The database</button></div><p class="why" role="status" hidden data-why="localhost is the host. The number after the colon is the port."></p><a class="review" href="#connection-facts">Not sure? Read “The connection facts” again</a></div><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check 2 of 2</span><p><b>One row has a bad number. What did that first load do?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">Loaded no rows at all</button><button type="button" class="opt" data-ok="0">Loaded the good rows only</button><button type="button" class="opt" data-ok="0">Stored the bad value as text</button></div><p class="why" role="status" hidden data-why="Fix the value or the options, then load again."></p><a class="review" href="#load-csv">Not sure? Read “Load a CSV” again</a></div><p class="nowcan"><b>You can now</b> install PostgreSQL, make a database, load a CSV and query it from Python.</p><details class="more" id="connection-errors"><summary>More on this: Fix connection errors</summary><div class="morebody"><div class="scroll"><table><tr><th>Message</th><th>What to check</th></tr><tr><td>Connection refused</td><td>Is the server running? Is the port right? On Windows, look in Services for postgresql</td></tr><tr><td>password authentication failed</td><td>The user name and password</td></tr><tr><td>database "…" does not exist</td><td>The spelling, or create it first</td></tr><tr><td>relation "…" does not exist</td><td>Are you in the right database? Does the name need quotes?</td></tr><tr><td>psql is not recognized</td><td>Add the PostgreSQL bin folder to PATH, or use SQL Shell</td></tr><tr><td>Port 5432 already in use</td><td>Another server, often an older PostgreSQL. Stop it, or pick another port and use that number</td></tr></table></div><p>PostgreSQL turns unquoted names into lower case, so a table created as "Sales" must be written with quotes afterwards. Lower-case names without quotes avoid this.</p></div></details><details class="more" id="forgot-password"><summary>More on this: Reset a forgotten password</summary><div class="morebody"><p>This is for a server on your own computer; on a shared server, ask its administrator. Save a backup of <code>pg_hba.conf</code> in the data folder, change the last word of the two local host lines (127.0.0.1/32 and ::1/128) to <code>trust</code>, and restart the PostgreSQL service. Connect with <code>psql -h localhost -U postgres</code>, run <code>\password postgres</code>, then put the backup file back and restart again right away: while trust is set, anyone on that computer can connect as any user without a password.</p></div></details><p class="practice">Practice it: <a href="../../sql/">SQL Kit</a></p></section>
+<section class="card raised sect" id="find-datasets" aria-labelledby="find-datasets-h"><div class="secthead"><span class="rowicon" aria-hidden="true">4</span><h2 class="rowtext" id="find-datasets-h"><span>Find data worth practicing on</span><small>And keep it safe</small></h2></div><p class="linkback">The last piece is data worth asking about.</p><p class="readq"><span class="eyebrow">Read with this question</span><b>Which three column types let a dataset carry a question?</b></p><p>A dataset can carry a question when it has a <b>date</b>, to ask whether anything changed; a <b>category</b>, such as a region or product, to group and compare; and a <b>number</b> worth adding up, such as a price or a count (an ID made of digits doesn't count). With thousands of rows and a second table to join, it is worth a week.</p><div class="scroll"><table><tr><th>Source</th><th>Best for</th></tr><tr><td><a href="https://data.gov/">data.gov</a></td><td>US government data: messy, real and uncleaned, the closest thing to a work file</td></tr><tr><td><a href="https://www.kaggle.com/datasets">Kaggle Datasets</a></td><td>Finding a named subject fast. Free account needed to download</td></tr><tr><td><a href="https://ourworldindata.org/">Our World in Data</a></td><td>Long time series; every chart offers its data as CSV</td></tr><tr><td><a href="https://data.worldbank.org/">World Bank Open Data</a></td><td>Country indicators, good for joins on country codes</td></tr><tr><td><a href="https://datasetsearch.research.google.com/">Google Dataset Search</a></td><td>When you know the subject but not the source</td></tr><tr><td><a href="https://archive.ics.uci.edu/">UCI repository</a></td><td>Classic teaching files, small and already tidy</td></tr></table></div><p>On a government portal, find the data dictionary (codebook) before you download. On Kaggle anyone can upload, so read the source and license; a file with no source is fine for practicing technique, not for drawing conclusions. Teaching files such as Titanic and iris suit ten minutes on a function, not a project.</p><h3 class="substep" id="five-minute-screen">The five-minute screen</h3><ol><li>Read the column names. Is there a date, a category and a number?</li><li>Count the rows. Under a thousand, most groups are too small to compare.</li><li>Find the data dictionary, or say honestly what each column means.</li><li>Sort each key column and look at both ends for placeholders, negatives and dates in 1900.</li><li>Count the blanks in key columns: a category a third empty drops a third of your rows from every grouped result.</li><li>Write the question you'd answer, in one sentence. If you can't, you don't have a project yet.</li></ol><h3 class="substep" id="database-setup-for-analysts">Your first project, and keeping the data safe</h3><p>SQLite also works straight from Python with no install, because the <code>sqlite3</code> module comes with it. Call <code>commit()</code> after inserting rows: with the default settings, closing without it loses the insert.</p><div class="example"><span class="eyebrow">Example, with its result</span><div class="codebox"><button class="copy" type="button">Copy</button><pre><code>import sqlite3
+
+con = sqlite3.connect("practice.db")
+con.execute("CREATE TABLE IF NOT EXISTS orders (order_id INTEGER, region TEXT, amount INTEGER)")
+con.execute("INSERT INTO orders VALUES (101, 'North', 120)")
+con.commit()
+print(con.execute("SELECT COUNT(*), SUM(amount) FROM orders").fetchall())
+con.close()</code></pre></div><div class="scroll"><table><tr><th>It prints</th></tr><tr><td>[(1, 120)]</td></tr></table></div><p class="figcap">Run it twice and the count becomes 2: the table stays, and each run adds a row.</p></div><ul><li>Keep raw files in the project folder and never edit them; clean in a copy.</li><li>Count the rows against the source, then check the types: numbers stored as text sort 100 before 20.</li><li>Save your queries in a file with comments, so you can rerun them.</li><li>Back up a SQLite file by copying it after every program using it is closed, and don't open it from a synced folder on two computers.</li><li>A free hosted database such as Supabase or Neon lets others reach your data, within limits that change (Supabase pauses free projects after a week of low activity). Don't upload confidential data.</li></ul><div class="check" tabindex="-1"><span class="eyebrow">Back to the question · check 1 of 2</span><p><b>Which three column types let a dataset carry a question?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">A date, a category and a number</button><button type="button" class="opt" data-ok="0">An ID, a name and a free-text note</button><button type="button" class="opt" data-ok="0">Three number columns side by side</button></div><p class="why" role="status" hidden data-why="Without a date you can&#x27;t ask whether anything changed, and without a category there is nothing to compare."></p><a class="review" href="#find-datasets">Not sure? Read “Find data worth practicing on” again</a></div><div class="check" tabindex="-1"><span class="eyebrow">Knowledge check 2 of 2</span><p><b>Your Python script inserts a row, then closes without commit(). What is in the table?</b></p><div class="opts"><button type="button" class="opt" data-ok="1">The row is not saved</button><button type="button" class="opt" data-ok="0">The row is saved anyway</button><button type="button" class="opt" data-ok="0">The table is deleted</button></div><p class="why" role="status" hidden data-why="With the default settings, an insert waits for commit(). Closing without it throws the change away."></p><a class="review" href="#database-setup-for-analysts">Not sure? Read “Your first project, and keeping the data safe” again</a></div><p class="nowcan"><b>You can now</b> pick a dataset that can carry a question, screen it and keep your work safe.</p><details class="more"><summary>More on this: Data that fights back</summary><div class="morebody"><p>A government spreadsheet often starts the real table on row 8: skip those rows on import instead of deleting them by hand. A 200 MB zip can be gigabytes on disk. A category renamed partway through a series becomes two groups, so list the distinct values before you group. Check the license before your project goes public.</p></div></details><p class="practice">Practice it: <a href="../../sql/">SQL Kit</a></p></section>
+<div class="card pad partnav"><span class="eyebrow">Missed part 1?</span><p><a href="../set-up-a-sql-database/">How to Set Up a SQL Practice Database</a> covers DuckDB for CSV files and folders, PostgreSQL, and finding datasets worth practicing on.</p></div>
+<div class="card pad" id="next-report"><span class="eyebrow">Before you trust any new table</span><ol><li>Write down how many rows you expect.</li><li>Run <code>SELECT COUNT(*)</code> and compare.</li><li>Check the first and last dates, and count the blanks in key columns.</li><li>Look for numbers stored as text with <code>typeof()</code> or <code>DESCRIBE</code>.</li></ol></div>
+<details class="card raised" id="cheat-sheet"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">✓</span><span class="rowtext"><span>Cheat sheet</span><small>Every route in one table</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><div class="scroll"><table><tr><th>Task</th><th>Do this</th></tr><tr><td>Query a CSV in DuckDB</td><td><code>FROM 'data.csv'</code></td></tr><tr><td>Set a type</td><td><code>read_csv('f.csv', types = {'code': 'VARCHAR'})</code></td></tr><tr><td>Safe convert</td><td><code>TRY_CAST(x AS DOUBLE)</code></td></tr><tr><td>Folder of files</td><td><code>read_csv('m/*.csv', union_by_name = true)</code></td></tr><tr><td>Connect to PostgreSQL</td><td><code>psql -h localhost -U postgres</code></td></tr><tr><td>Load a CSV in psql</td><td><code>\copy t FROM 'f.csv' WITH (FORMAT csv, HEADER true)</code></td></tr><tr><td>Pick a dataset</td><td>A date, a category and a number</td></tr></table></div></div></details>
+<div class="card pad"><span class="eyebrow">Practice</span><h3>SQL Kit</h3><p>Practice <code>SELECT</code>, <code>WHERE</code>, <code>JOIN</code> and <code>GROUP BY</code> in your browser, nothing to install.</p><p><a id="kit" href="../../sql/">Open the SQL Kit</a> · <a href="../../drill/">SQL Drill</a></p></div>
+<div class="card pad"><span class="eyebrow">Book</span><h3>SQL Basics</h3><p>Queries read line by line in plain words.</p><p><a href="https://michaelnocito.gumroad.com/l/sql-for-analysts?utm_source=analyst-prep-kit&amp;utm_medium=guide&amp;utm_campaign=sql-for-analysts" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','guide_book_click',{kit:'guide-set-up-a-sql-database'})">Get the book on Gumroad</a></p></div>
+<details class="card raised"><summary class="rowbtn press"><span class="rowicon" aria-hidden="true">+</span><span class="rowtext"><span>Related guides</span><small>SQL, files and data habits</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="rowbody"><ul><li><a href="../set-up-a-sql-database/">How to Set Up a SQL Practice Database (part 1)</a></li><li><a href="../handle-large-datasets/">Handle Large Datasets</a></li><li><a href="../sql-foundations/">SQL Foundations</a></li><li><a href="../sql-joins/">SQL JOINs</a></li><li><a href="../sql-dates/">SQL Dates, CTEs and Subqueries</a></li><li><a href="../sql-window-functions-and-calendars/">SQL Window Functions, Growth and Calendars</a></li><li><a href="../sql-find-duplicates/">Find Duplicates in SQL</a></li><li><a href="../install-python-for-data-analysis/#connect-python-to-a-sql-database">Connect Python to a Database</a></li><li><a href="../install-python-for-data-analysis/">Install Python</a></li><li><a href="../excel-dates/#what-excel-changes">CSV Leading Zeros</a></li><li><a href="../exploratory-data-analysis/#define-the-metric">Defining Metrics</a></li><li><a href="../exploratory-data-analysis/#limitations">Documenting Limitations</a></li><li><a href="../exploratory-data-analysis/">Exploratory Data Analysis</a></li><li><a href="../exploratory-data-analysis/#tenacity">Technical Tenacity</a></li><li><a href="../../sql/">SQL Kit</a></li><li><a href="../">All guides</a></li></ul></div></details>
+<section class="card raised wrapup" id="wrapup" tabindex="-1" hidden aria-labelledby="wrapup-h"><h2 id="wrapup-h">That was enough for today</h2><p>You read all 4 sections and answered every check.</p><div class="tiles"><div class="tile"><b id="wu-first">0</b>right on the first try</div><div class="tile"><b id="wu-steps">4</b>sections done</div></div><div class="btns"><a href="../../sql/">Practice in the SQL Kit</a><a href="../">Stop here</a></div></section>
+<p class="sr" id="wu-live" role="status"></p>
+<div class="guidefoot"><p><a href="../../">Skill by Skill</a> · <a href="../../sql/">SQL Kit</a></p><p>Version 1.0</p></div>
+<div data-site-footer></div>
+</main>
+<div class="dock"><button class="go" id="go" type="button">Start step 1</button></div>
+</div><script>window.SITE_NAV = {crumb:['Guides','../','@h1']};</script>
+<script>
+/* site-standards v01 (2026-11-30): breadcrumb, site footer with Privacy choices, dock height for scroll padding.
+   Page sets window.SITE_NAV = {crumb:[label, href, current], links:[[label, href], ...], ver:'x'} before this runs. */
+(function () {
+  var HUB = 'https://michaelnocito.github.io/analyst-prep-kit/';
+  var cfg = window.SITE_NAV || {};
+  var open = false;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function gaOff() { try { return localStorage.getItem('gaOptOut') === '1'; } catch (e) { return false; } }
+  var BACK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+  window.siteCrumb = function () {
+    var c = (cfg.crumb || ['Skill by Skill', HUB, document.title]).slice();
+    if (c[2] === '@h1') { var h = document.querySelector('main h1'); c[2] = h ? h.textContent.trim() : 'Guide'; }
+    return '<nav class="crumb" aria-label="Breadcrumb"><ol><li><a href="' + esc(c[1]) + '">' + BACK + esc(c[0]) + '</a></li><li class="sep" aria-hidden="true">/</li><li aria-current="page">' + esc(c[2]) + '</li></ol></nav>';
+  };
+  window.siteFooter = function () {
+    var links = cfg.only ? cfg.links : (cfg.links || []).concat([['All kits', HUB], ['Guides', HUB + 'guides/'], ['About', HUB + 'about.html'], ['Contact', HUB + 'contact.html'], ['Privacy', HUB + 'privacy.html'], ['Terms', HUB + 'terms.html'], ['References', (function (p) { var R = 'https://michaelnocito.github.io/references/', m = p.match(/\/guides\/([^\/]+)\//); if (/\/excel\//.test(p)) return R + 'by-guide/#kit-excel'; if (/\/sql\//.test(p)) return R + 'by-guide/#kit-sql'; if (/\/drill\//.test(p)) return R + 'by-guide/#kit-drill'; return m ? R + 'by-guide/#' + m[1] : R; })(location.pathname)]]);
+    return '<footer class="sitefoot" aria-labelledby="sitefoot-h"><h2 id="sitefoot-h">' + esc(cfg.title || 'Skill by Skill') + '</h2><nav aria-label="Site"><ul>' +
+      links.map(function (l) { return '<li><a href="' + esc(l[1]) + '">' + esc(l[0]) + '</a></li>'; }).join('') +
+      '<li class="wide"><button type="button" data-site="choices" aria-expanded="' + open + '" aria-controls="site-choices">Privacy choices</button></li></ul></nav>' +
+      '<div class="choices" id="site-choices"' + (open ? '' : ' hidden') + '><h3>Privacy choices</h3>' +
+      '<p>This site counts visits with Google Analytics so we can see which lessons help. It never sees your answers. Your progress stays on this device unless you sign in.</p>' +
+      '<button type="button" class="gaswitch" role="switch" data-site="ga" aria-checked="' + !gaOff() + '"><span>Count my visits</span><span class="knob" aria-hidden="true"></span></button>' +
+      '<p class="note">This choice applies on this device to every page of the site, starting with the next page you open. Cookies and ads are covered in the <a href="' + esc(cfg.privacy || HUB + 'privacy.html') + '">privacy policy</a>.</p></div>' +
+      '<p class="legal">Names and data are fictional. © 2026 Michael Nocito' + (cfg.ver ? ' · v' + esc(cfg.ver) : '') + '</p>' +
+      '<p class="legal">Content design by Michael Nocito · Drafted with Claude (AI) · ' + '<a href="https://michaelnocito.github.io/analyst-prep-kit/how-this-is-made.html">How this is made</a> · ' + '<a href="mailto:hello.michaelnocito@gmail.com">Report an error</a></p></footer>';
+  };
+  function say(t) { var l = document.getElementById('live'); if (l) l.textContent = t; }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-site]'); if (!b) return;
+    if (b.dataset.site === 'choices') {
+      open = !open; var p = document.getElementById('site-choices'); if (p) p.hidden = !open; b.setAttribute('aria-expanded', String(open));
+    } else if (b.dataset.site === 'ga') {
+      var on = b.getAttribute('aria-checked') !== 'true';
+      try { if (on) localStorage.removeItem('gaOptOut'); else localStorage.setItem('gaOptOut', '1'); } catch (err) {}
+      b.setAttribute('aria-checked', String(on)); say(on ? 'Visits will be counted' : 'Visits will not be counted');
+    }
+  });
+  function dockH() { var d = document.querySelector('.dock'); if (d) document.documentElement.style.setProperty('--dockh', d.offsetHeight + 'px'); }
+  function fill() {
+    document.querySelectorAll('[data-site-crumb]').forEach(function (el) { el.outerHTML = window.siteCrumb(); });
+    document.querySelectorAll('[data-site-footer]').forEach(function (el) { el.outerHTML = window.siteFooter(); });
+  }
+  function scrollers() { document.querySelectorAll('pre').forEach(function (p) { if (p.scrollWidth > p.clientWidth + 1 && !p.hasAttribute('tabindex')) p.tabIndex = 0; }); }
+  function watch() { fill(); dockH(); scrollers(); var d = document.querySelector('.dock'); if (d && window.ResizeObserver) new ResizeObserver(dockH).observe(d); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+})();
+</script>
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const F=[['aqua','Aqua','#6fd3ee','#1aa3c7','#0f86a8','#fff','#dff3fa','#0a5f78'],['tangerine','Tangerine','#ffc27a','#ff9a2e','#e57d10','#4a2400','#ffefdc','#9a4a00'],['grape','Grape','#c3a4ea','#8b5cc4','#6d3fa8','#fff','#efe6fa','#4d2a80'],['lime','Lime','#b5e58a','#7cc242','#5ea52a','#1f3d0c','#eaf7dc','#2f6b0f'],['strawberry','Strawberry','#f7a0b3','#e44a6c','#c8304f','#fff','#fde6ec','#8f1d36'],['blueberry','Blueberry','#94b8f5','#3f7be0','#2a5fc0','#fff','#e3ecfc','#1d4590'],['black','Black','#5c5c66','#2b2b31','#111114','#fff','#ececef','#18181b'],['slate','Slate','#a3b1bf','#5f6f80','#435160','#fff','#e8edf2','#2f3b48'],['matrix','Matrix','#4dff88','#00c853','#00872f','#001a08','#0b2414','#4dff88']];
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let t={};try{t=JSON.parse(get('candy.theme.v1'))||{}}catch(e){}
+const isM=m=>m==='light'||m==='dark';
+let fl=F.some(f=>f[0]===t.flavor)?t.flavor:'aqua',cm=isM(t.mode)?t.mode:null;
+let mode=isM(get('apk-theme'))?get('apk-theme'):cm||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const save=()=>put('candy.theme.v1',JSON.stringify(cm?{flavor:fl,mode:cm}:{flavor:fl}));
+function paint(){const f=F.find(x=>x[0]===fl),r=document.documentElement;r.dataset.theme=mode;r.dataset.flavor=fl;['--fa','--fb','--fc','--fink','--fsoft','--fdeep'].forEach((k,i)=>r.style.setProperty(k,f[i+2]));
+$$('.dot').forEach(d=>d.setAttribute('aria-pressed',d.dataset.f===fl));$('.fname').textContent=f[1];$('#lights').textContent=mode==='dark'?'☀':'☾';$('#lights').setAttribute('aria-pressed',mode==='dark')}
+$('#palette').innerHTML=F.map(f=>`<button class="dot" data-f="${f[0]}" aria-label="${f[1]}"><span style="background:linear-gradient(160deg,${f[2]},${f[3]})"></span></button>`).join('')+'<span class="fname"></span><button class="xbtn" id="lights" aria-label="Dark mode"></button>';
+$('#pal').onclick=()=>{const p=$('#palette');p.hidden=!p.hidden;$('#pal').setAttribute('aria-expanded',!p.hidden)};
+$('#palette').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lights'){mode=cm=mode==='dark'?'light':'dark';put('apk-theme',mode)}else fl=b.dataset.f;save();paint()};
+paint();
+$$('.opts').forEach(o=>{const k=[...o.children];for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}k.forEach(b=>o.append(b));
+o.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const ok=b.dataset.ok==='1';const c=o.closest('.check');if(c&&!c.dataset.first)c.dataset.first=ok?'1':'0';if(c&&ok)c.dataset.done='1';k.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');const w=o.nextElementSibling;w.hidden=false;w.textContent=ok?'Correct. '+w.dataset.why+' ('+$$('.check').filter(x=>x.dataset.done).length+' of '+$$('.check').length+' sections done.)':'Not quite. Tap the review link below, then try again.';if(ok)progress()}});
+function progress(){const st=$$('section.sect');let n=0;st.forEach(s=>{const cs=[...s.querySelectorAll('.check')];if(cs.length&&cs.every(c=>c.dataset.done)){n++;const ic=s.querySelector('.rowicon');if(!ic.classList.contains('done')){ic.classList.add('done');ic.textContent='✓';s.querySelector('.rowtext>span').insertAdjacentHTML('beforeend','<span class="sr"> (done)</span>')}}});const all=$$('.check');if(all.every(c=>c.dataset.done)){const w=$('#wrapup');if(w.hidden){$('#wu-first').textContent=all.filter(c=>c.dataset.first==='1').length+' of '+all.length;$('#wu-steps').textContent=n+' of '+st.length;w.hidden=false;$('#wu-live').textContent='All checks done. That was enough for today.'}}}
+$$('.copy').forEach(b=>b.onclick=()=>{const txt=b.nextElementSibling.textContent;const fail=()=>{const s=getSelection(),r=document.createRange();r.selectNodeContents(b.nextElementSibling);s.removeAllRanges();s.addRange(r);b.textContent='Selected'};
+try{navigator.clipboard.writeText(txt).then(()=>b.textContent='Copied',fail)}catch(e){fail()}setTimeout(()=>b.textContent='Copy',2000)});
+const steps=$$('section.sect'),go=$('#go');const T=[];
+steps.forEach((s,i)=>{T.push({el:s,step:i});const cs=[...s.querySelectorAll('.check')];cs.forEach((c,j)=>T.push({el:c,step:i,c:j+1,n:cs.length}))});
+let at=-1;
+function label(){const n=T[at+1];if(!n){go.textContent='Practice in the SQL Kit';return}
+go.textContent=n.c?(n.n>1?'Check '+n.c+' of '+n.n:'Back to the question')+' · section '+(n.step+1):at<0?'Start section 1':'Next: section '+(n.step+1)}
+function show(i){const t=T[i];t.el.scrollIntoView({block:t.c?'center':'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(t.c)t.el.focus({preventScroll:true})}
+go.onclick=()=>{if(at>=T.length-1){$('#kit').click();return}at++;show(at);label()};
+let busy=0;go.addEventListener('click',()=>{busy=Date.now()});
+function sync(){if(Date.now()-busy<900)return;const y=innerHeight*0.45;let k=-1;T.forEach((t,i)=>{if(t.el.getBoundingClientRect().top<y)k=i});if(k!==at){at=k;label()}}
+addEventListener('scroll',()=>{clearTimeout(sync.t);sync.t=setTimeout(sync,120)},{passive:true});
+
+function hash(){const id=decodeURIComponent(location.hash.slice(1));const el=id&&document.getElementById(id);const d=el&&(el.closest('section.sect')||el.closest('details'));if(!d)return;if(d.tagName==='DETAILS')d.open=true;const i=T.findIndex(t=>t.el===d);if(i>=0){at=i;label()}el.scrollIntoView()}
+addEventListener('hashchange',hash);$$('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(a.hash===location.hash)hash()}));hash();label();
+})();
+</script>
+<script>
+/* candy color tip v1: shown under the open palette until the visitor taps Got it or picks a color/mode. Shared key candy.hint.v1 = "1". */
+(function(){
+  var K='candy.hint.v1',h=document.getElementById('palhint');if(!h)return;
+  var pid=h.getAttribute('data-for')||'palette',seen=false;
+  try{seen=localStorage.getItem(K)==='1'}catch(e){}
+  function sync(){var p=document.getElementById(pid),show=!seen&&!!p&&!p.hidden&&p.offsetParent!==null;
+    if(p&&p.nextElementSibling!==h)p.after(h);if(h.hidden===show)h.hidden=!show}
+  function done(){if(seen)return;seen=true;try{localStorage.setItem(K,'1')}catch(e){}sync()}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&(h.contains(b)||b.closest('#'+pid)))done()},true);
+  if(window.MutationObserver)new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});
+  sync();
+})();
+</script>
+<script id="guide-desktop-js">
+/* guide desktop v01 (2026-12-20): on PC the dock is hidden, so the rail button repeats the dock button's label and action, and the contents rail marks the section being read. Source: tools/guide-desktop/guide-desktop.js */
+(function(){
+  /* builders that rewrite <main> may drop the rail button or keep another guide's kit link: rebuild both from the page */
+  var toc=document.querySelector('#contents .toc'),rg=document.querySelector('.railgo');
+  if(toc&&!rg){rg=document.createElement('button');rg.type='button';rg.className='go railgo deskonly';toc.after(rg)}
+  var kit=document.querySelector('.guidefoot a:nth-of-type(2)'),hk=document.querySelector('.mast .hdlink');
+  if(kit&&hk){hk.href=kit.getAttribute('href');hk.textContent=kit.textContent}
+  var go=document.getElementById('go');
+  if(go&&rg){var lab=function(){rg.textContent=go.textContent};lab();
+    if(window.MutationObserver)new MutationObserver(lab).observe(go,{childList:true,characterData:true,subtree:true});
+    rg.addEventListener('click',function(){go.click()});}
+  var items=[].slice.call(document.querySelectorAll('#contents .toc a[href^="#"]')).map(function(a){
+    return {li:a.closest('li'),el:document.getElementById(decodeURIComponent(a.hash.slice(1)))}}).filter(function(x){return x.el&&x.li});
+  /* toc lines read "Link: what it covers"; keep the colon in its own span so PC can drop it when the link sits on its own line */
+  [].forEach.call(document.querySelectorAll('#contents .toc li'),function(li){var a=li.querySelector('a');if(!a||li.querySelector('.tocd'))return;
+    var n=a.nextSibling;if(!n)return;var d=document.createElement('span');d.className='tocd';
+    if(n.nodeType===3&&/^:\s/.test(n.data)){var sp=document.createElement('span');sp.className='tocsep';sp.textContent=': ';n.data=n.data.replace(/^:\s+/,'');li.insertBefore(sp,n)}
+    while(n){var x=n.nextSibling;d.appendChild(n);n=x}li.appendChild(d)});
+  if(!items.length)return;
+  function mark(){var y=innerHeight*0.35,k=-1;items.forEach(function(x,i){if(x.el.getBoundingClientRect().top<y)k=i});
+    items.forEach(function(x,i){var on=i===k;x.li.classList.toggle('on',on);var a=x.li.querySelector('a');if(on)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}
+  var t;addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(mark,80)},{passive:true});mark();
+})();
+</script>
+<!-- soft-modern-js:start --><script>
+/* press sparkle v01 (2026-12-20): a small burst of dots and pixels where a link or button is pressed. Skipped with reduced motion. */
+{const rm=matchMedia('(prefers-reduced-motion: reduce)');
+document.addEventListener('pointerdown',e=>{if(rm.matches||e.button>0)return;const t=e.target.closest&&e.target.closest('a,button');if(!t)return;
+const b=document.createElement('span');b.className='burst';b.setAttribute('aria-hidden','true');b.style.left=e.clientX+'px';b.style.top=e.clientY+'px';
+let h='';for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.random()*.5,r=20+Math.random()*18;h+='<i class="'+(i%3?'':'px')+'" style="--dx:'+(Math.cos(a)*r).toFixed(1)+'px;--dy:'+(Math.sin(a)*r).toFixed(1)+'px"></i>'}
+b.innerHTML=h;document.body.appendChild(b);setTimeout(()=>b.remove(),700)},{passive:true});}
+
+/* scroll reveal and card tilt v01 (2026-12-21). Nothing hides without this script; both are off with reduced motion. */
+{const rm=matchMedia('(prefers-reduced-motion: reduce)');
+if(!rm.matches&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+const pick=()=>document.querySelectorAll('main>section,main>.card,main>.band,main>details,main>.sec,main>div>.card,.gcard,.skill-item');
+const vh=innerHeight;pick().forEach(el=>{if(el.classList.contains('rv'))return;const r=el.getBoundingClientRect();if(r.top>vh*0.9){el.classList.add('rv');io.observe(el)}});}
+if(!rm.matches&&matchMedia('(hover:hover) and (min-width:1024px)').matches){document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('a.card,.skill-item,.gcard');document.querySelectorAll('[data-tilt]').forEach(x=>{if(x!==c){x.style.transform='';x.removeAttribute('data-tilt')}});if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.setAttribute('data-tilt','');c.style.transform='perspective(800px) rotateX('+(-y*4).toFixed(2)+'deg) rotateY('+(x*5).toFixed(2)+'deg) translateY(-2px)'},{passive:true});}}
+</script><!-- soft-modern-js:end -->
+</body></html>

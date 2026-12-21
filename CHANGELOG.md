@@ -9,6 +9,21 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.49.0] - 2026-12-21
+
+### Changed
+- Split the five guides that still ran over 5,000 words into two shorter guides each (Michael picked "split each into two shorter guides, nothing lost"). Every section, knowledge check, example, table, cheat sheet row, FAQ entry and source moved to one of the two parts; part 1 keeps the old address, part 2 has a new one. Live guides: 29 before, 34 after.
+  - Data migration: `data-migration-stages` is now "Data Migration: Kickoff to Clean Data" (stages 1 to 4); new `data-migration-go-live`, "Data Migration: Dry Run to Handoff" (stages 5 to 8 and the emails).
+  - SQL setup: `set-up-a-sql-database` keeps "How to Set Up a SQL Practice Database" (browser, SQLite, CSV import, Chinook, first joins); new `duckdb-postgresql-and-practice-data`, "DuckDB, PostgreSQL and Data Worth Practicing On".
+  - Finance: `gross-vs-operating-vs-net-margin` is now "Margins and Financial Ratios"; new `break-even-npv-and-budget-variance`, "Break-Even, NPV and Budget Variance".
+  - SQL dates: `sql-dates` is now "SQL Dates, CTEs and Subqueries"; new `sql-window-functions-and-calendars`, "SQL Window Functions, Growth and Calendars".
+  - Statistics: `mean-vs-median` is now "Everyday Statistics: Averages, Spread and Outliers"; new `correlation-intervals-and-forecasts`, "Everyday Statistics: Correlation, Intervals and Forecasts".
+- Each part is labeled "Part 1 of 2" or "Part 2 of 2" above its title, links to the other part at the top, after the last section and in Related guides, and has its own title, description, canonical address, social tags, contents rail, quick answer rows, cheat sheet rows and "That was enough for today" panel. Part 2 numbers its sections from 1, and "section N" references in the text follow. On part 1 the dock button's last step and "Keep going" lead to part 2.
+- Old links keep working: part 1 carries a small script that sends any link to a section that moved (for example `sql-dates/#running-total`) to the same section of part 2. 25 links in other guides and the hub now point straight at part 2, 21 redirect stubs now go straight to part 2, and 6 stubs whose old sections now sit in both parts send each section to the right part (a second `x={...}` map, checked by tools/check-guide-redirects.py).
+- Guides page: a card per new guide, new reading times and search keywords (keywords of retired guides follow their sections to part 2), section counts and "34 plain-language guides". Reading times also refreshed on 8 other guides that were shortened in 4.48.1 (the index had not been rebuilt since). Site search index rebuilt (34 guides). Sitemap: 5 new addresses.
+- Related guide links in 6 other guides name the new titles and list both parts.
+- New social card for the two statistics guides (the only ones with an og:image).
+
 ## [4.48.2] - 2026-12-21
 
 ### Changed

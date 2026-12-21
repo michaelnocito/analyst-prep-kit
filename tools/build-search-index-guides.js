@@ -57,7 +57,7 @@ while ((m = re.exec(html)) !== null) {
   });
 }
 
-// 29 guides after the 2026-12-20 merges; a much smaller count means the card markup changed.
+// 34 guides after the 2026-12-21 splits (29 after the 2026-12-20 merges); a much smaller count means the card markup changed.
 if (guides.length < 20) throw new Error('only found ' + guides.length + ' guides, refusing to write a truncated index');
 
 const ix = JSON.parse(fs.readFileSync(OUT, 'utf8'));
