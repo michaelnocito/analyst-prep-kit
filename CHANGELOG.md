@@ -9,6 +9,18 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.51.0] - 2026-12-22
+
+### Changed
+- Excel kit 1.13 and SQL kit 35: nobody gets stuck on a write-it question. A wrong formula or query (or one with an error) keeps the question open. The first miss shows the first half of the answer, with "Start with this half" to put it in the box. The second miss shows the whole answer and the expected result. Finishing after that moves on but doesn't count as correct (no points, logged as assisted) and the question comes back once later. A right answer after the half counts as correct, as a retry.
+- The help sits right above the answer box, so it stays in view with the phone keyboard open.
+- Blank page and On your own: Type stays first, with "Stuck? Build it with blocks" one tap away. The Blank page intro says so. Three Excel Blank page items gained blocks.
+- iPhone keyboard: the frozen question moves down to the top of the visible screen when the keyboard opens, and its text gets a little smaller.
+
+### Fixed
+- Excel kit: a stray ! said "This character does not belong in a formula". It now explains how to write a sheet reference, like Settings!B6.
+- SQL kit: curly quotes from an iPhone keyboard (Smart Punctuation) made text values fail. They now count as straight quotes.
+
 ## [4.50.0] - 2026-12-21
 
 ### Changed
