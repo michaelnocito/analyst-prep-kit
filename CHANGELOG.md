@@ -9,6 +9,16 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.52.0] - 2026-12-22
+
+### Changed
+- SQL Drill 2.1: jump straight in again (Michael: "this was a jump in code"). Opening the drill, or a link like `drill/?ladder=grouping`, lands on the next drill with the cursor in the query box. The Home screen, track picker screen, answer-mode menu (Blocks, Fill, Type) and the Progress, Achievements, Break and My data screens are gone.
+- Type is the answer. "Stuck? Build it with blocks" is one tap away, with "Type it instead" to go back.
+- A miss keeps the drill open, as in the kits: the first miss shows the first half of the query ("Start with this half" puts it in the box), the second shows the whole query and the rows it should return. Finishing after that moves on but doesn't mark the drill done. SQLite errors now count as a miss too, so they get the same help.
+- Your last right query carries into the next drill, so each drill is the one before plus one new thing.
+- Track switch and Back/Next sit above the question. Desktop (1024px and wider): the question sits beside the query box.
+- A "Try SQL Sprint" link sits above the footer. Progress still saves in `sqlDrill.v1` and syncs with sign-in.
+
 ## [4.51.0] - 2026-12-22
 
 ### Changed
