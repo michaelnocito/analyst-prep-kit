@@ -1,6 +1,6 @@
 # Insert a Gumroad book block into guide pages.
 #
-# Used by the batches in GUMROAD_LINK_ROADMAP.md. Each guide page is uniform:
+# Used by the batches in the Gumroad link plan. Each guide page is uniform:
 # a `footer{border-top` CSS rule to anchor the .book styles to, and a closing
 # `<div class="cta">` to sit the block above, so the kit route still reads first.
 #
