@@ -9,6 +9,24 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.53.0] - 2026-12-23
+
+### Changed
+- Excel kit 2.0: everyday job skills come first (Michael: "structure the content so it's applicable faster to what they're doing on the job"). The first total is lesson 2, tables are lessons 21 and 22, and $ locks move from lesson 2 to lesson 39, right where they are first needed.
+- 11 main units (58 lessons) and 4 optional ones (20 lessons), named for the job: Your First Totals, Totals, Averages and Counts, Set Up a Clean List, Find What You Need, Answer Questions From a List, and so on.
+- Build it steps its help down: full help, some help, figure it out, then the last card on your own. On a Figure it out question, How it works is tucked away and the hint stays closed, each one tap away (Michael: "It's the having to figure it out at that right time that makes it stick"). A miss brings one step of help back on the next formula.
+- Short "Good to know" lines give context on the question where it matters.
+- Eight lessons (sort, headers in view, find and replace, move and reshape, number formats, import and export, printing, sharing) now practice the real buttons in place of formulas taught later.
+- Early lessons no longer ask for functions or $ signs that come later.
+- Review the Shop and Check the Claim open after the lessons they use, not after a whole unit. My data challenges open with their lesson.
+
+### Added
+- 18 Excel lessons (78 in all). 14 small ones: AutoSum, status bar totals, fixing entries, a first formula, rows and columns, copy and paste, readable sheets, naming and saving sheets, filters, tables, true or false, COUNTIF, SUMIF, and tax, tips and discounts. Four practice lessons repeat earlier skills on a new task.
+- A small Expenses sheet and Hours sheet for the first lessons.
+
+### Kept
+- Finished lessons, points, badges and practice data. Lesson numbers in My data are now fixed by lesson id. The percent done can drop, because the path has more lessons.
+
 ## [4.52.0] - 2026-12-22
 
 ### Changed
