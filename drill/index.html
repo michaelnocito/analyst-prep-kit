@@ -4,10 +4,15 @@
 <!--
   File: drill/index.html
   App: SQL Drill (Skill by Skill)
-  Version: 2.1.0
+  Version: 2.2.0
   Art: Kofi is drawn with Open Peeps by Pablo Stanley (CC0 1.0), generated with DiceBear.
        Look: seed kofi, head twists, skin ae5d29, shirt follows the color pick.
   Changelog (newest first)
+  2.2.0 2026-12-24  Keep going mode (?ladder=mix): mixed questions with no end, no score and no count, so the
+                    practice is choosing the right move. One small link beside the step bar opens it. Questions
+                    are in ladders/mix.js, over the Customer migration tables; nothing from this mode is saved
+                    in sqlDrill.v1. After any miss, in every track, the help asks "Could you say what went
+                    wrong in one sentence?" Yes, Not yet (which shows one way to see it), or just type on.
   2.1.0 2026-12-22  Jump straight in again (Michael: "this was a jump in code"). The page opens on the next
                     drill with a query box, no Home screen, track picker screen or answer-mode menu. Type is the
                     answer; "Stuck? Build it with blocks" is one tap away. A miss keeps the drill open: half the
@@ -371,6 +376,17 @@ html[data-flavor="matrix"] .warmnote code,html[data-flavor="matrix"] details.hin
 .stephelp pre.sample{margin:0;background:rgba(255,255,255,.55);color:inherit}
 html[data-theme="dark"] .stephelp pre.sample,html[data-theme="dark"] .stephelp code{background:rgba(0,0,0,.25)}
 .stephelp .linkb{align-self:flex-start;color:inherit}
+.kstrip.oneline{flex-wrap:nowrap;overflow-x:auto;padding:3px 3px 8px;margin:1px -3px 0;-webkit-overflow-scrolling:touch}
+.kstrip.oneline .key{flex:none}
+.steprow{display:flex;align-items:center;gap:12px;margin:-10px 0}
+.steprow>.label{flex:1;min-width:0}
+.mixlink{flex:none;font-size:13px}
+.sayit{border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent);padding:8px 0;display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+p.sayit{display:block}
+.sayit p{flex:1 1 200px;font-weight:700}
+.saybtns{display:flex;gap:8px}
+.saybtn{min-height:44px;min-width:44px;padding:0 14px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer}
+.sayit:focus{outline:none}
 .carry{margin:2px 0 6px}
 .runrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px}
 .keyhint{display:none}
@@ -516,7 +532,7 @@ html .rv.in{opacity:1;transform:none}
 <script>
 (function () {
   'use strict';
-  const VERSION = '2.1.0';
+  const VERSION = '2.2.0';
   if (window.SITE_NAV) window.SITE_NAV.ver = VERSION; /* site-standards: version in the footer line */
   const SQL_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/';
   const KEY = 'sqlDrill.v1';
@@ -525,6 +541,9 @@ html .rv.in{opacity:1;transform:none}
   const TRACK_KEY = 'apk-sql-drill-ladder';          /* kept from v1, synced */
   const RUNG = 'apk-sql-drill-rung-';                 /* kept from v1: last drill opened per track, synced */
   const CARRY = 'apk-sql-drill-carry-';               /* 2.1: your last right query, carried into the next drill */
+  const MIX_ID = 'mix';                               /* 2.2: Keep going mode, mixed questions with no end */
+  const MIX_KEY = 'apk-sql-drill-mix';                /* 2.2: which mixed questions came up lately, not synced */
+  const OPEN_KEY = 'apk-sql-drill-open';              /* 2.2: one-time note (sessionStorage) so a #mix link survives its reload */
   const SPRINT = 'https://michaelnocito.github.io/prep-companion-apps/sql/';
 
   /* ── Tracks (units). Ladder files are the content; n must match LAD.drills.length (tests check). ── */
@@ -542,6 +561,9 @@ html .rv.in{opacity:1;transform:none}
     { id: 'healthcare', name: 'Patient records', files: ['ladders/healthcare-migration-data.js?v=1', 'ladders/healthcare-migration.js?v=1'], n: 6, spot: 5,
       ask: 'Is the patient file clean enough to load into the new system?' }
   ];
+  /* Keep going mode is not a track: it has no end and no progress, so it stays out of TRACKS and out of the save. */
+  const MIX_TRACK = { id: MIX_ID, name: 'Keep going: mixed questions', files: ['ladders/migration-joins-data.js?v=1', 'ladders/mix.js?v=1'], n: Infinity };
+  const trackHref = id => '?ladder=' + id;
   const TOTAL = TRACKS.reduce((s, t) => s + t.n, 0);
   const STORY = {
     part: 'SQL Drill · Kofi’s first month',
@@ -597,21 +619,29 @@ html .rv.in{opacity:1;transform:none}
 
   /* ── Which track is open: the URL wins, then the last one opened, then the first. ── */
   const trackIx = id => TRACKS.findIndex(t => t.id === id);
+  const canOpen = id => id === MIX_ID || trackIx(id) >= 0;
+  const lastTrack = () => { const saved = lsGet(TRACK_KEY); return saved && trackIx(saved) >= 0 ? saved : TRACKS[0].id; };
   function chooseTrack() {
     const asked = new URLSearchParams(location.search).get('ladder') || new URLSearchParams(location.search).get('track');
-    if (asked && trackIx(asked) >= 0) return asked;
+    if (asked && canOpen(asked)) return asked;
     const h = location.hash.slice(1);
-    if (h && trackIx(h) >= 0) return h;
-    const saved = lsGet(TRACK_KEY);
-    return saved && trackIx(saved) >= 0 ? saved : TRACKS[0].id;
+    let note = null;
+    try { note = sessionStorage.getItem(OPEN_KEY); sessionStorage.removeItem(OPEN_KEY); } catch (e) {}
+    if (h && canOpen(h)) return h;
+    return note === MIX_ID ? MIX_ID : lastTrack();
   }
   const PICKED = !!(new URLSearchParams(location.search).get('ladder') || new URLSearchParams(location.search).get('track') || trackIx(location.hash.slice(1)) >= 0 || trackIx(lsGet(TRACK_KEY) || '') >= 0);
   const FROM_URL = !!(new URLSearchParams(location.search).get('ladder') || new URLSearchParams(location.search).get('track') || trackIx(location.hash.slice(1)) >= 0);
   const SLUG = chooseTrack();
   /* A #track link (used where query strings do not pass, such as a preview) reloads into that track. */
-  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (trackIx(h) < 0) return; lsSet(TRACK_KEY, h); if (h !== SLUG) location.reload(); });
-  const TI = trackIx(SLUG), TR = TRACKS[TI];
-  lsSet(TRACK_KEY, SLUG);
+  window.addEventListener('hashchange', () => {
+    const h = location.hash.slice(1); if (!canOpen(h)) return;
+    if (h === MIX_ID) { try { sessionStorage.setItem(OPEN_KEY, MIX_ID); } catch (e) {} } else lsSet(TRACK_KEY, h);
+    if (h !== SLUG) location.reload();
+  });
+  const MIX = SLUG === MIX_ID;
+  const TI = trackIx(SLUG), TR = MIX ? MIX_TRACK : TRACKS[TI];
+  if (!MIX) lsSet(TRACK_KEY, SLUG);                   /* the last real track stays the place to go back to */
 
   /* ── Saved progress: sqlDrill.v1 ── */
   const CAP_ATT = 1000, CAP_RES = 500;
@@ -760,7 +790,26 @@ html .rv.in{opacity:1;transform:none}
   const rowSig = r => r.map(normVal).join('¦');
   const hasOrder = sql => /\bORDER\s+BY\b/i.test(sql);
   /* returns '' on a match, otherwise the reason */
+  /* Keep going mode grades the move, not the naming: rows compared to two decimals, text in any case, column names
+     ignored (columns in another order pass when their names say which is which), and order checked only on the
+     columns the question sorts by, so ties can fall either way. `sortBy` is a list of column numbers, or null. */
+  const looseVal = v => (v === null || v === undefined) ? '␀' : (typeof v === 'number' ? String(Math.round(v * 100) / 100) : String(v).toLowerCase());
+  const looseSig = r => r.map(looseVal).join('¦');
+  function compareMix(u, e, sortBy) {
+    if (!u.columns.length) return 'none';   /* sql.js gives no columns back when no row matched */
+    if (u.columns.length !== e.columns.length) return 'cols';
+    const un = u.columns.map(c => c.toLowerCase()), en = e.columns.map(c => c.toLowerCase());
+    let rows = u.values;
+    if (new Set(en).size === en.length && en.every(c => un.includes(c))) rows = rows.map(r => en.map(c => r[un.indexOf(c)]));
+    if (rows.length !== e.values.length) return 'rows';
+    if (rows.map(looseSig).sort().join('\n') !== e.values.map(looseSig).sort().join('\n')) return 'values';
+    const keyOf = r => looseSig(sortBy.map(k => r[k]));
+    if (sortBy && rows.map(keyOf).join('\n') !== e.values.map(keyOf).join('\n')) return 'order';
+    return '';
+  }
   function compare(u, e, ordered) {
+    if (MIX) return compareMix(u, e, ordered);
+    if (!u.columns.length) return 'none';   /* sql.js gives no columns back when no row matched */
     if (u.columns.length !== e.columns.length) return 'cols';
     if (u.values.length !== e.values.length) return 'rows';
     const us = u.values.map(rowSig), es = e.values.map(rowSig);
@@ -810,9 +859,9 @@ html .rv.in{opacity:1;transform:none}
   function itemFor(i) {
     if (ITEMS[i]) return ITEMS[i];
     const d = LAD.drills[i];
-    const src = stripSql(d.sql), prevSrc = i > 0 ? stripSql(LAD.drills[i - 1].sql) : '';
+    const src = stripSql(d.sql), prevSrc = i > 0 && !MIX ? stripSql(LAD.drills[i - 1].sql) : '';
     const expected = execLast(d.sql);
-    const ordered = hasOrder(src);
+    const ordered = MIX ? (d.sortBy || null) : hasOrder(src);
     const tiles = buildTiles(src, prevSrc);
     const wrongWith = (k, text) => { const t = tiles.slice(); t[k] = text; const r = tryRun(t.join(' ')); return !!r.err || !!compare(r.res, expected, ordered); };
     /* sanity: the tiles in order must pass (tests read this) */
@@ -904,7 +953,7 @@ html .rv.in{opacity:1;transform:none}
   }
 
   /* ── UI state (not saved) ── */
-  const ui = { screen: 'loading', blocks: false, carried: 0, i: 0, misses: 0, fb: null, lastRes: null, explain: false,
+  const ui = { screen: 'loading', blocks: false, carried: 0, i: 0, misses: 0, said: null, sawWhy: '', lastSql: '', mixN: 0, fb: null, lastRes: null, explain: false,
                blkOrder: [], blk: [], fillv: [], draft: '', paletteOpen: false, allOpen: false, moreOpen: false, aboutOpen: false,
                attemptNo: 0, drillSecs: 0, usedDecoy: null, tq: '', chal: null, mdraft: '', mres: null, mfb: null, csv: null, resetArm: false, finished: null };
   const L = () => LAD.drills[ui.i];
@@ -946,7 +995,7 @@ html .rv.in{opacity:1;transform:none}
   }
   function tablesCard(src) {
     const used = SCHEMA_INFO.filter(t => new RegExp('\\b' + t.name + '\\b', 'i').test(src));
-    const list = used.length ? used : SCHEMA_INFO;
+    const list = MIX ? LAD.tables.map(n => SCHEMA_INFO.find(t => t.name === n)) : used.length ? used : SCHEMA_INFO;   /* mixed: picking the table is part of the question */
     return `<details class="card tables"><summary><span class="sumrow"><span>Show ${list.length === 1 ? 'table' : 'tables'}</span>${IC.chev}</span><span class="colsum">${list.map(t => `${esc(t.name)}: ${esc(t.cols.map(c => c.name).join(', '))}`).join('<br>')}</span></summary><div class="tw">${list.map(t => {
       const peek = execLast('SELECT * FROM ' + t.name + ' LIMIT 5');
       return `<div class="tcap">${esc(t.name)} · ${t.rows.toLocaleString()} rows${GRAIN[t.name] ? ' · ' + esc(GRAIN[t.name]) : ''}</div>${tableHTML(peek.columns, peek.values)}`;
@@ -973,28 +1022,91 @@ html .rv.in{opacity:1;transform:none}
     if (at == null) at = Math.max(1, Math.ceil(s.length / 2));
     return s.slice(0, at).replace(/\s+$/, '');
   }
+  /* ── Say what went wrong (2.2, from the July Chicken Hour test page): one line in the help after a miss.
+     Nothing waits for an answer: Yes and Not yet are both fine, and so is typing on. ── */
+  function sayIt() {
+    if (ui.said === 'yes') return `<p class="sayit" id="sayDone" tabindex="-1"><b>Good.</b> Change that one thing and run it again.</p>`;
+    if (ui.said === 'no') return `<p class="sayit" id="sayDone" tabindex="-1"><b>One way to see it:</b> ${ui.sawWhy}</p>`;
+    return `<div class="sayit" role="group" aria-labelledby="sayQ"><p id="sayQ">Could you say what went wrong in one sentence?</p><span class="saybtns"><button type="button" class="saybtn" data-act="said" data-v="yes">Yes</button><button type="button" class="saybtn" data-act="said" data-v="no">Not yet</button></span></div>`;
+  }
+  /* Not yet: compare the moves in the learner's query with the moves in one query that works. */
+  const MOVES = [
+    [/\bGROUP\s+BY\b/i, 'GROUP BY', 'makes one row per group'],
+    [/\bHAVING\b/i, 'HAVING', 'tests a total after the groups are built'],
+    [/\bLEFT\s+(OUTER\s+)?JOIN\b/i, 'LEFT JOIN', 'keeps rows that have no match'],
+    [/\bFULL\s+(OUTER\s+)?JOIN\b/i, 'FULL OUTER JOIN', 'keeps the rows with no match on both sides'],
+    [/\bRIGHT\s+(OUTER\s+)?JOIN\b/i, 'RIGHT JOIN', 'keeps every row of the second table'],
+    [/\bCROSS\s+JOIN\b/i, 'CROSS JOIN', 'pairs every row with every row'],
+    [/\bJOIN\b/i, 'JOIN', 'matches rows from two tables'],
+    [/\bWHERE\b/i, 'WHERE', 'keeps only some of the rows'],
+    [/\bDISTINCT\b/i, 'DISTINCT', 'uses each value only once'],
+    [/\bCASE\b/i, 'CASE', 'writes a value that depends on a test'],
+    [/\bCOALESCE\s*\(/i, 'COALESCE', 'fills in blanks'],
+    [/\bSUM\s*\(/i, 'SUM', 'adds a column up'],
+    [/\bAVG\s*\(/i, 'AVG', 'works out an average'],
+    [/\bCOUNT\s*\(/i, 'COUNT', 'counts rows'],
+    [/\bORDER\s+BY\b/i, 'ORDER BY', 'sorts the rows'],
+    [/\bLIMIT\b/i, 'LIMIT', 'cuts the list short']
+  ];
+  const bareSql = s => stripSql(s).replace(/'(?:[^']|'')*'/g, "''");
+  function whatWentWrong(sql, it, why, err) {
+    if (err) {
+      if (/^Only SELECT/.test(err)) return 'A question here is always answered with a query that starts with SELECT or WITH.';
+      const near = (err.match(/near "([^"]*)"/) || [])[1], col = (err.match(/no such column: (\S+)/) || [])[1], tab = (err.match(/no such table: (\S+)/) || [])[1];
+      if (col) return `SQLite looked for a column called <code>${esc(col)}</code> and there isn’t one. Check the spelling against the table, and put quotes around text values.`;
+      if (tab) return `There is no table called <code>${esc(tab)}</code>. Open the tables above the query and copy the name.`;
+      if (/misuse of aggregate/i.test(err)) return 'A total was used where only single rows are allowed. WHERE runs before the totals exist.';
+      if (near) return `SQLite read your query up to <code>${esc(near)}</code> and got stuck. The slip is usually just before that word: a missing comma, quote or keyword.`;
+      if (/incomplete input/i.test(err)) return 'The query stops too early. Look for a parenthesis that never closes or a clause with nothing after it.';
+      return 'SQLite could not read it as a query. Check it one line at a time, from the top.';
+    }
+    const mine = bareSql(sql), ref = bareSql(it.src);
+    const reads = (q, t) => new RegExp('\\b' + t.name + '\\b', 'i').test(q);
+    const lost = SCHEMA_INFO.find(t => reads(ref, t) && !reads(mine, t));
+    if (lost) return `One query that works reads <code>${esc(lost.name)}</code>, and yours doesn’t.`;
+    const gap = MOVES.find(([re]) => re.test(ref) && !re.test(mine));
+    if (gap) return `One query that works has ${gap[1]}, which ${gap[2]}. Yours doesn’t.`;
+    const extra = MOVES.find(([re]) => re.test(mine) && !re.test(ref));
+    if (extra) return `Yours has ${extra[1]}, which ${extra[2]}. Does the question ask for that?`;
+    if (why === 'cols') return 'Your query has the right parts. The slip is in the list after SELECT: too many columns, or too few.';
+    if (why === 'none') return 'No row passed your test. Check that the value is spelled as the table has it, capitals included, and that one row can meet every condition at once.';
+    if (why === 'rows') return `Your query has the right parts. The slip is in a detail that decides which rows come back: a value, a sign like &gt; or &gt;=, ${/\bGROUP\s+BY\b/i.test(ref) ? 'or the column after GROUP BY' : 'or the columns being matched'}.`;
+    if (why === 'order') return 'Your query has the right parts. The slip is in the sort: another column, or the other direction.';
+    if (why === 'names') return 'The rows are right. Only the names after AS are different.';
+    if (/\bLIMIT\b/i.test(ref)) return 'Your query has the right parts. The list is cut after the sort, so check the sort first: the column and the direction.';
+    return 'Your query has the right parts. The slip is in what one column shows or how it is worked out.';
+  }
   function helpBox(it) {
     const fb = ui.fb;
     if (!ui.misses || !fb || fb.kind !== 'bad') return '';
     const help = ui.misses === 1
       ? `<p><b>Here is the first half.</b> Finish the rest, then run it again.</p><pre class="code sample">${esc(firstHalf(it.src))} …</pre><button type="button" class="linkb" data-act="seed">Start with this half</button>`
-      : `<p><b>Here is the whole query.</b> Type it or build it to move on. With the whole query shown, this one doesn't count as done.</p><pre class="code sample">${esc(it.src)}</pre>`;
-    return `<div class="stephelp" id="stephelp" role="status"><p><b>${fb.err ? 'SQLite could not run that.' : 'Not yet.'}</b> ${fb.msg}</p>${help}</div>`;
+      : `<p><b>Here is the whole query.</b> Type it or build it to move on. ${MIX ? 'The same move comes up again later, in another question.' : "With the whole query shown, this one doesn't count as done."}</p><pre class="code sample">${esc(it.src)}</pre>`;
+    return `<div class="stephelp" id="stephelp" role="status"><p><b>${fb.err ? 'SQLite could not run that.' : 'Not yet.'}</b> ${fb.msg}</p>${sayIt()}${help}</div>`;
   }
 
   /* ── The drill screen is the page: track and drill switch on top, the question, then the query box ── */
   function trackBar() {
     const dn = doneIn(SLUG);
-    const list = TRACKS.map(t => `<a href="?ladder=${t.id}"${t.id === SLUG ? ' aria-current="true"' : ''}><span>${esc(t.name)}</span><span class="label">${doneIn(t.id).length}/${t.n}</span></a>`).join('');
+    const list = TRACKS.map(t => `<a href="${trackHref(t.id)}"${t.id === SLUG ? ' aria-current="true"' : ''}><span>${esc(t.name)}</span><span class="label">${doneIn(t.id).length}/${t.n}</span></a>`).join('');
+    const pick = `<details class="trkpick"><summary><span class="label">Track</span><span class="tname">${esc(TR.name)}</span>${IC.chev}</summary><nav class="tlist" aria-label="Tracks">${list}</nav></details>`;
+    if (MIX) {
+      const back = TRACKS[trackIx(lastTrack())];
+      return `<div class="trkbar">${pick}<div class="dnav"><button type="button" class="pill" data-act="next">Skip</button></div></div>
+      <div class="steprow"><span class="label">No score and no end. Stop whenever you like.</span><a class="linkb mixlink" href="${trackHref(back.id)}">Back to ${esc(back.name)}</a></div>`;
+    }
     return `<div class="trkbar">
-        <details class="trkpick"><summary><span class="label">Track</span><span class="tname">${esc(TR.name)}</span>${IC.chev}</summary><nav class="tlist" aria-label="Tracks">${list}</nav></details>
+        ${pick}
         <div class="dnav"><button type="button" class="xbtn" data-act="prevd" aria-label="Previous drill"${ui.i ? '' : ' disabled'}>${IC.back}</button><span class="count">Drill ${ui.i + 1} of ${TR.n}</span><button type="button" class="xbtn" data-act="nextd" aria-label="Next drill"${ui.i + 1 < TR.n ? '' : ' disabled'}>${IC.chev}</button></div>
       </div>
-      <div class="steps" aria-hidden="true">${LAD.drills.map((_, k) => `<span class="${k === ui.i ? 'c' : dn.includes(k) ? 'f' : ''}"></span>`).join('')}</div>`;
+      <div class="steprow"><div class="steps" aria-hidden="true">${LAD.drills.map((_, k) => `<span class="${k === ui.i ? 'c' : dn.includes(k) ? 'f' : ''}"></span>`).join('')}</div>${mixLink()}</div>`;
   }
+  /* the one way into Keep going mode: a small link beside the step bar (and on the track-done screen) */
+  const mixLink = () => `<a class="linkb mixlink" href="${trackHref(MIX_ID)}">Keep going: mixed questions</a>`;
   const sprintCard = () => `<a class="card sprint raised press" href="${SPRINT}"><span class="htext"><span class="eyebrow">Want a quick round?</span><b>Try SQL Sprint</b><span class="label">14 short lessons, from SELECT to GROUP BY, graded on the rows your query returns.</span></span>${IC.chev}</a>`;
   const plainTop = () => `${siteCrumb()}<div class="brand">SQL Drill</div>${palBtn()}`;
 
+  const moveLine = d => `The move: ${esc(d.move)}. ${esc(d.why)}`;
   function questionView() {
     const it = itemFor(ui.i), d = it.d, fb = ui.fb, solved = !!(fb && (fb.kind === 'ok' || fb.kind === 'assist'));
     const want = it.expected.columns;
@@ -1005,12 +1117,12 @@ html .rv.in{opacity:1;transform:none}
     const body = `<div class="qgrid">
       <section class="qside" aria-label="The question">
         ${trackBar()}
-        <span class="eyebrow">Drill ${ui.i + 1} · ${esc(d.adds)}</span>
+        <span class="eyebrow">${MIX ? 'Which move does this one need?' : `Drill ${ui.i + 1} · ${esc(d.adds)}`}</span>
         <h1 tabindex="-1" class="prompt">${esc(d.q)}</h1>
         <div class="asks"><span class="label">Come back with</span>${want.map(c => `<code>${esc(c)}</code>`).join('')}</div>
         ${d.pre ? `<div class="warmnote"><b>Before you run it:</b> ${esc(d.pre)}</div>` : ''}
         ${tablesCard(it.src)}
-        <details class="hint"><summary>Show hint</summary><div class="hb"><p>${esc(d.why || '')}</p><p><b>Shape:</b></p><pre class="code">${esc(it.shape)}</pre>${guide}</div></details>
+        <details class="hint"><summary>Show hint</summary><div class="hb"><p>${esc((MIX ? d.clue : d.why) || '')}</p><p><b>Shape:</b></p><pre class="code">${esc(it.shape)}</pre>${guide}</div></details>
       </section>
       <section class="qwork" aria-label="Your query">
         ${helpBox(it)}
@@ -1022,11 +1134,14 @@ html .rv.in{opacity:1;transform:none}
     ${siteFooter()}`;
     let dock, cls = '';
     if (!solved) dock = dockGo('Run', 'check', ' id="checkBtn"');
-    else if (fb.kind === 'ok') { cls = 'ok fb'; dock = `<div class="fbrow">${face('smile', 44)}<p class="fbt"><b>Match</b>${fb.msg}</p></div><p class="whyl">Why it matters: ${esc(d.why || '')}</p><button class="cont" data-act="next">Continue</button>`; }
+    else if (fb.kind === 'ok') { cls = 'ok fb'; dock = `<div class="fbrow">${face('smile', 44)}<p class="fbt"><b>Match</b>${fb.msg}</p></div><p class="whyl">${MIX ? moveLine(d) : `Why it matters: ${esc(d.why || '')}`}</p><button class="cont" data-act="next">Continue</button>`; }
+    else if (MIX) { cls = 'fb'; dock = `<div class="fbrow">${face('smile', 44)}<p class="fbt"><b>Done. On to the next one</b>${moveLine(d)}</p></div><button class="cont" data-act="next">Continue</button>`; }
     else { cls = 'fb'; dock = `<div class="fbrow">${face('smile', 44)}<p class="fbt"><b>Done. On to the next one</b>You finished it with the whole query shown, so it doesn't count as done yet. It stays open in this track for another try.</p></div><button class="cont" data-act="next">Continue</button>`; }
     return [plainTop(), body, dock, cls];
   }
 
+  /* mixed questions show the same keys every time, so the keys never give the move away */
+  const MIX_KEYS = ['SELECT', '*', ',', 'FROM', 'WHERE', "'", '=', '>', 'AND', 'COUNT(', 'SUM(', 'AVG(', ')', 'AS', 'GROUP BY', 'HAVING', 'ORDER BY', 'DESC', 'LIMIT', 'DISTINCT', 'JOIN', 'LEFT JOIN', 'ON', 'IS NULL', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END', 'MIN(', 'MAX(', '('];
   function workArea(it, solved) {
     const all = it.tiles.concat(it.decoys.map(x => x.tile));
     if (ui.blocks) {
@@ -1039,7 +1154,7 @@ html .rv.in{opacity:1;transform:none}
     const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
     return `<div><label class="label" for="q">Your query</label>
         ${ui.carried && !solved ? `<p class="label carry">Your query from drill ${ui.carried} is already in. Add the one new thing.</p>` : ''}
-        ${solved ? '' : `<div class="kstrip" role="group" aria-label="SQL keys">${it.keys.map(k => `<button type="button" class="key" data-act="key" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>`}
+        ${solved ? '' : `<div class="kstrip${MIX ? ' oneline' : ''}" role="group" aria-label="SQL keys">${(MIX ? MIX_KEYS : it.keys).map(k => `<button type="button" class="key" data-act="key" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>`}
         <textarea id="q" class="editor" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="Type your SQL here"${solved ? ' readonly' : ''}>${esc(ui.draft)}</textarea>
         ${solved ? '' : `<div class="runrow"><button type="button" class="linkb" data-act="blocks">Stuck? Build it with blocks</button><span class="label keyhint">${mac ? '⌘' : 'Ctrl'} + Enter runs it</span></div>`}</div>`;
   }
@@ -1056,10 +1171,11 @@ html .rv.in{opacity:1;transform:none}
     const body = `<div class="donebadge gloss">${face('happy', 84)}</div><h1 tabindex="-1" class="center">${esc(TR.name)}: done</h1>
       <p class="center" style="margin:0;font-weight:700">${esc(STORY.doneLine)}</p>
       <div class="tiles3"><div class="stat"><b>${doneIn(SLUG).length}/${TR.n}</b><span>Drills</span></div><div class="stat"><b>${firstIn(SLUG).length}</b><span>First try</span></div><div class="stat"><b>${Math.round(secs / 60)} min</b><span>Time</span></div></div>
-      ${nextT ? `<a class="card hero raised press" href="?ladder=${nextT.id}" style="text-decoration:none;color:inherit">${spot(nextT.spot)}<span class="htext"><span class="eyebrow">Next track</span><b style="font-family:var(--round);font-weight:400;font-size:20px">${esc(nextT.name)}</b><span class="label">“${esc(nextT.ask)}”</span></span>${IC.chev}</a>` : ''}
+      ${nextT ? `<a class="card hero raised press" href="${trackHref(nextT.id)}" style="text-decoration:none;color:inherit">${spot(nextT.spot)}<span class="htext"><span class="eyebrow">Next track</span><b style="font-family:var(--round);font-weight:400;font-size:20px">${esc(nextT.name)}</b><span class="label">“${esc(nextT.ask)}”</span></span>${IC.chev}</a>` : ''}
+      <p class="center" style="margin:0">${mixLink()}</p>
       ${sprintCard()}
       ${siteFooter()}`;
-    const dock = nextT ? `<button class="soft" data-act="open" data-i="0">Drill 1 again</button><a class="go gloss" href="?ladder=${nextT.id}"><span>Next track</span></a>` : dockGo('Drill 1 again', 'open', ' data-i="0"');
+    const dock = nextT ? `<button class="soft" data-act="open" data-i="0">Drill 1 again</button><a class="go gloss" href="${trackHref(nextT.id)}"><span>Next track</span></a>` : dockGo('Drill 1 again', 'open', ' data-i="0"');
     return [plainTop(), body, dock, ''];
   }
   function errorView(msg) {
@@ -1088,19 +1204,47 @@ html .rv.in{opacity:1;transform:none}
   function focusEnd() { const q = $('q'); if (!q) return false; q.focus({ preventScroll: true }); const n = q.value.length; try { q.setSelectionRange(n, n); } catch (e) {} return true; }
   const carryGet = () => { try { return JSON.parse(lsGet(CARRY + SLUG) || 'null'); } catch (e) { return null; } };
   function openDrill(i, first) {
-    ui.i = i; ui.misses = 0; ui.fb = null; ui.lastRes = null; ui.usedDecoy = null; ui.blocks = false;
+    ui.i = i; ui.misses = 0; ui.said = null; ui.fb = null; ui.lastRes = null; ui.usedDecoy = null; ui.blocks = false;
     ui.blk = []; ui.draft = ''; ui.carried = 0; ui.attemptNo = 0; ui.drillSecs = 0;
     const c = carryGet();
     if (i > 0 && c && c.i === i - 1 && typeof c.sql === 'string' && c.sql.trim()) { ui.draft = c.sql.trim().replace(/;\s*$/, '') + '\n'; ui.carried = i; }
     const it = itemFor(i);
     ui.blkOrder = shuffle(it.tiles.concat(it.decoys.map(x => x.tile)).map((_, k) => k));
-    lsSet(RUNG + SLUG, String(i));
+    if (!MIX) lsSet(RUNG + SLUG, String(i));
     go('question', first ? { first: true } : undefined); startClock();
+  }
+
+  /* ── Keep going mode: pick the next question. The first few are one-table questions; after that everything mixes.
+     Never the same move twice in a row, and a question waits until most of the others have had a turn. ── */
+  function mixSeen() {
+    let m = null; try { m = JSON.parse(lsGet(MIX_KEY) || 'null'); } catch (e) {}
+    const strs = a => Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
+    return { ids: strs(m && m.ids), asked: strs(m && m.asked) };
+  }
+  function pickMix(seen, level, lastMove) {
+    const pool = LAD.pool.filter(t => t.level <= level);
+    const rest = seen.ids.slice(-Math.floor(pool.length * 0.6));
+    let c = pool.filter(t => t.move !== lastMove && !rest.includes(t.id));
+    if (!c.length) c = pool.filter(t => t.move !== lastMove);
+    const t = c[Math.floor(Math.random() * c.length)];
+    /* the version of it that came up longest ago, or never */
+    const age = shuffle(t.vary.map((_, k) => k)).map(k => ({ k, at: seen.asked.lastIndexOf(t.id + ':' + k) })).sort((a, b) => a.at - b.at);
+    return { t, k: age[0].k };
+  }
+  function mixDrill(t, k) { const v = t.vary[k]; return { id: t.id, move: t.move, clue: t.clue, why: t.why, sortBy: t.sortBy, q: t.q(v), sql: t.sql(v) }; }
+  function nextMix(first) {
+    const seen = mixSeen(), last = LAD.drills[LAD.drills.length - 1];
+    const { t, k } = pickMix(seen, ui.mixN < 3 ? 1 : ui.mixN < 8 ? 2 : 3, last ? last.move : '');
+    ui.mixN += 1;
+    lsSet(MIX_KEY, JSON.stringify({ ids: seen.ids.concat(t.id).slice(-60), asked: seen.asked.concat(t.id + ':' + k).slice(-200) }));
+    LAD.drills.push(mixDrill(t, k));
+    openDrill(LAD.drills.length - 1, first);
   }
 
   /* ── Checking ── */
   function nudge(why, u, it) {
     const e = it.expected;
+    if (why === 'none') return `Your query ran, but no rows came back. This one should return ${e.values.length.toLocaleString()}.`;
     if (why === 'cols') return `You got ${u.columns.length} ${u.columns.length === 1 ? 'column' : 'columns'}. The question wants ${e.columns.length}: ${e.columns.map(c => `<code>${esc(c)}</code>`).join(' ')}.`;
     if (why === 'rows') return `You got ${u.values.length.toLocaleString()} ${u.values.length === 1 ? 'row' : 'rows'}. This query should return ${e.values.length.toLocaleString()}. Check the filter${/GROUP BY/i.test(it.src) ? ' and the grouping' : ''}.`;
     if (why === 'order') return 'Right rows, wrong order. Check the ORDER BY: the column and the direction.';
@@ -1115,11 +1259,19 @@ html .rv.in{opacity:1;transform:none}
     const all = it.tiles.concat(it.decoys.map(x => x.tile));
     const decoyMsg = ui.blocks ? it.decoys.filter(x => ui.blk.some(k => all[k] === x.tile)).map(x => x.msg)[0] : null;
     const r = tryRun(sql);
-    if (r.err) { ui.lastRes = null; miss(esc(r.err) + (decoyMsg ? ' ' + esc(decoyMsg) : '') + ' Fix the line and run it again.', true); return; }
+    ui.said = null;
+    if (r.err) { ui.lastRes = null; ui.sawWhy = whatWentWrong(sql, it, '', r.err); miss(esc(r.err.replace(/\.?$/, '.')) + (decoyMsg ? ' ' + esc(decoyMsg) : '') + ' Fix the line and run it again.', true); return; }
     ui.lastRes = r.res;
     const why = compare(r.res, it.expected, it.ordered);
     if (!why) {
       const assisted = ui.misses >= 2, firstTry = ui.misses === 0;
+      if (MIX) {   /* nothing is scored or saved */
+        const n = r.res.values.length;
+        ui.fb = assisted ? { kind: 'assist' } : { kind: 'ok', msg: n === 1 ? 'One row, and it’s the right one.' : `${n.toLocaleString()} rows, and they’re the right ones.` };
+        stopClock(); render(); say((assisted ? 'Done. ' : 'Match. ') + 'The move: ' + it.d.move + '.'); focusSel('.dock .cont');
+        try { if (window.gtag) gtag('event', 'drill_match', { track: SLUG, drill: it.d.id, mode: ui.blocks ? 'blocks' : 'type' }); } catch (e) {}
+        return;
+      }
       logAttempt(true);
       lsSet(CARRY + SLUG, JSON.stringify({ i: ui.i, sql }));
       const dn = doneIn(SLUG), wasDone = dn.includes(ui.i);
@@ -1136,13 +1288,13 @@ html .rv.in{opacity:1;transform:none}
     }
     let msg = nudge(why, r.res, it);
     if (decoyMsg) msg = esc(decoyMsg) + ' ' + msg;
+    ui.sawWhy = whatWentWrong(sql, it, why, '');
     miss(msg, false);
   }
   /* a miss keeps the drill open, with the help right above the query box */
   function miss(msg, err) {
     ui.misses += 1;
-    logAttempt(false);
-    save.streak = 0; persist();
+    if (!MIX) { logAttempt(false); save.streak = 0; persist(); }
     ui.fb = { kind: 'bad', err, msg };
     render();
     say((err ? 'SQLite could not run that. ' : 'Not yet. ') + (ui.misses === 1 ? 'The first half of the query is above your answer.' : 'The whole query is above your answer.'));
@@ -1179,7 +1331,13 @@ html .rv.in{opacity:1;transform:none}
       case 'nextd': if (ui.i + 1 < TR.n) openDrill(ui.i + 1); break;
       case 'reload': location.reload(); break;
       case 'check': check(); break;
+      case 'said': {
+        keepDrafts(); ui.said = el.dataset.v === 'yes' ? 'yes' : 'no'; render();
+        if (mq('(pointer:fine)') && !ui.blocks) focusEnd(); else focusSel('#sayDone');   /* a phone keyboard stays closed so the line can be read */
+        say(($('sayDone') || {}).textContent || ''); break;
+      }
       case 'next': {
+        if (MIX) { nextMix(); break; }
         const n = nextIdx();
         if (ui.i + 1 < TR.n && !doneIn(SLUG).includes(ui.i + 1)) openDrill(ui.i + 1);
         else if (n < 0) go('done');
@@ -1243,7 +1401,8 @@ html .rv.in{opacity:1;transform:none}
       }
       SCHEMA_INFO = readSchema();
       /* 2.1: no landing screen. Open the first drill not done yet (or the last one opened, once the track is done). */
-      window.__drill = { itemFor, compare, tryRun, TRACKS, SLUG, get save() { return save; }, ui, stripSql, firstHalf };
+      window.__drill = { MIX, LAD, mixDrill, pickMix, whatWentWrong, itemFor, compare, tryRun, TRACKS, SLUG, get save() { return save; }, ui, stripSql, firstHalf };
+      if (MIX) { nextMix(true); return; }
       const n = nextIdx(), last = Number(lsGet(RUNG + SLUG));
       openDrill(n >= 0 ? n : (Number.isInteger(last) && last >= 0 && last < TR.n ? last : 0), true);
     })

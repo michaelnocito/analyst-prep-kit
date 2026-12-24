@@ -9,7 +9,7 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
-## [4.55.0] - 2026-12-24
+## [4.57.0] - 2026-12-24
 
 ### Changed
 - The 11 combined guides (10 pages, since the CTE guide now lives in Dates and Window Functions): one short question per section and no question at the top of the page (Michael: "all of these questions should serve to lower cognitive resistance, not increase by inducing more friction").
@@ -17,6 +17,38 @@ conventions; semver where it makes sense for a static-site product:
 
 ### Kept
 - Every explanation, example, table and knowledge check. Each question still stays in view while its section is read.
+
+## [4.56.0] - 2026-12-24
+
+### Added
+- SQL Drill 2.2: Keep going mode. Mixed questions with no end, no score and no count, so people practice choosing the right move. A small link beside the step bar opens it; the drill still opens straight on a query box. 39 kinds of question in 109 versions, over the Customer migration tables. The move is named only after the query is finished.
+- SQL Drill 2.2: after a miss, the help asks "Could you say what went wrong in one sentence?" "Not yet" shows one way to see it. Skipping it is fine.
+
+### Fixed
+- SQL Drill: a query that ran but found no rows was told it had 0 columns. It now says no rows came back.
+
+### Removed
+- `proto/`, the unlinked SQL Chicken Hour test page from July. Its two ideas are now in SQL Drill.
+
+### Kept
+- Saved drill progress. Keep going mode saves nothing in `sqlDrill.v1`.
+
+## [4.55.1] - 2026-12-24
+
+### Fixed
+- Excel kit 2.1: in narrow windows a question's sample table is a little shorter, so its bottom scroll bar clears the Check button under a two-line question.
+- The picture in "Name, Add and Save Your Sheets" shows its tab colors, so they match the color key.
+
+## [4.55.0] - 2026-12-24
+
+### Changed
+- Excel kit 2.1 (shell v19): the last fixes from Michael's December 13 to 16 comments.
+- "Arrange a formula" questions build one formula line from the blocks, with Undo and Clear (47 questions). They used to stack the pieces as a list.
+- A question's sample table ends above the Check button, so its bottom scroll bar shows without scrolling the page.
+- 78 prompts put the job first ("Write a formula in F2 that finds the average cost") in place of naming the cell first.
+
+### Added
+- Pictures under How it works for 10 more Excel lessons (35 in all): fill down, number formats, headers in view, copy and paste, readable sheets, sheet names, COUNTIF, work across sheets, transpose and readable charts.
 
 ## [4.54.0] - 2026-12-24
 
