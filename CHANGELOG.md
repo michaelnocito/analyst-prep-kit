@@ -18,6 +18,9 @@ conventions; semver where it makes sense for a static-site product:
 ### Fixed
 - SQL Drill: a query that ran but found no rows was told it had 0 columns. It now says no rows came back.
 
+### Removed
+- `proto/`, the unlinked SQL Chicken Hour test page from July. Its two ideas are now in SQL Drill.
+
 ### Kept
 - Saved drill progress. Keep going mode saves nothing in `sqlDrill.v1`.
 
