@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.64.0] - 2026-12-24
+
+### Changed
+- SQL kit shell v30 (release 39): the last 40 questions, in 34 lessons, that asked for a row count or a result nobody could see now show the query, its result and the rows behind it, and ask what it means (Michael, 2026-12-24).
+- On a phone, the tables in those questions show only the columns that matter, so the answer never sits off the side.
+
+### Kept
+- Lesson ids, the order and number of questions, saved progress, points, badges and reviews.
+
 ## [4.63.3] - 2026-12-24
 
 ### Changed
