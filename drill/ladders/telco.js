@@ -14,12 +14,11 @@ const LADDER = {
     telco_customers: 'one row = one customer',
     personas: 'one row = one tenure bucket'
   },
-  footnote: 'The chart half of this practice is <a href="../tableau/viz-drill/?track=telco">Viz Drill, Telco Churn track</a>: same 7,043 customers, same questions, built with shelves instead of clauses. The finished dashboard is <a href="https://public.tableau.com/app/profile/michael.nocito8651/viz/TelcoCustomerChurnRiskPersonas/Story1" target="_blank" rel="noopener">on Tableau Public</a>.',
   drills: [
 
   { adds: 'List the customers who can leave any month',
     q: 'Which customers are on a month to month contract, and what do they pay?',
-    why: 'The base shape: named columns with a filter. Month to month means the customer can walk at the end of any month.',
+    why: "SELECT names the columns. WHERE keeps the rows that pass a test. A month to month customer can leave at the end of any month.",
     guide: { href: '../guides/sql-foundations/', label: 'Read: SELECT, FROM and WHERE' },
     header:
 `-- Purpose: List the month-to-month customers with what they pay and whether they left
@@ -33,7 +32,7 @@ WHERE contract = 'Month-to-month';`,
 
   { adds: 'Put the biggest bill on top',
     q: 'Which month to month customers pay the most?',
-    why: 'Sort the rows so the biggest bill is on top. The filter has not changed, so the row count cannot either.',
+    why: "ORDER BY sorts the list. DESC puts the biggest bill first.",
     guide: { href: '../guides/sql-foundations/', label: 'Read: sorting with ORDER BY' },
     header:
 `-- Purpose: Rank the month-to-month customers by monthly bill, largest first
@@ -48,7 +47,7 @@ ORDER BY monthly_charges DESC;`,
 
   { adds: 'Cut it to a top ten',
     q: 'What are the ten biggest bills on a month to month contract?',
-    why: 'Cut the list to a top ten, which is what a ranking usually ships as.',
+    why: "LIMIT keeps only the first rows after the sort.",
     guide: { href: '../guides/sql-foundations/', label: 'Read: LIMIT and top-N lists' },
     header:
 `-- Purpose: Top 10 month-to-month customers by monthly bill
@@ -59,13 +58,13 @@ FROM telco_customers
 WHERE contract = 'Month-to-month'
 ORDER BY monthly_charges DESC
 LIMIT 10;`,
-    pre: "How many of those ten do you expect to have churned?",
+    pre: "How many of those ten do you expect to have left?",
     rows: 10 },
 
   { adds: 'Count the whole base instead of listing it',
     q: 'How many customers are there in total?',
-    why: 'COUNT(*) counts rows. Dropping the filter puts every customer back, and one number comes back instead of a list.',
-    guide: { href: '../guides/sql-count-function/', label: 'Read: COUNT and what it counts' },
+    why: "COUNT(*) counts rows. Take the WHERE off and every customer is counted.",
+    guide: { href: '../guides/sql-foundations/#three-counts', label: 'Read: COUNT and what it counts' },
     header:
 `-- Purpose: Total customers in the base
 -- Source:  telco_customers, one row = one customer`,
@@ -77,8 +76,8 @@ FROM telco_customers;`,
 
   { adds: 'Count each group separately',
     q: 'How big is each customer group?',
-    why: 'GROUP BY splits the count into one row per persona. A persona here is just a tenure bucket with a name on it.',
-    guide: { href: '../guides/sql-group-by-having/', label: 'Read: GROUP BY without a fake answer' },
+    why: "GROUP BY gives one row per group. A persona here is a name for how long someone has been a customer.",
+    guide: { href: '../guides/sql-foundations/#group-by', label: 'Read: GROUP BY without a fake answer' },
     header:
 `-- Purpose: Customer count per persona
 -- Source:  telco_customers, one row = one customer`,
@@ -92,8 +91,8 @@ ORDER BY customers DESC;`,
 
   { adds: 'Turn a 1 and 0 column into a churn rate',
     q: 'What share of each group left?',
-    why: 'churned is 1 when the customer left and 0 when they stayed. The average of 1s and 0s is the share who left, and multiplying by 100 makes it a percentage. This is the whole trick behind almost every rate you will write.',
-    guide: { href: '../guides/sql-group-by-having/', label: 'Read: aggregates inside a group' },
+    why: "churned is 1 for a customer who left and 0 for one who stayed. The average of those 1s and 0s is the share who left, and times 100 makes it a percent.",
+    guide: { href: '../guides/sql-foundations/#group-by', label: 'Read: aggregates inside a group' },
     header:
 `-- Purpose: Churn rate per persona, as a percentage
 -- Source:  telco_customers, one row = one customer
@@ -110,8 +109,8 @@ ORDER BY churn_rate DESC;`,
 
   { adds: 'Keep only the groups above a line',
     q: 'Which groups churn at more than 25%?',
-    why: 'HAVING filters groups after they are built. WHERE could not do this, because there is no such thing as a single customer with a 28% churn rate.',
-    guide: { href: '../guides/sql-group-by-having/', label: 'Read: why HAVING is not WHERE' },
+    why: "HAVING filters the groups after they are built. WHERE can’t, because a single customer has no churn rate.",
+    guide: { href: '../guides/sql-foundations/#group-by', label: 'Read: why HAVING is not WHERE' },
     header:
 `-- Purpose: Personas churning above 25%, the ones worth a retention play
 -- Source:  telco_customers, one row = one customer`,
@@ -128,8 +127,9 @@ ORDER BY churn_rate DESC;`,
 
   { adds: 'Ask the same question about contracts',
     q: 'Does the contract someone signed change how often they leave?',
-    why: 'Same aggregate, a different grouping column. This is the mechanism behind the persona gap, and it is a bigger spread than the personas themselves.',
-    guide: { href: '../guides/sql-group-by-having/', label: 'Read: choosing what to group by' },
+    why: "Same calculation, different groups. Change the GROUP BY column and you ask a new question.",
+    after: "42.7% of month to month customers left, against 2.8% on two year contracts.",
+    guide: { href: '../guides/sql-foundations/#group-by', label: 'Read: choosing what to group by' },
     header:
 `-- Purpose: Churn rate by contract type
 -- Source:  telco_customers, one row = one customer`,
@@ -145,10 +145,10 @@ ORDER BY churn_rate DESC;`,
 
   { adds: 'Bring in a column from the other table',
     q: 'What tenure range does each persona actually cover?',
-    why: 'The persona name says nothing about how long that is. personas holds the range and the lifecycle order, and a JOIN puts them beside the numbers.',
+    why: "A persona name doesn’t say how many months it covers. The personas table does, and a JOIN puts that beside the numbers.",
     guide: { href: '../guides/sql-joins/', label: 'Read: JOINs and what they match on' },
     header:
-`-- Purpose: Churn rate per persona, labelled with its tenure range, in lifecycle order
+`-- Purpose: Churn rate per persona, labeled with its tenure range, in lifecycle order
 -- Source:  telco_customers, one row = one customer
 --          personas, one row = one tenure bucket`,
     sql:
@@ -164,8 +164,8 @@ ORDER BY p.lifecycle_order;`,
     rows: 4 },
 
   { adds: 'Write your own buckets',
-    q: 'Is this really a first year problem?',
-    why: 'CASE builds a column that is not in the table. Two buckets instead of four, and the answer gets blunter: the first year against everything after it.',
+    q: "Is this really a first year problem? Label customers First year up to 12 months, and Past the first year after that.",
+    why: "CASE builds a column the table doesn’t have. Here it sorts customers into two groups by how long they have stayed.",
     guide: { href: '../guides/sql-case-expression/', label: 'Read: CASE, building a column that is not there' },
     header:
 `-- Purpose: Churn in the first year against churn after it
@@ -181,9 +181,10 @@ ORDER BY churn_rate DESC;`,
     rows: 2 },
 
   { adds: 'Put three numbers beside each other',
-    q: 'Are the customers who leave the cheap ones?',
-    why: 'Three aggregates in one query. The answer is no, and the reason is in the third column: they pay nearly full price and buy almost nothing else.',
-    guide: { href: '../guides/sql-aliasing/', label: 'Read: naming your columns with AS' },
+    q: "Does the group that leaves most also pay the least?",
+    why: "Several averages can sit side by side in one query. Give each one a clear name with AS.",
+    after: "The group that leaves most pays the least, $56.10 a month, and has the fewest add-ons.",
+    guide: { href: '../guides/sql-foundations/#aliases', label: 'Read: naming your columns with AS' },
     header:
 `-- Purpose: What each persona pays, what they buy, and how often they leave
 -- Source:  telco_customers, one row = one customer`,
@@ -200,8 +201,9 @@ ORDER BY churn_rate DESC;`,
 
   { adds: 'Finish on the table the project leads with',
     q: 'Who is leaving, and what makes them different?',
-    why: 'Everything from the last eleven drills in one query. This is the table the published analysis is built on, and you have just written it.',
-    guide: { href: '../guides/sql-teaching-comments/', label: 'Read: commenting a query you will hand over' },
+    why: "Everything from this track in one query. Nothing here is new, so build it one column at a time.",
+    after: "This is the table the published project leads with.",
+    guide: { href: '../guides/sql-comments/#read-out-loud', label: 'Read: commenting a query you will hand over' },
     header:
 `-- Purpose: The persona summary the churn analysis leads with
 -- Source:  telco_customers, one row = one customer

@@ -1,10 +1,12 @@
 # SQL Drill
 
-Live: https://michaelnocito.github.io/analyst-prep-kit/drill/ · Version 2.2.0 (2026-12-24) · Candy shell (design N)
+Live: https://michaelnocito.github.io/analyst-prep-kit/drill/ · Version 2.4.0 (2026-12-24) · Candy shell (design N)
 
 ## Question
 
 Can a learner write a working query from a business question, one new idea at a time? Each drill is the query from the drill before plus one new thing. The page opens straight on the next drill with the cursor in the query box (2.1, Michael: "this was a jump in code"). The learner types it, with "Stuck? Build it with blocks" one tap away, and it is checked on the rows it returns. A miss keeps the drill open: half the query first, the whole query second; finishing after the whole query moves on without marking the drill done. The last right query carries into the next drill.
+
+The idea sits in a line or two above every question (2.4). Show hint holds the shape of the query and the guide link. The screen also states everything a drill is graded on: the rows to use (`keep`), the labels (in `q`), and the decimals and the sort, which `readRules()` reads off the drill's own `sql`.
 
 After any miss, the help also asks "Could you say what went wrong in one sentence?" (2.2). Yes, Not yet (which shows one way to see it, by comparing the moves in the learner's query with one that works) and just typing on are all fine. Nothing is logged.
 
@@ -12,11 +14,11 @@ After any miss, the help also asks "Could you say what went wrong in one sentenc
 
 ## Source
 
-- Content: the ladder files, unchanged from v1. `drills.js` (Country gems) and `ladders/*.js` hold `LADDER` (name, blurb, grain, footnote, drills). Each drill has `adds`, `q`, `why`, `guide`, `header`, `sql`, `pre`, `rows`.
+- Content: the ladder files. `drills.js` (Country gems) and `ladders/*.js` hold `LADDER` (name, blurb, grain, drills). Each drill has `adds`, `q`, `why` (the idea, shown above the question, so it must not give the answer away), `guide`, `header`, `sql`, `pre`, `rows`, and where needed `keep` (rules carried over from earlier drills) and `after` (what the result shows, on the Match line).
 - Keep going mode: `ladders/mix.js`, 39 kinds of question in 109 versions, over the Customer migration tables. Its own rules are in the file header. Grading there is looser than in the tracks: column names, text case and rounding past two decimals don't matter, and order is checked only where the question asks for it.
 - Data: `data.js` (music gems), `ladders/*-data.js` (telco, Steam, migration, healthcare). Generated files; rerun the exporter or `ladders/build_migration_data.py`, never hand edit.
 - Engine: sql.js 1.10.2 (SQLite) from cdnjs.
-- Art: 3D objects (Fluent Emoji 3D by Microsoft, MIT), inlined: a check mark after a solved step and a trophy at the end. The drawings of Kofi were taken out on 2026-12-24.
+- Art: 3D objects (Fluent Emoji 3D by Microsoft, MIT), inlined: one object per track in the track list and on the next-track card, and a trophy at the end.
 
 ## Rebuild
 
@@ -54,9 +56,9 @@ Tracks: Country gems 13, GROUP BY and HAVING 12, Customer migration 13, Telco ch
 
 ## Known issues
 
-- Grading compares values, column names and sort order. Three drills still pass with their new ORDER BY line removed because the rows already come back in that order: Customer migration 11, Telco churn 9 and 10. Fix needs hidden variant rows or a reworded drill.
+- Grading compares values, column names and sort order. Rows that tie on the sort columns may come back in any order (2.4). Five drills still pass with their ORDER BY line removed because the rows already come back in that order: Customer migration 11, Telco churn 7 to 10. Fix needs hidden variant rows or a reworded drill.
 - Four drills have one decoy instead of two (Customer migration 12, Telco churn 4, Steam 4, Patient records 1). They are very short queries or one long merged line.
-- Harmless decoy spots (the decoy passes if placed somewhere other than its own spot): Country gems 5 and 6, GROUP BY 5, Telco churn 8, Steam 3, Patient records 2. Result grading allows them.
+- Harmless decoy spots (the decoy passes if placed somewhere other than its own spot): Country gems 5 and 6, GROUP BY 4 and 5, Telco churn 8, Steam 3 and 9. Result grading allows them.
 - Switching tracks reloads the page (each track file declares the same global names).
 - All drills are open; nothing is locked. The hero always points at the first drill not yet done in the open track.
 - Old v1 page archived at `99_Archive/drill-desktop_v1.html`.
