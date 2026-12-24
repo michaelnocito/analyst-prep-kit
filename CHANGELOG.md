@@ -9,6 +9,17 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.55.0] - 2026-12-24
+
+### Changed
+- Excel kit 2.1 (shell v19): the last fixes from Michael's December 13 to 16 comments.
+- "Arrange a formula" questions build one formula line from the blocks, with Undo and Clear (47 questions). They used to stack the pieces as a list.
+- A question's sample table ends above the Check button, so its bottom scroll bar shows without scrolling the page.
+- 78 prompts put the job first ("Write a formula in F2 that finds the average cost") in place of naming the cell first.
+
+### Added
+- Pictures under How it works for 10 more Excel lessons (35 in all): fill down, number formats, headers in view, copy and paste, readable sheets, sheet names, COUNTIF, work across sheets, transpose and readable charts.
+
 ## [4.54.0] - 2026-12-24
 
 ### Changed
