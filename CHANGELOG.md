@@ -9,6 +9,11 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.57.1] - 2026-12-24
+
+### Fixed
+- SQL Foundations, section 6: on a PC the answer `COUNT(minutes_to_close)` ran past its box. The three answers now sit one per line. Phones already showed them that way. The other 42 guides with answer boxes were checked and none has an answer too long for its box.
+
 ## [4.57.0] - 2026-12-24
 
 ### Changed
