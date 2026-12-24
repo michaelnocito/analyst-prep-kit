@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.57.0] - 2026-12-24
+
+### Changed
+- The 11 combined guides (10 pages, since the CTE guide now lives in Dates and Window Functions): one short question per section and no question at the top of the page (Michael: "all of these questions should serve to lower cognitive resistance, not increase by inducing more friction").
+- 73 section questions rewritten in everyday words: 6 words on average, was 13. The longest is 8 words, was 21.
+
+### Kept
+- Every explanation, example, table and knowledge check. Each question still stays in view while its section is read.
+
 ## [4.56.0] - 2026-12-24
 
 ### Added
