@@ -1,5 +1,12 @@
 # Working notes for Claude
 
+## Planning notes stay private (Michael, 2026-12-24)
+
+This repo is public, and GitHub Pages serves every file in it. Handoffs,
+roadmaps, run logs and plans live in the private `playtest-tracker` repo under
+`public-repo-notes/analyst-prep-kit/`. Write new ones there, never here.
+CHANGELOG.md, README.md and this file stay.
+
 ## No prices, and no "free" claims (Michael, 2026-11-30; updated 2026-12-20)
 
 Never show a price, cost, "$0 minimum", "pay what you want", "paid
