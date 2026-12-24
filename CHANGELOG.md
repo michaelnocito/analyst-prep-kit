@@ -9,6 +9,11 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.63.2] - 2026-12-24
+
+### Fixed
+- Hub: Say It Out Loud shows a speech balloon in place of a head, and kit names are bold.
+
 ## [4.63.1] - 2026-12-24
 
 ### Fixed
