@@ -9,5 +9,7 @@ async function page(browser,opts={}){
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.errs=errs;
  if(opts.init)await p.addInitScript(opts.init);
  return p;}
-async function ready(p){await p.waitForFunction(()=>window.__drill&&document.querySelector('.hero'),null,{timeout:30000});}
-module.exports={chromium,page,ready};
+async function ready(p){await p.waitForFunction(()=>window.__drill&&document.querySelector('.prompt'),null,{timeout:30000});}
+// CHROMIUM_PATH points at a browser when Playwright has none of its own
+const launch=()=>chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--headless=shell','--disable-gpu']}:{});
+module.exports={chromium,launch,page,ready};

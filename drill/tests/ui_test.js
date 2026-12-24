@@ -1,132 +1,97 @@
-// UI checks for the Candy drill. Usage: node t/ui.js [plant]
-const {chromium,page,ready}=require('./test_lib');const fs=require('fs');
-const PLANT=process.argv[2]||'';
-const results=[];const ok=(name,cond,info)=>{results.push([cond?'PASS':'FAIL',name,info||'']);};
-async function mk(b,opts={}){const p=await page(b,opts);
- if(PLANT){await p.context().route(/\/drill\/(\?.*)?$/,async route=>{let h=fs.readFileSync(require('path').resolve(__dirname,'../index.html'),'utf8');
-   if(PLANT==='order')h=h.replace("const hasOrder = sql => /\\bORDER\\s+BY\\b/i.test(sql);","const hasOrder = sql => false;");
-   if(PLANT==='mode')h=h.replace("function saveAns() { lsSet(ANS_KEY, JSON.stringify(ans)); }","function saveAns() {}");
-   if(PLANT==='hint')h=h.replace("${answerModes(it, solved)}${res}","${res}").replace("<details class=\"hint\"","${answerModes(it, solved)}<details class=\"hint\"");
-   if(PLANT==='nospace')h=h.replace("return ui.blk.map(k => all[k]).join(' ');","return ui.blk.map(k => all[k]).join('');");
-   route.fulfill({body:h,contentType:'text/html'});});}
- return p;}
-const tileBtn=async(p,text)=>{const bs=await p.$$('.bpool .tile');for(const x of bs){const t=(await x.evaluate(e=>[...e.childNodes].filter(n=>!(n.classList&&n.classList.contains('k'))).map(n=>n.textContent).join('')));if(t===text)return x;}return null;};
-const save=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('sqlDrill.v1')||'{}'));
-const noSide=p=>p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth);
-(async()=>{const b=await chromium.launch();
- let p=await mk(b);await p.goto('http://localhost:8765/drill/');await p.waitForSelector('.trk');
- ok('first visit asks for a track',(await p.$$('.trk')).length===6&&!!(await p.$eval('#dock',e=>e.hidden)));
- await p.click('.trk[data-pick="telco"]');await ready(p);ok('picking a track opens it',(await p.textContent('.storycard')).includes('Telco'));
- await p.click('.storylink');ok('Change track opens the picker',(await p.$$('.trk')).length===6);
- await p.goto('http://localhost:8765/drill/?ladder=music-country');await ready(p);
- ok('palette strip open by default',!(await p.$eval('#palette',e=>e.hidden)));
- ok('color tip shows on first visit',!(await p.$eval('#palhint',e=>e.hidden)));
- const hero=await p.$eval('.hero',e=>e.getBoundingClientRect().bottom),dockTop=await p.$eval('#dock',e=>e.getBoundingClientRect().top);
- ok('hero above dock at 390x844',hero<=dockTop,`${hero} vs ${dockTop}`);
- ok('palette button on home',!!(await p.$('.top [data-act="palette"]')));
- ok('one main action in dock',(await p.$$('#dock .go')).length===1);
- // Blocks: drill 1
- await p.click('.hero');await p.waitForSelector('.prompt');
- ok('blocks is the first-visit mode',await p.$eval('[data-m="blocks"]',e=>e.getAttribute('aria-pressed'))==='true');
- ok('answer-mode tip shows',!!(await p.$('.amtip')));
- const hy=await p.$eval('details.hint',e=>e.getBoundingClientRect().top),ay=await p.$eval('.amode',e=>e.getBoundingClientRect().top);
- ok('hint sits above the answer',hy<ay);
- ok('no sideways scroll (blocks)',await noSide(p));
- let it=await p.evaluate(()=>{const x=window.__drill.itemFor(0);return {tiles:x.tiles,decoys:x.decoys};});
- for(const t of it.tiles){const x=await tileBtn(p,t);await x.click();}
- await p.click('#checkBtn');await p.waitForSelector('.dock.ok',{timeout:5000}).catch(()=>{});
- ok('blocks: right tiles give a match',!!(await p.$('.dock.ok')),await p.textContent('#dock'));
- let s=await save(p);ok('drill saved as done',JSON.stringify(s.done)==='{"music-country":[0]}');
- ok('attempt logged with answer_mode blocks',s.att&&s.att[0]&&s.att[0].answer_mode==='blocks'&&s.att[0].is_correct===1);
- ok('switch locked after a correct answer',await p.$eval('[data-m="type"]',e=>e.disabled));
- await p.click('.dock .cont');await p.waitForSelector('.prompt');
- // decoy miss on drill 2
- it=await p.evaluate(()=>{const x=window.__drill.itemFor(1);return {tiles:x.tiles,decoys:x.decoys};});
- const dc=it.decoys[0];const seq=it.tiles.slice();seq[dc.swap]=dc.tile;
- for(const t of seq){const x=await tileBtn(p,t);await x.click();}
- await p.click('#checkBtn');await p.waitForSelector('.dock.bad');
- ok('decoy misses with its teaching message',(await p.textContent('#dock')).includes(dc.msg.slice(0,30)),dc.tile);
- const dockTxt=await p.textContent('#dock');ok('first miss does not show the answer',!(await p.$eval('details.hint',e=>e.open)));
- await p.click('.dock .cont');
- // order matters: the same query sorted the wrong way must miss
- await p.click('[data-m="type"]');const s2=await p.evaluate(()=>window.__drill.itemFor(1).src);await p.fill('#q',s2.replace(/DESC/,'ASC'));await p.click('#checkBtn');await p.waitForSelector('.dock.ok,.dock.bad');
- ok('wrong sort order misses',!!(await p.$('.dock.bad'))&&(await p.textContent('#dock')).includes('order'));await p.click('.dock .cont');
- // Fill
- await p.click('[data-m="fill"]');
- ok('tip hides after the first switch',!(await p.$('.amtip')));
- let st=await p.evaluate(()=>JSON.parse(localStorage.getItem('candy.answer.v1')));ok('fill saved as default',st&&st.mode==='fill'&&st.tip===1);
- ok('switching clears the Not yet panel',!(await p.$('.dock.bad')));
- const nAtt=(await save(p)).att.length;
- await p.click('#checkBtn');ok('empty blank logs nothing',(await save(p)).att.length===nAtt);
- const fp=await p.evaluate(()=>window.__drill.itemFor(1).fillParts);
- const ins=await p.$$('.fin');
- for(let k=0;k<ins.length;k++){await ins[k].fill(k===0?'zzq':fp[2*k+1]);}
- await p.click('#checkBtn');await p.waitForSelector('.dock.ok,.dock.bad');ok('wrong word in a blank misses',!!(await p.$('.dock.bad')));
- await p.click('.dock .cont');
- for(let k=0;k<ins.length;k++){await (await p.$$('.fin'))[k].fill(fp[2*k+1]);}
- ok('no sideways scroll (fill)',await noSide(p));
- await (await p.$$('.fin'))[0].press('Enter');await p.waitForSelector('.dock.ok,.dock.bad');
- ok('fill: Enter checks and right words match',!!(await p.$('.dock.ok')),await p.textContent('#dock'));
- await p.click('.dock .cont');await p.waitForSelector('.prompt');
- // Type
- await p.click('[data-m="type"]');
- ok('no sideways scroll (type)',await noSide(p));
- const kp=await p.$('.kstrip');const ky=await kp.evaluate(e=>e.getBoundingClientRect().bottom),ty=await p.$eval('#q',e=>e.getBoundingClientRect().top);
- ok('key strip directly above the box',ky<=ty&&ty-ky<12);
- const keyTexts=await p.$$eval('.key',e=>e.map(x=>x.textContent));
- ok('key strip has no column names',!keyTexts.some(k=>/artist|track|listeners|gem_page/.test(k)),keyTexts.join(' '));
- await p.focus('#q');await p.click('.key[data-k="SELECT"]');
- ok('key keeps focus in the box',await p.evaluate(()=>document.activeElement.id==='q'));
- ok('key inserts at the cursor',(await p.$eval('#q',e=>e.value))==='SELECT ');
- await p.fill('#q','SELEC artist FROM gem_page');await p.click('#checkBtn');await p.waitForSelector('.dock.bad');
- const a1=(await save(p)).att.length;ok('engine error shown',(await p.textContent('#dock')).includes('SQLite could not run that'));
- await p.click('.dock .cont');
- const sql3=await p.evaluate(()=>window.__drill.itemFor(2).src);
- // palette keeps draft
- await p.fill('#q','SELECT 1');await p.click('[data-f="grape"]');ok('color change keeps the typed draft',(await p.$eval('#q',e=>e.value))==='SELECT 1');
- await p.fill('#q','SELECT artist FROM gem_page');await p.click('#checkBtn');await p.waitForSelector('.dock.bad');await p.click('.dock .cont');
- await p.click('#checkBtn');await p.waitForSelector('.dock.bad');await p.click('.dock .cont');
- ok('engine error did not count as an attempt',(await save(p)).att.filter(a=>a.drill_number===3).length===2);
- ok('after 2 misses the hint opens with the query',await p.$eval('details.hint',e=>e.open&&e.textContent.includes('The query')));
- await p.fill('#q',sql3);await p.click('#checkBtn');await p.waitForSelector('.dock.ok');
- s=await save(p);const last=s.att[s.att.length-1];ok('answer-shown flag on the attempt after 2 misses',last.is_answer_shown===1&&last.answer_mode==='type');
- ok('streak reset after misses',s.streak===0);
- // reload keeps mode, no tip, strip open, color kept
- await p.reload();await ready(p);
- ok('color tip never returns',await p.$eval('#palhint',e=>e.hidden));
- ok('palette still open after reload',!(await p.$eval('#palette',e=>e.hidden)));
- ok('color kept',await p.evaluate(()=>document.documentElement.dataset.flavor==='grape'));
- await p.click('.hero');await p.waitForSelector('.prompt');
- ok('mode survives reload and carries to the next drill',await p.$eval('[data-m="type"]',e=>e.getAttribute('aria-pressed'))==='true'&&!(await p.$('.amtip')));
- // other screens
- await p.click('[data-act="quit"]');
- for(const sc of ['tables','progress','achievements','mydata','brk']){
-   { if(!(await p.$eval('#moreList',e=>!e.hidden)))await p.click('[data-act="toggleMore"]');await p.click(`[data-s="${sc}"]`);}
-   ok(`${sc}: back pill and palette button`,!!(await p.$('.top [data-act="back"]'))&&!!(await p.$('.top [data-act="palette"]')));
-   ok(`${sc}: no sideways scroll`,await noSide(p));
-   if(sc==='tables'){await p.fill('#tq','genre');await p.waitForTimeout(100);ok('tables search filters',(await p.textContent('#tcount')).includes('match'));}
-   if(sc==='mydata'){await p.fill('#mq','SELECT answer_mode, COUNT(*) FROM attempts GROUP BY answer_mode');await p.click('[data-act="myrun"]');ok('my data query runs',(await p.textContent('main')).includes('blocks'));
-     await p.click('[data-act="chal"][data-k="0"]');await p.fill('#mq','SELECT attempt_id, time_spent_seconds FROM attempts');await p.click('[data-act="myrun"]');ok('challenge graded',!!(await p.$('.mfb.ok')));}
-   if(sc==='brk'){await p.click('[data-act="bmins"][data-m="5"]');ok('break timer starts',!!(await p.$('#bclock')));await p.click('[data-act="bstop"]');}
-   await p.click('.top [data-act="back"]');}
- // reset needs two taps
- await p.click('[data-s="progress"]');await p.click('[data-act="reset"]');ok('reset needs a second tap',Object.keys((await save(p)).done).length>0);
- await p.click('[data-act="reset"]');ok('reset clears progress',Object.keys((await save(p)).done).length===0);
- console.log('page errors:',p.errs.filter(e=>!/sign-in/.test(e)));await p.context().close();
- p=await mk(b);await p.goto('http://localhost:8765/drill/?ladder=steam');await ready(p);await p.click('.hero');await p.waitForSelector('.prompt');
- await p.goto('http://localhost:8765/drill/');await p.waitForSelector('.trk');ok('landing page is the picker',(await p.$$('.trk')).length===6);
- ok('landing shows Continue when there is progress',!!(await p.$('main .hero'))&&(await p.textContent('#dock')).includes('Continue'));
- await p.click('#dock .go');await p.waitForSelector('.prompt');ok('Continue opens the next drill',(await p.textContent('main .eyebrow')).includes('Drill 1'));
- await p.context().close();
- // finish a track: healthcare via Type
- p=await mk(b);await p.goto('http://localhost:8765/drill/?ladder=healthcare');await ready(p);
- await p.click('.hero');await p.waitForSelector('.prompt');await p.click('[data-m="type"]');
- for(let i=0;i<6;i++){const q=await p.evaluate(i=>window.__drill.itemFor(i).src,i);await p.fill('#q',q);await p.click('#checkBtn');await p.waitForSelector('.dock.ok');await p.click('.dock .cont');}
- await p.waitForTimeout(200);ok('last drill leads to the summary',(await p.textContent('main')).includes('Patient records: done'));
- ok('summary has a Next track link',!!(await p.$('#dock a.go')));
- s=await save(p);ok('track finished: 6 done, 6 first try',s.done.healthcare.length===6&&s.first.healthcare.length===6&&s.best>=6);
- await p.click('[data-act="home"]');ok('home shows the done story',(await p.textContent('.storycard')).includes('Goal reached'));
- console.log('page errors:',p.errs.filter(e=>!/sign-in/.test(e)));
+// Screen checks for SQL Drill 2.2. Usage: node ui_test.js [plant]
+// Plants (each run must show failures): say, endless, save, lenient, link
+const {launch,page,ready}=require('./test_lib');const fs=require('fs');
+const PLANT=process.argv[2]||'';const U='http://localhost:8765/drill/';
+const results=[];const ok=(name,cond,info)=>results.push([cond?'PASS':'FAIL',name,info===undefined?'':String(info).slice(0,200)]);
+const PLANTS={say:["${sayIt()}${help}","${help}"],endless:["if (MIX) { nextMix(); break; }","if (MIX) { go('done'); break; }"],save:["if (!MIX) lsSet(TRACK_KEY, SLUG);","lsSet(TRACK_KEY, SLUG);"],
+ lenient:["if (MIX) return compareMix(u, e, ordered);",""],link:["</div>${mixLink()}</div>`;","</div></div>`;"]};
+let AXE='';try{AXE=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');}catch(e){}
+const DAY='2026-12-20 10:00:00';
+const OLD={v:1,done:{telco:[0,1,2],joins:[0]},first:{telco:[0,1]},streak:2,best:4,na:5,nr:4,
+ att:[{attempt_id:5,track_id:'telco',drill_number:3,attempted_at:DAY,attempt_number:1,is_correct:1,is_answer_shown:0,answer_mode:'type',time_spent_seconds:20}],
+ res:[{result_id:4,track_id:'telco',drill_number:3,finished_at:DAY,attempt_count:1,is_first_try:1,time_spent_seconds:20}]};
+const seed=`if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.setItem('sqlDrill.v1',${JSON.stringify(JSON.stringify(OLD))});localStorage.setItem('apk-sql-drill-ladder','telco');localStorage.setItem('candy.theme.v1','{"flavor":"grape","mode":"light"}');}`;
+(async()=>{const b=await launch();
+ const mk=async o=>{const p=await page(b,o);if(PLANT){const [a,c]=PLANTS[PLANT];await p.context().route(/\/drill\/(\?.*)?$/,r=>{const h=fs.readFileSync(require('path').resolve(__dirname,'../index.html'),'utf8');if(!h.includes(a))throw new Error('plant not found');r.fulfill({body:h.replace(a,c),contentType:'text/html'});});}return p;};
+ const saveOf=p=>p.evaluate(()=>localStorage.getItem('sqlDrill.v1'));
+ const cur=p=>p.evaluate(()=>{const D=window.__drill,i=D.ui.i,d=D.LAD.drills[i];return {i,q:d.q,sql:D.stripSql(d.sql),move:d.move,id:d.id};});
+ const run=async(p,s)=>{await p.fill('#q',s);await p.click('#checkBtn');await p.waitForSelector('.dock.fb,.stephelp',{timeout:3000}).catch(()=>{});};
+ const axe=async(p,name)=>{if(!AXE)return;await p.evaluate(AXE);const v=await p.evaluate(async()=>(await axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa']})).violations.map(x=>x.id+': '+x.nodes.slice(0,2).map(n=>n.target+' '+(n.any[0]||{}).message).join(' | ')));ok('axe clean: '+name,!v.length,v.join(' ; '));};
+
+ // ── a returning learner with a save ──
+ let p=await mk({init:seed});await p.goto(U);await ready(p);
+ ok('opens straight on the next drill with the query box',(await p.textContent('.prompt')).length>5&&!!(await p.$('#q')));
+ ok('opens the saved track at the next undone drill',(await p.textContent('.dnav .count'))==='Drill 4 of 12');
+ ok('cursor waits in the query box',await p.evaluate(()=>document.activeElement.id==='q'));
+ ok('one small way in, beside the step bar',(await p.$$('.mixlink')).length===1&&(await p.textContent('.mixlink').catch(()=>''))==='Keep going: mixed questions');
+ ok('no question about the mistake before a miss',!(await p.$('.sayit')));
+ const s0=await saveOf(p);
+ // ── say what went wrong, in a track ──
+ await run(p,'SELECT customer_id FROM telco_customers');
+ ok('a miss asks what went wrong',(await p.textContent('#stephelp')).includes('Could you say what went wrong in one sentence?'));
+ ok('the first half still shows',(await p.textContent('#stephelp')).includes('first half'));
+ ok('typing on needs no answer: the box is open with the query in it',(await p.inputValue('#q'))==='SELECT customer_id FROM telco_customers'&&await p.evaluate(()=>document.activeElement.id==='q'));
+ if(PLANT!=='say'){
+ await p.fill('#q','SELECT customer_id AS customers FROM telco_customers');await p.click('.saybtn[data-v="no"]');
+ ok('Not yet shows one way to see it',/One way to see it: One query that works has COUNT/.test(await p.textContent('.sayit')),await p.textContent('.sayit'));
+ ok('answering keeps the typed query',(await p.inputValue('#q'))==='SELECT customer_id AS customers FROM telco_customers');
+ await run(p,'SELECT COUNT(*) AS customers FROM telco_customer');
+ ok('the next miss asks again',!!(await p.$('.saybtn')));ok('second miss shows the whole query',(await p.textContent('#stephelp')).includes('whole query'));
+ await p.click('.saybtn[data-v="no"]');ok('a SQLite error gets its own line',(await p.textContent('.sayit')).includes('There is no table called telco_customer'),await p.textContent('.sayit'));
+ await run(p,"SELECT COUNT(*) AS customers FROM telco_customers WHERE churn = 'maybe'");await p.click('.saybtn[data-v="yes"]');ok('Yes gets one short line',(await p.textContent('.sayit')).includes('Change that one thing'));}
+ ok('misses in a track are still saved',JSON.parse(await saveOf(p)).att.length>JSON.parse(s0).att.length);
+ await p.goto(U+'?ladder=telco');await ready(p);await run(p,'SELECT COUNT(*) AS customers FROM telco_customers');
+ ok('a right query in a track is marked done',JSON.parse(await saveOf(p)).done.telco.join()==='0,1,2,3');
+ await p.click('.dock .cont');ok('the last query carries into the next drill',(await p.inputValue('#q')).startsWith('SELECT COUNT(*) AS customers'));
+ ok('old save kept',JSON.parse(await saveOf(p)).best===4&&JSON.parse(await saveOf(p)).done.joins.join()==='0');
+ await run(p,'SELECT persona, COUNT(*) AS n FROM telco_customers GROUP BY persona ORDER BY n DESC');ok('tracks still check column names',(await p.textContent('.stephelp').catch(()=>'')).includes('name the columns'));
+
+ // ── Keep going mode ──
+ if(PLANT!=='link'){await p.click('.mixlink');await p.waitForURL(/ladder=mix/);}else await p.goto(U+'?ladder=mix');
+ await ready(p);const s1=await saveOf(p);
+ ok('opens on a question with the query box',!!(await p.$('#q'))&&await p.evaluate(()=>document.activeElement.id==='q'));
+ const scr=await p.textContent('#main');
+ ok('no count, no step bar, no score',!/Drill \d+ of|\d+ of \d+/.test(scr)&&!(await p.$('.steps')));
+ ok('the way back names the last track',(await p.textContent('.mixlink'))==='Back to Telco churn');
+ let c=await cur(p);
+ ok('the move is not named before the answer',!(await p.textContent('.qside')).includes(c.move));
+ const moves=[],ids=[];let n=0;
+ for(;n<45;n++){c=await cur(p);moves.push(c.move);ids.push(c.id);
+  if(n===2){await run(p,'SELECT note_id FROM contact_note');ok('a miss here asks what went wrong too',!!(await p.$('.saybtn')));}
+  await run(p,c.sql.replace(/ AS (?!c\b|o\b|x\b)(\w+)/g,(m,w)=>/\b(ORDER BY|GROUP BY|AVG\()\s*/.test(c.sql)&&new RegExp('(BY |\\()'+w+'\\b').test(c.sql)?m:' AS z_'+w));
+  const t=await p.textContent('#dock');if(!/The move: /.test(t)||!t.includes(c.move)){ok('question '+(n+1)+' '+c.id+' passes and names the move',false,t);break;}
+  await p.click('.dock .cont');if(!(await p.$('#q')))break;}
+ ok('45 questions in a row and still going',n===45&&!!(await p.$('.prompt')),n);
+ ok('starts on one-table questions',ids.slice(0,3).every(x=>['region-list','status-list','two-tests','either-region','big-orders','signup-year','since-date','name-starts','sort-orders','newest-customers','top-orders','count-rows','count-some','each-once'].includes(x)),ids.slice(0,3));
+ ok('never the same move twice in a row',moves.every((m,k)=>!k||m!==moves[k-1]));
+ ok('at least 25 kinds of question in 45',new Set(ids).size>=25,new Set(ids).size);
+ ok('nothing from this mode is saved in sqlDrill.v1',(await saveOf(p))===s1);
+ ok('the last track stays the one to return to',await p.evaluate(()=>localStorage.getItem('apk-sql-drill-ladder')==='telco'));
+ c=await cur(p);await p.click('button[data-act="next"]');ok('Skip moves on',(await cur(p)).q!==c.q);
+ // two misses, then finish with the whole query shown
+ c=await cur(p);await run(p,'SELECT 1');await run(p,'SELECT 1');ok('whole query and expected rows after two misses',(await p.textContent('#main')).includes('What it should return'));
+ await run(p,c.sql);ok('finishing after that moves on and names the move',(await p.textContent('#dock')).includes('Done. On to the next one')&&(await p.textContent('#dock')).includes(c.move));await p.click('.dock .cont');
+ // blocks backup
+ await p.click('[data-act="blocks"]');const tiles=await p.evaluate(()=>window.__drill.itemFor(window.__drill.ui.i).tiles);
+ for(let k=0;k<tiles.length;k++)await p.click(`.bpool .tile[data-t="${k}"]`);await p.click('#checkBtn');ok('blocks work here too',(await p.textContent('#dock')).includes('Match'));
+ await p.reload();await ready(p);ok('a reload stays in the mode',await p.evaluate(()=>window.__drill.MIX));
+ await p.click('.mixlink');await p.waitForURL(/ladder=telco/);await ready(p);ok('Back returns to the track where it was',(await p.textContent('.dnav .count'))==='Drill 5 of 12');
+ ok('no script errors',!p.errs.filter(e=>!/sign-in/.test(e)).length,p.errs);await p.context().close();
+
+ // ── #links, as used where query strings do not pass ──
+ p=await mk({init:seed});await p.goto(U);await ready(p);await p.evaluate(()=>{window.__old=1;location.hash='mix';});await p.waitForFunction(()=>!window.__old&&window.__drill&&window.__drill.MIX,null,{timeout:9000}).catch(()=>{});
+ ok('a #mix link opens the mode',await p.evaluate(()=>window.__drill.MIX));
+ await p.evaluate(()=>{window.__old=1;location.hash='telco';});await p.waitForFunction(()=>!window.__old&&window.__drill&&!window.__drill.MIX,null,{timeout:9000}).catch(()=>{});ok('a #telco link leaves it',await p.evaluate(()=>window.__drill.SLUG)==='telco');await p.context().close();
+
+ // ── phone and PC sizes, access checks ──
+ for(const [w,h] of [[390,844],[320,640],[1040,800],[1366,768],[1920,1080]])for(const t of ['telco','mix']){const m=w<600;p=await mk({init:seed,ctx:{viewport:{width:w,height:h},hasTouch:m,isMobile:m}});await p.goto(U+'?ladder='+t);await ready(p);
+  await run(p,'SELECT 1');if(PLANT!=='say')await p.click('.saybtn[data-v="no"]');
+  ok(`${t} ${w}: no sideways scroll`,await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth));
+  const small=await p.evaluate(()=>[...document.querySelectorAll('.mixlink,.saybtn,.dnav button,.trkpick>summary')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<43.5).map(e=>e.className));ok(`${t} ${w}: taps at least 44px`,!small.length,small);
+  if(w===390&&PLANT!=='say'){await p.goto(U+'?ladder='+t);await ready(p);await run(p,'SELECT 1');ok(`${t} phone: answering keeps the keyboard closed`,await (async()=>{await p.click('.saybtn[data-v="yes"]');return p.evaluate(()=>document.activeElement.id==='sayDone');})());}
+  ok(`${t} ${w}: one h1`,(await p.$$('h1')).length===1);
+  await p.context().close();}
+ for(const [fl,mode] of [['aqua','light'],['aqua','dark'],['matrix','dark'],['black','dark'],['tangerine','light']])for(const t of ['telco','mix']){p=await mk({init:`localStorage.setItem('candy.theme.v1','{"flavor":"${fl}","mode":"${mode}"}')`,ctx:{viewport:{width:390,height:844},reducedMotion:'reduce'}});await p.goto(U+'?ladder='+t);await ready(p);await axe(p,`${t} ${fl} ${mode}`);await run(p,'SELECT 1');await axe(p,`${t} ${fl} ${mode} after a miss`);await p.context().close();}
  await b.close();
- const f=results.filter(r=>r[0]==='FAIL');console.log(results.map(r=>r.join(' ')).join('\n'));console.log(`\n${results.length-f.length}/${results.length} passed${PLANT?' (planted: '+PLANT+')':''}`);
-})();
+ const f=results.filter(r=>r[0]==='FAIL');console.log((process.env.ALL?results:f).map(r=>r.join('  ')).join('\n'));console.log(`${PLANT?'plant '+PLANT+': ':''}${results.length} checks, ${f.length} failed`);process.exit(f.length?1:0);
+})().catch(e=>{console.log(results.filter(r=>r[0]==='FAIL').map(r=>r.join('  ')).join('\n'));console.log('stopped:',e.message.slice(0,300));process.exit(1);});
