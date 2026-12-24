@@ -9,6 +9,12 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.55.1] - 2026-12-24
+
+### Fixed
+- Excel kit 2.1: in narrow windows a question's sample table is a little shorter, so its bottom scroll bar clears the Check button under a two-line question.
+- The picture in "Name, Add and Save Your Sheets" shows its tab colors, so they match the color key.
+
 ## [4.55.0] - 2026-12-24
 
 ### Changed
