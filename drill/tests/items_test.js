@@ -1,6 +1,6 @@
 // Every drill in every track: tiles pass in order, decoys miss in their spot, fill passes and each blank breaks on a wrong word, typed answer passes.
-const {chromium,page,ready}=require('./test_lib');
-(async()=>{const b=await chromium.launch();let fails=0,total=0;const report=[];
+const {launch,page,ready}=require('./test_lib');
+(async()=>{const b=await launch();let fails=0,total=0;const report=[];
 for(const t of ['music-country','grouping','joins','telco','steam','healthcare']){
  const p=await page(b);await p.goto('http://localhost:8765/drill/?ladder='+t);await ready(p);
  const r=await p.evaluate(()=>{const D=window.__drill;const L=D.TRACKS.find(x=>x.id===D.SLUG);const out=[];

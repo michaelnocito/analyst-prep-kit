@@ -9,6 +9,18 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.56.0] - 2026-12-24
+
+### Added
+- SQL Drill 2.2: Keep going mode. Mixed questions with no end, no score and no count, so people practice choosing the right move. A small link beside the step bar opens it; the drill still opens straight on a query box. 39 kinds of question in 109 versions, over the Customer migration tables. The move is named only after the query is finished.
+- SQL Drill 2.2: after a miss, the help asks "Could you say what went wrong in one sentence?" "Not yet" shows one way to see it. Skipping it is fine.
+
+### Fixed
+- SQL Drill: a query that ran but found no rows was told it had 0 columns. It now says no rows came back.
+
+### Kept
+- Saved drill progress. Keep going mode saves nothing in `sqlDrill.v1`.
+
 ## [4.55.1] - 2026-12-24
 
 ### Fixed
