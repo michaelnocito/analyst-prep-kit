@@ -9,6 +9,24 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.58.0] - 2026-12-24
+
+### Changed
+- Excel kit 2.2 and SQL kit shell v27 (release 37): tapping a lesson opens its first question. The lesson map and the How it works page no longer stand in between (Michael, 2026-12-24).
+- The parts of a lesson run one after another. A finished part is one line in the answer panel, not a screen, and one bar at the top shows the place in the whole lesson. A five-part lesson takes 9 fewer taps.
+- A few lines above the first question of each part teach the idea. "Show an example" opens the worked example, the picture and More about this. On later questions, Show info brings the lines back.
+- Keep going opens the next lesson, also between units. The New area screen is gone.
+
+### Added
+- The place is saved after every answer. Leaving, reloading or coming from a guide link returns to the same question, and Home says "Pick up at question 5 of 13".
+
+### Kept
+- Finished lessons, half-finished lessons, points, badges, reviews, flags and My data. Lesson ids and guide links (`#/path/c05`) are unchanged.
+- Build it still steps its help down, and a miss still brings help back.
+
+### Removed
+- Picking a single practice card from the map. A finished lesson can be run again from All lessons.
+
 ## [4.57.1] - 2026-12-24
 
 ### Fixed
