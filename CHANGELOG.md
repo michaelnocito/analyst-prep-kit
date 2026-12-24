@@ -9,6 +9,23 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.54.0] - 2026-12-24
+
+### Changed
+- SQL kit shell v26 (release 36): everyday job skills come first, the same check the Excel kit had. Counts and totals are lessons 4 and 5 (were 12), monthly reports are lesson 20 (were 28), and joins start at lesson 28.
+- 11 main units (50 lessons) and 5 optional ones (28 lessons), named for the job: Your First Answers, Find the Rows You Need, Totals by Group, Reports Your Manager Asks For, and so on.
+- Lesson 1 no longer asks for filters. Six other questions that needed later lessons are replaced.
+- Build it steps its help down: full help, some help, figure it out, then the last card on your own. A miss brings one step of help back on the next query. The first miss still shows half the query and the second shows all of it.
+- Block numbers are keyboard shortcuts, so they no longer show on touch screens.
+- The goal and Check the Claim open after the lessons they use, not after a whole unit. My data challenges open with their lesson. The goal's window function step now comes with the ranking line written.
+
+### Added
+- 14 small SQL lessons (78 in all): peek at a table, COUNT, SUM and AVG, look up one record, two tests with AND, filtered totals, orders from one month, sorting, part-of-a-word search, CASE labels, a third table, and three practice lessons.
+- One more query to write in 35 older lessons.
+
+### Kept
+- Finished lessons, points, badges and practice data. Lesson numbers in My data are now fixed by lesson id. The percent done can drop, because the path has more lessons.
+
 ## [4.53.0] - 2026-12-23
 
 ### Changed
