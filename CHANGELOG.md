@@ -9,6 +9,23 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.61.0] - 2026-12-24
+
+### Changed
+- One look on every page (Michael, 2026-12-24: global polish): bold headings, flat question bars, and three simple picture styles in `tools/soft-modern/`.
+- SQL kit release 38: 61 questions that asked people to count or add in their head now show the query and its result, then ask what the number means. Notes, goal steps and older answers are in plainer words, and guide links go straight to the right section.
+- Excel kit 2.4: two color-rule explanations corrected, Arrange questions accept any correct formula, and Fill questions keep the closing parenthesis on screen.
+- Each unit in both kits has its own 3D picture. The flat drawings are gone.
+- Excel is Part 1 of the story and SQL is Part 2, the same order as the hub.
+
+### Added
+- Excel kit: a second Check the Claim case, The Quarterly Update, moved in from the Final Exam.
+- Excel kit: WORKDAY, NETWORKDAYS, DATEDIF, XMATCH, TEXTBEFORE and TEXTAFTER work in the practice sheet.
+- Both kits look for a newer version on Home, so a tab left open does not keep showing old pages.
+
+### Kept
+- Lesson ids, question order, saved progress, points and badges.
+
 ## [4.60.0] - 2026-12-24
 
 ### Changed
