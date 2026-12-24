@@ -65,3 +65,11 @@ page, run `python3 tools/soft-modern/apply.py <page>.html` (after
 guide-desktop for guides). Visible text never says "analyst"; the
 /analyst-prep-kit/ path stays. Michael's job title "Implementation
 Analyst" stays where it names him.
+
+## No people drawings (Michael, 2026-12-24)
+
+He found the old art pack too cartoonish and picked 3D objects in its place.
+Use `pic(mood, size)`: a laptop on the story card, a check mark on a right
+answer, a light bulb on a miss, a trophy at the end. Art is Fluent Emoji 3D by
+Microsoft (MIT): credit it in About and keep the license text with it (`assets/art/LICENSE_fluent-emoji.txt`).
+Character names stay in the story text.
