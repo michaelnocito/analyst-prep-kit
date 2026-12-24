@@ -18,16 +18,12 @@ const LADDER = {
     legacy_patients: 'one row = one patient record in the old system (duplicates possible)',
     encounters:      'one row = one visit'
   },
-  footnote: 'The reading half of this practice is the migration series: ' +
-            '<a href="../guides/migration-profiling/">profiling the old system</a> &middot; ' +
-            '<a href="../guides/sql-find-duplicates/">finding duplicates</a> &middot; ' +
-            '<a href="../guides/sql-anti-join/">the anti-join</a>.',
   drills: [
 
   { adds: 'Count the rows, then count the keys',
-    q: 'How many patient rows came out of the old system, and how many distinct MRNs?',
-    why: 'The first query in any migration. If the two numbers differ, duplicates are hiding in the source.',
-    guide: { href: '../guides/migration-profiling/', label: 'Read: profiling the old system' },
+    q: "How many patient rows came out of the old system, and how many different medical record numbers (MRNs)?",
+    why: "COUNT(*) counts rows. COUNT(DISTINCT mrn) counts each record number once. If the two differ, someone is in the list twice.",
+    guide: { href: '../guides/data-migration-stages/#profile-source', label: 'Read: profiling the old system' },
     header:
 `-- Purpose: Row count against key count before anything moves
 -- Source:  legacy_patients, one row = one patient record in the old system`,
@@ -40,7 +36,7 @@ FROM legacy_patients;`,
 
   { adds: 'Find the duplicates with GROUP BY and HAVING',
     q: 'Which MRNs appear more than once, so they can be merged before the load?',
-    why: 'GROUP BY the natural key, HAVING COUNT(*) > 1. Duplicate patients are the most common EHR migration problem.',
+    why: "Group by the number that should be unique, then keep the groups with more than one row. Duplicate patients are a common problem when records move.",
     guide: { href: '../guides/sql-find-duplicates/', label: 'Read: finding duplicates' },
     header:
 `-- Purpose: MRNs that appear more than once, to merge before load
@@ -54,9 +50,9 @@ HAVING COUNT(*) > 1;`,
     rows: 1 },
 
   { adds: 'Fill blanks the new system will reject with COALESCE',
-    q: 'The new EHR needs a contact for every patient. Use email, then phone, then the text NO CONTACT ON FILE.',
-    why: 'A NOT NULL column in the target rejects blanks. COALESCE gives a fallback so no patient is silently dropped.',
-    guide: { href: '../guides/sql-null/', label: 'Read: NULL in SQL' },
+    q: "The new electronic health record system (EHR) needs a contact for every patient. Use email, then phone, then the text NO CONTACT ON FILE.",
+    why: "COALESCE takes the first value that isn’t empty, so no patient is left without a contact.",
+    guide: { href: '../guides/sql-foundations/#null-is-unknown', label: 'Read: NULL in SQL' },
     header:
 `-- Purpose: One non-blank contact per patient record for the new EHR
 -- Source:  legacy_patients, one row = one patient record in the old system`,
@@ -69,7 +65,7 @@ FROM legacy_patients;`,
 
   { adds: 'Map the old codes with CASE and UPPER',
     q: 'Map status_code to the new labels: A to Active, I to Inactive, D to Deceased, anything else to Needs Review. The old codes are not all the same case.',
-    why: 'UPPER cleans the case first, and ELSE keeps unknown and blank codes visible instead of losing them.',
+    why: "UPPER turns every code into a capital letter first. ELSE catches the codes that don’t match, so nothing is lost.",
     guide: { href: '../guides/sql-case-expression/', label: 'Read: the CASE expression' },
     header:
 `-- Purpose: Crosswalk legacy status codes to the new system's labels
@@ -88,8 +84,8 @@ FROM legacy_patients;`,
 
   { adds: 'Find the orphans with a LEFT JOIN and IS NULL',
     q: 'Which visits point at a patient that does not exist? The new system will reject them on load.',
-    why: 'The anti-join: keep every visit, then keep only the ones that found no patient. These break a foreign key.',
-    guide: { href: '../guides/sql-anti-join/', label: 'Read: the anti-join' },
+    why: "Keep every visit with a LEFT JOIN, then keep only the ones where no patient was found. This is called an anti-join.",
+    guide: { href: '../guides/sql-joins/#rows-that-disappear', label: 'Read: the anti-join' },
     header:
 `-- Purpose: Visits with no matching patient, which would fail the foreign key on load
 -- Source:  encounters, one row = one visit
@@ -104,8 +100,8 @@ WHERE p.patient_id IS NULL;`,
 
   { adds: 'Count visits per patient without inflating the total',
     q: 'How many visits does each patient record have? Patients with no visits must show 0.',
-    why: 'LEFT JOIN keeps every patient, COUNT of the visit id gives 0 where COUNT(*) gives 1, and grouping by patient_id keeps the duplicate MRN as two records.',
-    guide: { href: '../guides/sql-join-duplicate-rows/', label: 'Read: why a join adds rows' },
+    why: "LEFT JOIN keeps patients with no visits. COUNT(encounter_id) gives them 0, where COUNT(*) would give 1. Group by patient_id so two records with the same number stay apart.",
+    guide: { href: '../guides/sql-joins/#rows-that-repeat', label: 'Read: why a join adds rows' },
     header:
 `-- Purpose: Visit count per patient record, zeros included, before trusting any total
 -- Source:  legacy_patients, one row = one patient record in the old system

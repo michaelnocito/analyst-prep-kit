@@ -18,12 +18,11 @@ const LADDER = {
     steam_games: 'one row = one game with 2,000+ reviews',
     catalog_totals: 'one row, the counts for the whole catalog'
   },
-  footnote: 'The finished analysis, the 125,000 game dataset and the data bug that had to be fixed first are <a href="https://github.com/michaelnocito/steam-hidden-gems" target="_blank" rel="noopener">on GitHub</a>. The 175 picks are browsable at <a href="https://michaelnocito.github.io/steam-hidden-gems-list/" target="_blank" rel="noopener">the list site</a>.',
   drills: [
 
   { adds: 'List the games somebody could afford',
     q: 'Which well reviewed games cost twenty dollars or less?',
-    why: 'The base shape: named columns with a filter. Price is the easiest of the three bars to reason about, so it goes first.',
+    why: "SELECT names the columns. WHERE keeps the rows that pass a test.",
     guide: { href: '../guides/sql-foundations/', label: 'Read: SELECT, FROM and WHERE' },
     header:
 `-- Purpose: List the games at $20 or less, with their rating and review count
@@ -37,7 +36,8 @@ WHERE price <= 20;`,
 
   { adds: 'Put the best reviewed on top',
     q: 'Which of those games do players rate highest?',
-    why: 'Sort by the rating rather than the price. The filter has not changed, so the row count cannot either.',
+    why: "ORDER BY sorts by any column you name. Here it is the rating, highest first.",
+    keep: "Games at $20 or less.",
     guide: { href: '../guides/sql-foundations/', label: 'Read: sorting with ORDER BY' },
     header:
 `-- Purpose: Rank the affordable games by how positive their reviews are
@@ -52,7 +52,8 @@ ORDER BY pct_positive DESC;`,
 
   { adds: 'Cut it to a shortlist',
     q: 'What are the fifteen best reviewed cheap games?',
-    why: 'Cut the list to the length a person would actually read. Fifteen is the shape this analysis ships as.',
+    why: "LIMIT keeps only the first rows after the sort. Fifteen is a list someone would read.",
+    keep: "Games at $20 or less.",
     guide: { href: '../guides/sql-foundations/', label: 'Read: LIMIT and top-N lists' },
     header:
 `-- Purpose: Top 15 affordable games by review rating
@@ -68,8 +69,8 @@ LIMIT 15;`,
 
   { adds: 'Count what you are starting from',
     q: 'How many games are in this table?',
-    why: 'COUNT(*) counts rows. This is 4,892, not all of Steam: it is every game with at least 2,000 reviews, which is where the hidden gem definition begins.',
-    guide: { href: '../guides/sql-count-function/', label: 'Read: COUNT and what it counts' },
+    why: "COUNT(*) counts rows. The table holds only games with at least 2,000 reviews, so this is not all of Steam.",
+    guide: { href: '../guides/sql-foundations/#three-counts', label: 'Read: COUNT and what it counts' },
     header:
 `-- Purpose: The size of the pool the hidden-gem definition starts from
 -- Source:  steam_games, one row = one game with 2,000+ reviews`,
@@ -81,8 +82,8 @@ FROM steam_games;`,
 
   { adds: 'Apply the first bar: genuinely loved',
     q: 'How many of them are rated 95% positive or better?',
-    why: 'The first real cut. A count with a WHERE on it is how you size a rule before you trust it.',
-    guide: { href: '../guides/sql-funnel-analysis/', label: 'Read: counting down a funnel' },
+    why: "A count with a WHERE shows how many rows pass one rule. It is a quick way to size a rule before you trust it.",
+    guide: { href: '../guides/sql-cohort-retention/#funnel-sessions', label: 'Read: counting down a funnel' },
     header:
 `-- Purpose: Step 1 of the funnel, games rated 95%+ positive
 -- Source:  steam_games, one row = one game with 2,000+ reviews`,
@@ -95,7 +96,8 @@ WHERE pct_positive >= 95;`,
 
   { adds: 'Stack a second condition on it',
     q: 'How many of those are also twenty dollars or less?',
-    why: 'AND stacks conditions. Every row has to satisfy both, so the count can only fall or stay level, never rise.',
+    why: "AND adds a second rule. A game has to pass both, so the count can only fall or stay the same.",
+    keep: "Rated 95% positive or better.",
     guide: { href: '../guides/sql-foundations/', label: 'Read: AND, OR and stacking filters' },
     header:
 `-- Purpose: Step 2 of the funnel, loved AND affordable
@@ -109,9 +111,11 @@ WHERE pct_positive >= 95
     rows: 1 },
 
   { adds: 'Apply the last bar and land on the answer',
-    q: 'How many loved, cheap games does almost nobody own?',
-    why: 'The third condition is the one that makes a gem hidden. This number is the whole project: 175 games out of a catalog of 125,855.',
-    guide: { href: '../guides/sql-funnel-analysis/', label: 'Read: where a funnel actually drops' },
+    q: "How many of those also have an estimated 200,000 owners or fewer? Use est_owners_mid.",
+    why: "A third rule finishes the meaning of a hidden gem: loved, cheap and barely owned. est_owners_mid is the middle of Steam’s estimated range of owners.",
+    keep: "Rated 95% positive or better, $20 or less.",
+    after: "175 hidden gems, out of a catalog of 125,855 games.",
+    guide: { href: '../guides/sql-cohort-retention/#funnel-sessions', label: 'Read: where a funnel actually drops' },
     header:
 `-- Purpose: The hidden gems: loved, affordable, and barely owned
 -- Source:  steam_games, one row = one game with 2,000+ reviews
@@ -127,8 +131,9 @@ WHERE pct_positive >= 95
 
   { adds: 'Split the answer by genre',
     q: 'What kind of game is a hidden gem, usually?',
-    why: 'GROUP BY turns one number into one row per genre. The same filter, described rather than counted.',
-    guide: { href: '../guides/sql-group-by-having/', label: 'Read: GROUP BY without a fake answer' },
+    why: "GROUP BY turns one number into one row per genre, so you can say what the gems are and not only how many.",
+    keep: "A hidden gem is rated 95% or better, costs $20 or less and has est_owners_mid of 200,000 or fewer.",
+    guide: { href: '../guides/sql-foundations/#group-by', label: 'Read: GROUP BY without a fake answer' },
     header:
 `-- Purpose: Which genres the 175 hidden gems fall into
 -- Source:  steam_games, one row = one game with 2,000+ reviews`,
@@ -142,9 +147,10 @@ ORDER BY gems DESC;`,
     rows: 9 },
 
   { adds: 'Drop the genres with barely any',
-    q: 'Which genres have a real cluster of gems, not one or two?',
-    why: 'HAVING filters groups after they are built. WHERE cannot do this, because no single game has a count of 26.',
-    guide: { href: '../guides/sql-group-by-having/', label: 'Read: why HAVING is not WHERE' },
+    q: "Which genres have 10 or more gems, and what do they cost on average?",
+    why: "HAVING filters the groups after they are counted. WHERE can’t, because one game has no count.",
+    keep: "A hidden gem is rated 95% or better, costs $20 or less and has est_owners_mid of 200,000 or fewer.",
+    guide: { href: '../guides/sql-foundations/#group-by', label: 'Read: why HAVING is not WHERE' },
     header:
 `-- Purpose: Genres with at least 10 hidden gems, and what they cost on average
 -- Source:  steam_games, one row = one game with 2,000+ reviews`,
@@ -159,11 +165,13 @@ ORDER BY gems DESC;`,
     rows: 4 },
 
   { adds: 'Count the ones that qualify inside each group',
-    q: 'Which genre is most likely to hide a gem?',
-    why: 'The filter moves inside the aggregate. SUM of a CASE counts only the rows that match, while COUNT(*) still counts them all, so both numbers sit on one row and you can compare them.',
-    guide: { href: '../guides/sql-segment-with-case/', label: 'Read: counting a subset with CASE' },
+    q: "Which genre has the most gems, and out of how many games? Keep genres with 100 or more games.",
+    why: "SUM of a CASE adds 1 for each game that passes the rule and 0 for the rest. COUNT(*) still counts them all, so both numbers sit on one row.",
+    keep: "A hidden gem is rated 95% or better, costs $20 or less and has est_owners_mid of 200,000 or fewer.",
+    after: "Adventure has 75 gems out of 924 games. Action has 51 out of 2,564.",
+    guide: { href: '../guides/sql-case-expression/#segment-customers', label: 'Read: counting a subset with CASE' },
     header:
-`-- Purpose: Hidden-gem rate by genre: how many qualify out of how many there are
+`-- Purpose: Hidden gems by genre, beside how many games each genre has
 -- Source:  steam_games, one row = one game with 2,000+ reviews`,
     sql:
 `SELECT primary_genre,
@@ -178,7 +186,8 @@ ORDER BY gems DESC;`,
 
   { adds: 'Measure it against the whole catalog',
     q: 'What share of Steam is a hidden gem?',
-    why: 'The catalog total is not in this table, because 125,855 games will not fit in a browser. catalog_totals carries the real counts on one row, and CROSS JOIN attaches that row to the result so you can divide by it.',
+    why: "The count for the whole catalog sits in its own one-row table. CROSS JOIN puts that row beside the result, so you can divide by it.",
+    keep: "A hidden gem is rated 95% or better, costs $20 or less and has est_owners_mid of 200,000 or fewer.",
     guide: { href: '../guides/sql-joins/', label: 'Read: joining a totals row onto a result' },
     header:
 `-- Purpose: The 175 gems as a share of the full Steam catalog
@@ -195,8 +204,10 @@ WHERE g.pct_positive >= 95 AND g.price <= 20 AND g.est_owners_mid <= 200000;`,
     rows: 1 },
 
   { adds: 'Show the gap the whole project is about',
-    q: 'How much smaller is a hidden gem audience?',
-    why: 'CASE puts every game into one of two buckets, so the gems and everything else are averaged side by side. The gap is the finding: these games are loved just as hard and played by a fraction of the people.',
+    q: "How much smaller is a hidden gem audience? Label each game Hidden gem or Everything else.",
+    why: "CASE puts every game in one of two groups, so their averages sit side by side.",
+    keep: "A hidden gem is rated 95% or better, costs $20 or less and has est_owners_mid of 200,000 or fewer.",
+    after: "Hidden gems average 116,000 owners, against 1,669,513 for the rest. These games are rated higher and owned by a fraction of the people.",
     guide: { href: '../guides/sql-case-expression/', label: 'Read: CASE, building a column that is not there' },
     header:
 `-- Purpose: Average audience size, hidden gems against everything else
@@ -208,20 +219,21 @@ WHERE g.pct_positive >= 95 AND g.price <= 20 AND g.est_owners_mid <= 200000;`,
        ROUND(AVG(est_owners_mid)) AS avg_owners
 FROM steam_games
 GROUP BY bucket;`,
-    pre: "Two rows. How many times bigger is the other bucket's audience?",
+    pre: "Will the other group’s average audience be about the same, or many times bigger?",
     rows: 2 },
 
   { adds: 'Finish on the list the project ships',
-    q: 'So what should somebody actually play?',
-    why: 'Everything from the last twelve drills in one query, ending on names instead of counts. This is the shortlist the public site is built from.',
-    guide: { href: '../guides/sql-teaching-comments/', label: 'Read: commenting a query you will hand over' },
+    q: "Which 15 hidden gems are rated highest?",
+    why: "The finished list, with names instead of counts. The rating sorts first, and a tie goes to the game with more reviews.",
+    keep: "A hidden gem is rated 95% or better, costs $20 or less and has est_owners_mid of 200,000 or fewer.",
+    guide: { href: '../guides/sql-comments/#read-out-loud', label: 'Read: commenting a query you will hand over' },
     header:
 `-- Purpose: The top 15 hidden gems by rating, the shortlist the site leads with
 -- Source:  steam_games, one row = one game with 2,000+ reviews
 -- Note:    ties on rating are broken by review count, so the better evidenced game wins`,
     sql:
 `SELECT name,
-       ROUND(pct_positive, 1) AS pct_positive,
+       ROUND(pct_positive, 1) AS rating,
        total_reviews,
        price,
        est_owners_range

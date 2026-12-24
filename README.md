@@ -4,58 +4,42 @@ A browser-based learning suite for the Excel and SQL skills you use at work. Two
 
 **Live:** https://michaelnocito.github.io/analyst-prep-kit/
 
-*Trimmed to Excel and SQL on 2026-12-07. The other kits are archived in `99_Archive/2026-12_kits/` (see `MANIFEST.md`) and their old URLs redirect to the home page. A new name is coming.*
+## What's here
 
-## What's in the kit
-
-| Kit | What it teaches | Signature feature |
+| Part | What it is | How you practice |
 |---|---|---|
-| [SQL](sql/) | Joins, aggregation, window functions, CTEs, against a real in-browser SQLite database | Live `sql.js` query runner |
-| [Excel](excel/) | Formulas, PivotTables, lookup logic, data cleaning | Drag-and-drop Pivot Lab |
-| [SQL Drill](drill/) | Short query practice, one query at a time (the old SQL Path page redirects here) | One query at a time |
-| [Final Exam Kit](final/) | A 4-lesson review: two lessons each for Excel and SQL | Graded answers on real data, with a goal project and Check the Claim |
+| [Excel kit](excel/) | 78 short lessons for everyday office work | Formulas checked by the result they give, a PivotTable builder, Free Lab |
+| [SQL kit](sql/) | 78 short lessons, from SELECT to window functions | Queries run in a real SQLite database in the browser |
+| [SQL Drill](drill/) | 6 tracks, 69 drills, plus Keep going mode | One query at a time, each with one new idea |
+| [Guides](guides/) | 43 how-to guides | Explained first, with a short question per section |
 
-## How every lesson works
+The [Sprint games](https://michaelnocito.github.io/prep-companion-apps/) (Excel, SQL and Tableau, 14 short lessons each) live in [their own repo](https://github.com/michaelnocito/prep-companion-apps).
 
-Lessons run a seven-stage flow built on learning science — you attempt first, then see the answer:
+*Trimmed to Excel and SQL on 2026-12-07. The other kits are in `99_Archive/2026-12_kits/` (see `MANIFEST.md`). The mixed Excel and SQL review page that used to sit at `final/` was retired on 2026-12-24. Old addresses go to the home page.*
 
-**Orient → Worked Example → Try → Compare → Build → Quick Check → Done**
+## How a lesson works
 
-The Worked Example uses the "Say It Out Loud" method: every query, formula, or chart is broken down piece by piece into plain language. Read it back to yourself — in whatever language you think in — and if you can explain what each part is doing, you own it.
+A lesson opens on its first question, with the idea in a few lines above it and a worked example one tap away. You try it, see the result, and the help steps in after a miss: part of the answer first, the whole answer second. Lessons come back later as short reviews.
 
-Example:
+The kits also use the "Say It Out Loud" method: read a query or formula piece by piece in plain words. If you can say what each part does, you own it.
 
 ```sql
 SELECT name FROM customers WHERE status = 'active';
 ```
 
-- `SELECT name` → get the name column
-- `FROM customers` → from the customers table
-- `WHERE status = 'active'` → only rows where status is active
-
-On top of that, the kits space your practice: concepts you rate as shaky come back as quick recall prompts one, three, and seven lessons later — retrieval, not re-reading, is where the learning happens.
+- `SELECT name`: get the name column
+- `FROM customers`: from the customers table
+- `WHERE status = 'active'`: only rows where status is active
 
 ## Tech
 
-- One self-contained `index.html` per kit. No build step, no dependencies bundled in source.
-- Dark default with a light toggle. Theme is shared across kits (`localStorage` key `apk-theme`).
-- Per-kit progress is saved in `localStorage` so you can leave and come back.
-
-## Learn by playing
-
-The Analyst Sprint games ([repo](https://github.com/michaelnocito/prep-companion-apps)) were retired on December 14, 2026. Their Excel and SQL lessons are now part of the kits, their old addresses redirect here, and the last builds are archived in that repo's `99_Archive/`.
-
-The hub's **Practice arcade** links [SQL Drill](drill/).
-
-## Suggested order
-
-1. **SQL**, the most-tested skill in technical interviews
-2. **Excel**, universally assumed at work
-3. **Final Exam Kit**, a quick check; the per-section score tells you which kit to revisit
+- One self-contained `index.html` per kit. No build step.
+- Light or dark follows the device until you pick one. The look is shared across pages (`localStorage` key `candy.theme.v1`).
+- Progress is saved in `localStorage`. Signing in syncs it (`assets/apk-cloud.js`), and the home page can export and import it as a code (`assets/apk-sync.js`).
 
 ## Status
 
-Actively in development. Content and layout may change between sessions. All progress is local — it won't be wiped by updates.
+Actively in development. Content and layout may change between sessions. Updates keep your saved progress.
 
 ## License & credits
 

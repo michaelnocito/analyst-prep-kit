@@ -9,6 +9,16 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.62.0] - 2026-12-24
+
+### Changed
+- SQL Drill 2.4: the idea sits above every question, every number and label a task needs is on screen, and rows that tie on the sort pass in any order. Each track has a 3D picture. Guide links go straight to the right section.
+- Hub: counts match the apps, retired apps are out of the search list, and the Sprint games have a card.
+- The progress code now covers the Excel kit, SQL Drill and the Sprint games too.
+
+### Removed
+- The Final Exam page (Michael, 2026-12-24: "Roll out, retire Final Exam"). It repeated the two kits. Its address leads to the hub, its Quarterly Update case is in the Excel kit, and saved progress stays in the browser.
+
 ## [4.61.0] - 2026-12-24
 
 ### Changed

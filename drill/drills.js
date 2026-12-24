@@ -1,21 +1,20 @@
-// Ladder: music gems, country section, a new teammate in a business role.
+// Ladder: music gems, country section.
 // Every query here was run against music_gems.db before it was written down.
 // rows = the row count the learner should get back.
 
 const LADDER = {
-  name: "Country gems, generalist junior BA",
+  name: "Country gems",
   short: "General",
   blurb: "Start at a filtered list of country tracks and climb to the two row answer about where the audience actually sits.",
   grain: {
     gem_page: 'one row = one curated gem track',
     artist_era: 'one row = one artist'
   },
-  footnote: 'The chart half of this practice is <a href="../tableau/viz-drill/">Viz Drill</a>: same 52 country tracks, same questions, built with shelves instead of clauses.',
   drills: [
 
   { adds: 'List the country tracks',
     q: 'Which country tracks are in the collection, and how big is each one?',
-    why: 'The base shape: named columns with a filter.',
+    why: "SELECT names the columns you want. WHERE keeps only the rows that pass a test.",
     guide: { href: '../guides/sql-foundations/', label: 'Read: SELECT, FROM and WHERE' },
     header:
 `-- Purpose: List the country tracks in the gems collection with their audience size
@@ -29,7 +28,7 @@ WHERE genre = 'country';`,
 
   { adds: 'Put the biggest audience on top',
     q: 'Which country track has the most listeners?',
-    why: 'Sort the rows so the biggest audience is on top.',
+    why: "ORDER BY sorts the rows that come back. DESC puts the biggest value first.",
     guide: { href: '../guides/sql-foundations/', label: 'Read: sorting with ORDER BY' },
     header:
 `-- Purpose: Rank the country gems by audience size, largest first
@@ -44,7 +43,7 @@ ORDER BY listeners DESC;`,
 
   { adds: 'Cut it to a top ten',
     q: 'What are the ten biggest country tracks?',
-    why: 'Cut the list to a top ten, which is what a ranking usually ships as.',
+    why: "LIMIT keeps only the first rows after the sort. A top ten is a sorted list with a limit.",
     guide: { href: '../guides/sql-foundations/', label: 'Read: LIMIT and top-N lists' },
     header:
 `-- Purpose: Top 10 country gems by audience size for the country section
@@ -60,24 +59,23 @@ LIMIT 10;`,
 
   { adds: 'Count the tracks each artist has',
     q: 'Which country artists appear most often in the collection?',
-    why: 'GROUP BY, which collapses the rows to one per artist so you can count them.',
+    why: "GROUP BY turns all the rows for one artist into one row. COUNT(*) then counts the tracks inside it.",
     guide: { href: '../guides/sql-foundations/#group-by', label: 'Read: how GROUP BY works' },
     header:
-`-- Purpose: Which country artists have the most gem tracks in the collection
+`-- Purpose: How many gem tracks each country artist has, most first
 -- Source:  gem_page, one row = one artist after grouping`,
     sql:
 `SELECT artist, COUNT(*) AS tracks
 FROM gem_page
 WHERE genre = 'country'
 GROUP BY artist
-ORDER BY tracks DESC
-LIMIT 10;`,
+ORDER BY tracks DESC;`,
     pre: "More rows than the 52 you started with, or fewer?",
-    rows: 10 },
+    rows: 30 },
 
   { adds: 'Keep only the artists with more than one track',
     q: 'Which artists show up more than once, and how often?',
-    why: 'HAVING, which filters the groups after counting. The LIMIT comes off.',
+    why: "HAVING filters the groups after they are counted. WHERE can’t do that, because it runs before the counts exist.",
     guide: { href: '../guides/sql-foundations/#group-by', label: 'Read: WHERE against HAVING' },
     header:
 `-- Purpose: Country artists with more than one gem track, ranked by track count
@@ -90,12 +88,13 @@ WHERE genre = 'country'
 GROUP BY artist
 HAVING COUNT(*) >= 2
 ORDER BY tracks DESC, artist;`,
-    pre: "Closer to 12 rows or closer to 30?",
+    pre: "30 artists go in. Will more or fewer than 20 stay?",
     rows: 12 },
 
   { adds: 'Add up the audience for each artist',
     q: 'Which repeat artist has the biggest total audience?',
-    why: 'A second aggregate, so each artist reports total audience as well as track count.',
+    why: "SUM adds up a column inside each group, so each artist can show a total audience beside the track count.",
+    keep: "Country tracks, artists with two or more of them.",
     guide: { href: '../guides/sql-foundations/#three-counts', label: 'Read: counting and summing' },
     header:
 `-- Purpose: Repeat country artists ranked by the total audience across their gem tracks
@@ -115,7 +114,8 @@ ORDER BY total_listeners DESC;`,
 
   { adds: 'Add how hard their fans replay them',
     q: 'Do the biggest artists also have the most loyal listeners?',
-    why: 'An average, rounded, so the column is readable in a report.',
+    why: "AVG gives the average inside each group, and ROUND trims it. The more plays per listener, the more loyal the fans.",
+    keep: "Country tracks, artists with two or more of them.",
     guide: { href: '../guides/sql-foundations/#group-by', label: 'Read: averages in a grouped query' },
     header:
 `-- Purpose: Repeat country artists with audience size and how hard their fans replay them
@@ -136,7 +136,8 @@ ORDER BY total_listeners DESC;`,
 
   { adds: 'Bring in the decade each artist started',
     q: 'When did these artists first chart?',
-    why: 'A JOIN pulls the debut decade in from a second table.',
+    why: "JOIN brings in columns from a second table. Here artist_era adds the decade each artist started.",
+    keep: "Country tracks, artists with two or more of them.",
     guide: { href: '../guides/sql-joins/', label: 'Read: joining a second table' },
     header:
 `-- Purpose: Repeat country artists with the decade they first charted
@@ -158,7 +159,8 @@ ORDER BY total_listeners DESC;`,
 
   { adds: 'Ask the question by decade instead of by artist',
     q: 'Which decade of artists holds the biggest audience?',
-    why: 'Change the grain: group by decade instead of by artist.',
+    why: "Group by a different column and each row stands for something else: a decade here, not an artist. COUNT(DISTINCT artist) counts each artist once.",
+    keep: "All the country tracks again, not only the repeat artists.",
     guide: { href: '../guides/exploratory-data-analysis/#define-the-metric', label: 'Read: choosing the grain' },
     header:
 `-- Purpose: Which debut decades the country gem audience actually sits in
@@ -179,12 +181,13 @@ ORDER BY total_listeners DESC;`,
 
   { adds: 'Turn the totals into shares',
     q: 'What share of the country audience does each decade hold?',
-    why: 'Share of total, using a subquery for the denominator.',
+    why: "A share is one group’s total divided by the whole total. A second query in parentheses works out the whole total for you.",
+    after: "The 2010s hold 53.5% of the country audience.",
     guide: { href: '../guides/exploratory-data-analysis/#thresholds', label: 'Read: turning totals into shares' },
     header:
 `-- Purpose: Share of the country gem audience held by each debut decade
 -- Source:  gem_page joined to artist_era, one row = one debut decade
--- Note:    100.0 forces decimal division, 100 alone would round every share to zero`,
+-- Note:    100.0 forces decimal division, 100 alone would drop the decimals`,
     sql:
 `SELECT e.debut_decade,
        COUNT(DISTINCT g.artist) AS artists,
@@ -197,12 +200,12 @@ JOIN artist_era AS e ON e.primary_artist = g.artist
 WHERE g.genre = 'country'
 GROUP BY e.debut_decade
 ORDER BY total_listeners DESC;`,
-    pre: "Should the pct column add up to 100, or slightly less?",
+    pre: "Will the top decade hold more or less than half the audience?",
     rows: 7 },
 
   { adds: 'Name the set once so you stop repeating it',
     q: 'Same shares, written so a reviewer can follow it.',
-    why: 'A CTE, which names the filtered set once so the rest of the query stops repeating it.',
+    why: "WITH names a filtered set once, so the rest of the query can use the name instead of repeating it. This is called a CTE, short for common table expression.",
     guide: { href: '../guides/sql-dates/#name-a-step', label: 'Read: what a CTE is' },
     header:
 `-- Purpose: Share of the country gem audience by debut decade, built on a named set
@@ -228,8 +231,8 @@ ORDER BY total_listeners DESC;`,
     rows: 7 },
 
   { adds: 'Bucket the decades into new and old',
-    q: 'Which decades count as new artists, and which as catalog?',
-    why: 'CASE, which buckets the decades into two groups you can actually talk about.',
+    q: "Which decades count as new artists, and which as catalog? Label the 2010s and 2020s modern, and the rest catalog.",
+    why: "CASE writes a label that depends on a test, so seven decades can be talked about as two groups.",
     guide: { href: '../guides/sql-case-expression/', label: 'Read: CASE expressions' },
     header:
 `-- Purpose: Country gem audience by decade, tagged modern or catalog
@@ -258,7 +261,9 @@ ORDER BY total_listeners DESC;`,
 
   { adds: 'Finish on the two-row answer',
     q: 'Does the country audience sit with new artists or older ones?',
-    why: 'The payoff: group by the bucket, and the whole ladder collapses into two rows a manager can act on.',
+    why: "Group by the label instead of the decade and seven rows become two. The groups hold different numbers of tracks, so the average per track is the fair comparison.",
+    keep: "The 2010s and 2020s are modern, the rest catalog.",
+    after: "Modern artists hold 89.4% of the country audience with 30 of the 52 tracks.",
     guide: { href: '../guides/exploratory-data-analysis/#define-the-metric', label: 'Read: the number a manager acts on' },
     header:
 `-- Purpose: How the country gem audience splits between modern and catalog artists

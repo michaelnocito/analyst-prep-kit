@@ -12,7 +12,10 @@
 (function () {
   // Prep-kit localStorage key prefixes (origin is shared with other
   // github.io projects, so we only ever touch our own keys).
-  var PREFIXES = ['apk', 'epk', 'sqlkit', 'ppk', 'tpk', 'spk', 'pbikt', 'ipk', 'sim2'];
+  // xlkit and sqlkit are the kits, sqlDrill is SQL Drill, the three *Sprint keys are the
+  // Sprint games. finalkit and the rest belong to retired apps, so old progress still moves.
+  var PREFIXES = ['apk', 'epk', 'sqlkit', 'xlkit', 'sqlDrill', 'excelSprint', 'sqlSprint', 'tableauSprint',
+    'finalkit', 'ppk', 'tpk', 'spk', 'pbikt', 'ipk', 'sim2'];
   function isOurs(k) { return PREFIXES.some(function (p) { return k === p || k.indexOf(p) === 0; }); }
 
   function collect() {
@@ -32,8 +35,8 @@
       str = String(str || '').trim();
       if (str.indexOf('APK1:') === 0) str = str.slice(5);
       var obj;
-      try { obj = JSON.parse(dec(str)); } catch (e) { return { ok: false, error: "That code didn't look right — copy the whole thing." }; }
-      if (!obj || typeof obj !== 'object') return { ok: false, error: "That code didn't look right — copy the whole thing." };
+      try { obj = JSON.parse(dec(str)); } catch (e) { return { ok: false, error: "That code didn't look right. Copy the whole thing." }; }
+      if (!obj || typeof obj !== 'object') return { ok: false, error: "That code didn't look right. Copy the whole thing." };
       var n = 0;
       Object.keys(obj).forEach(function (k) {
         if (isOurs(k)) { try { localStorage.setItem(k, obj[k]); n++; } catch (e) {} }
