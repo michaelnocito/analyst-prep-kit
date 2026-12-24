@@ -9,6 +9,12 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.63.3] - 2026-12-24
+
+### Changed
+- Privacy page: ads can show on any guide, the Sprint games are open, and it names the kinds of clicks that are counted.
+- Terms page: some pages link to books and tools on Gumroad.
+
 ## [4.63.2] - 2026-12-24
 
 ### Fixed
