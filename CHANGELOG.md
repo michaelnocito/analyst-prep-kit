@@ -9,6 +9,16 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.59.0] - 2026-12-24
+
+### Changed
+- Excel kit 2.3: no more adding up cells in your head (Michael, 2026-12-24). In "Quick Totals in the Status Bar", people select the cells on the sheet by dragging, tapping or with the keyboard, and watch Average, Count and Sum appear. Then one question asks about the numbers in view. Selecting the wrong cells never counts as a miss.
+- 128 questions in 52 lessons are rewritten. Where a question asked what a formula comes to, it now shows the formula, colors the cells it reads, shows the result in its cell, and asks how Excel got there or what the number means.
+- Pivot questions show the pivot table. The filter question shows a filtered sheet.
+
+### Kept
+- Lesson ids, the order and number of questions, saved progress (also partway through a lesson), points, badges and reviews.
+
 ## [4.58.0] - 2026-12-24
 
 ### Changed
