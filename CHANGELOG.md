@@ -9,6 +9,16 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.63.0] - 2026-12-24
+
+### Changed
+- All 43 guides follow one form (Michael, 2026-12-24: global polish): no question at the top of the page, one short question per section, and one check at its end that answers it. About 60 second questions are gone; facts they taught are now in the text.
+- About 50 simple pictures (bars, side by side, small sheets) use the numbers in the guides.
+- Facts corrected, among them: text values in color rules, the wrong answer in cohort sizes, integer division in SQL, the 1099-NEC date for 2026 payments, the Python installer on Windows, and the extra columns the Tableau dashboard guide needs.
+
+### Kept
+- Addresses, section links and practice files.
+
 ## [4.62.0] - 2026-12-24
 
 ### Changed
