@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.60.0] - 2026-12-24
+
+### Changed
+- The people drawings are gone from the SQL kit, Excel kit, SQL Drill and Final Exam (Michael, 2026-12-24: too cartoonish). 3D objects take their place: a laptop on the story card, a check mark on a right answer, a light bulb on a miss and a trophy at the end. Rio and Kofi stay in the text.
+- The art credit in About now names Fluent Emoji 3D by Microsoft, and its license is in `assets/art/LICENSE_fluent-emoji.txt`.
+
+### Kept
+- Lessons, questions and saved progress.
+
 ## [4.59.0] - 2026-12-24
 
 ### Changed

@@ -16,7 +16,7 @@ After any miss, the help also asks "Could you say what went wrong in one sentenc
 - Keep going mode: `ladders/mix.js`, 39 kinds of question in 109 versions, over the Customer migration tables. Its own rules are in the file header. Grading there is looser than in the tracks: column names, text case and rounding past two decimals don't matter, and order is checked only where the question asks for it.
 - Data: `data.js` (music gems), `ladders/*-data.js` (telco, Steam, migration, healthcare). Generated files; rerun the exporter or `ladders/build_migration_data.py`, never hand edit.
 - Engine: sql.js 1.10.2 (SQLite) from cdnjs.
-- Art: Kofi, Open Peeps by Pablo Stanley (CC0 1.0) via DiceBear. Look: seed `kofi`, head `twists`, skin `ae5d29`, no accessories or facial hair, shirt follows the color pick. Moods: calm, smile, think (`serious`), happy (`smileBig`).
+- Art: 3D objects (Fluent Emoji 3D by Microsoft, MIT), inlined: a check mark after a solved step and a trophy at the end. The drawings of Kofi were taken out on 2026-12-24.
 
 ## Rebuild
 
