@@ -9,6 +9,14 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.63.1] - 2026-12-24
+
+### Fixed
+- Excel and SQL kits: the Colors button is back on Home on a computer, and Notes and Start sit on the right again.
+- Small titles that stayed thin are bold on every page.
+- Guides: the question that stays in view while you scroll has a clean edge.
+- Excel kit: "Free Lab" is "Open Lab", as in the SQL kit.
+
 ## [4.63.0] - 2026-12-24
 
 ### Changed
