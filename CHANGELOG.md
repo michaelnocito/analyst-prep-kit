@@ -9,6 +9,11 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.67.2] - 2026-12-25
+
+### Fixed
+- Excel kit 2.4.4: on a phone, long formulas in 12 questions wrap inside the screen. Before, they ran off the right edge.
+
 ## [4.67.1] - 2026-12-25
 
 ### Fixed
