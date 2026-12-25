@@ -1,6 +1,6 @@
 # SQL Drill
 
-Live: https://michaelnocito.github.io/analyst-prep-kit/drill/ · Version 2.4.0 (2026-12-24) · Candy shell (design N)
+Live: https://michaelnocito.github.io/analyst-prep-kit/drill/ · Version 2.5.0 (2026-12-25) · Candy shell (design N)
 
 ## Question
 
