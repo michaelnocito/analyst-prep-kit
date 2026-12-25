@@ -9,6 +9,17 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.67.0] - 2026-12-25
+
+Guide fixes from looking at the live pages in a browser, at PC and phone widths.
+
+### Changed
+- Answers that mix words and code read as one line of text and no longer break inside a word.
+- Long code and formulas wrap or are laid out on more lines, so nothing runs off the edge.
+- Small bar pictures are true to their value, and table picture labels line up with their values.
+- Tables fit phones better, and dates and ids stay on one line.
+- On a computer, the contents list shows every section, and the guides page opens a topic at full width.
+
 ## [4.66.0] - 2026-12-25
 
 Fixes from looking at the live apps in a browser, at PC and phone widths.
