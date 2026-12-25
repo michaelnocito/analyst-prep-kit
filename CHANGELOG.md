@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.66.0] - 2026-12-25
+
+Fixes from looking at the live apps in a browser, at PC and phone widths.
+
+### Changed
+- SQL Drill 2.5.0: on a computer, Run and the result sit with the query box, and the footer is one row. The open track and a miss show 3D pictures.
+- SQL kit release 41 and Excel kit 2.4.2: both claims cases have the same title spacing. On a phone, sample tables are tighter, and the gray smudge at their edge is gone.
+- SQL kit: Home shows a tile for each claims case.
+
 ## [4.65.0] - 2026-12-25
 
 A second check of all 277 polish findings against the live pages, plus a fresh sweep.
