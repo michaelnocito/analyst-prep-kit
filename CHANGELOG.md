@@ -12,7 +12,7 @@ conventions; semver where it makes sense for a static-site product:
 ## [4.67.1] - 2026-12-25
 
 ### Fixed
-- SQL kit release 42 and Excel kit 2.4.3: on an iPhone the question stays at the top of the screen while you scroll, down to the end of the page, with the keyboard open or closed. It no longer slides down over the page.
+- SQL kit release 42 and Excel kit 2.4.3: on an iPhone the question stays at the top of the screen while you scroll, down to the end of the page, with the keyboard open or closed. It no longer slides down over the page. Inside an app, it stops below the app’s own top bar.
 - SQL kit: tapping the typing box no longer zooms the page in and cuts off the right edge.
 
 ### Kept

@@ -6,7 +6,7 @@
   Art: Fluent Emoji 3D by Microsoft (MIT license, assets/art/LICENSE_fluent-emoji.txt).
   Changelog (newest first)
   v26  2026-12-25  v2.4.3: the question stays at the top of the screen on an iPhone, down to the end of the page, with the keyboard
-                   open, closed, or the page zoomed. Lessons, questions and saved progress are unchanged.
+                   open, closed, or the page zoomed, and below the top bar when the page runs inside an app. Lessons, questions and saved progress are unchanged.
   v25  2026-12-25  v2.4.2: both cases on the Check the Claim screen share one title style (the second had extra space around its
                    name). A table that runs past its box ends in a straight, light edge. Saved progress is unchanged.
   v24  2026-12-25  v2.4.1: The Quarterly Update opens after three main path lessons (SUM, AVERAGE, COUNTIF and SUMIFS) instead of
@@ -711,10 +711,12 @@ textarea.editor.formula{min-height:76px;font-size:17px;box-shadow:inset 0 2px 4p
 .edlabel{display:block;margin-top:2px}
 
 /* v1.5 frozen question: the task stays at the top while you scroll */
-.taskbar{position:sticky;top:0;z-index:4;margin:-6px -16px 0;padding:8px 16px 10px;background:var(--bg);box-shadow:0 4px 8px -4px rgba(20,50,80,.18)}
+/* env(): inside an app, the page runs under the app's own top bar, so the question stops below it and the strip behind that bar stays clear */
+html[data-scr="session"] body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:4}
+.taskbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;margin:-6px -16px 0;padding:8px 16px 10px;background:var(--bg);box-shadow:0 4px 8px -4px rgba(20,50,80,.18)}
 .taskbar .prompt.long{font-size:18px}
 html[data-theme="dark"] .taskbar{box-shadow:0 4px 8px -4px rgba(0,0,0,.5)}
-#qbody,#qbody *,#sheetSlot,#infoBox{scroll-margin-top:calc(var(--taskh,96px) + 8px)}
+#qbody,#qbody *,#sheetSlot,#infoBox{scroll-margin-top:calc(var(--taskh,96px) + env(safe-area-inset-top,0px) + 8px)}
 /* apk-walk 1.1: shared walkthrough player (Excel Sprint "Watch it work" + SQL Hero replay), and the per-answer effects */
 .wk{padding:12px;display:flex;flex-direction:column;gap:8px}
 .wkhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -3038,7 +3040,8 @@ function keepInView(el) {
   if (!el || !el.isConnected || !el.getBoundingClientRect) return;
   const tb = document.querySelector(".taskbar"), barH = tb ? tb.offsetHeight : 0;
   const top0 = vv ? vv.offsetTop : 0, h = vv ? vv.height : window.innerHeight;
-  const r = el.getBoundingClientRect(), topLimit = top0 + barH + 8, bottomLimit = top0 + h - 8;
+  const barTop = tb ? parseFloat(getComputedStyle(tb).top) || 0 : 0;   /* where the question stops, once it is stuck */
+  const r = el.getBoundingClientRect(), topLimit = Math.max(top0, barTop + barH) + 8, bottomLimit = top0 + h - 8;
   if (r.top < topLimit) window.scrollBy(0, r.top - topLimit);
   else if (r.bottom > bottomLimit) window.scrollBy(0, Math.min(r.bottom - bottomLimit, r.top - topLimit));
 }
@@ -3055,8 +3058,8 @@ function keepInView(el) {
     /* zoomed in, the visible part slides even with the keyboard closed. On a phone held sideways with the keyboard up, the
        answer box needs the room more than the question does. */
     const follow = !!vv && (open || zoom > 1.01) && vv.height - tb.offsetHeight > 90;
-    const top = follow ? Math.max(0, Math.floor(vv.offsetTop)) + "px" : "";
-    if (tb.style.top !== top) tb.style.top = top;
+    const top = follow ? "calc(" + Math.max(0, Math.floor(vv.offsetTop)) + "px + env(safe-area-inset-top, 0px))" : "";
+    if (tb.dataset.top !== top) { tb.dataset.top = top; tb.style.top = top; }
   };
   const ask = () => {
     if (!raf) raf = (window.requestAnimationFrame || setTimeout)(fit);
@@ -3066,7 +3069,7 @@ function keepInView(el) {
   window.addEventListener("scroll", ask, { passive: true });
   document.addEventListener("focusin", e => {
     const t = e.target;
-    if (t && t.matches && t.matches("textarea.editor, input.blank")) setTimeout(() => { ask(); keepInView(t.closest(".pane") || t); }, 350);
+    if (t && t.matches && t.matches("textarea.editor, input.blank")) setTimeout(() => { fit(); keepInView(t.closest(".pane") || t); }, 350);
   });
   document.addEventListener("focusout", () => setTimeout(ask, 350));   /* the keyboard is on its way down */
   window.__pinTaskbar = fit;   /* each new question calls it */
