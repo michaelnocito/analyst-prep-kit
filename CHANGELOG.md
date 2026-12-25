@@ -9,6 +9,22 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.65.0] - 2026-12-25
+
+A second check of all 277 polish findings against the live pages, plus a fresh sweep.
+
+### Changed
+- Excel kit 2.4.1: The Quarterly Update opens after main lesson 28. Before, it also waited for two optional lessons.
+- SQL kit release 40: 22 questions had a right answer much longer than the others; the wrong options now match it in length. 12 guide links go to the right guide and section.
+- Guides: 42 more small pictures and worked examples where a section was only text. Tableau aliases, the set-up guide and the Excel tables guide have corrected facts.
+- Migration workbooks: US spelling, live guide names, and results saved in the files so phone previews show them.
+- Page titles use a dot in place of a dash.
+- Hub search: four entries for retired or archived games are gone.
+- About and How this is made: plainer wording; the ads line matches the privacy page.
+
+### Kept
+- Lesson ids, question order, saved progress, section addresses.
+
 ## [4.64.0] - 2026-12-24
 
 ### Changed
