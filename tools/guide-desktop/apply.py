@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""apply.py v03 (2026-12-25; v01 2026-12-20): add the desktop layout and the reading fixes to an explain-first guide.
+"""apply.py v04 (2026-12-26; v01 2026-12-20): add the desktop layout and the reading fixes to an explain-first guide.
 
 Usage: python3 tools/guide-desktop/apply.py guides/<slug>/index.html [...]
 Safe to run again: it replaces the block between the guide-desktop markers.

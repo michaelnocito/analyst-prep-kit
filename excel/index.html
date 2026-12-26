@@ -7,7 +7,8 @@
   Changelog (newest first)
   v28  2026-12-26  v2.4.5: on a phone, more of the answers are in view when a question opens: a tighter idea box (from lesson 2 on
                    without its lead-in line), table, answers and Check bar. The order of the parts is the same. Screen titles
-                   are bold. The name reads Excel Kit everywhere. Saved progress is unchanged.
+                   are bold. The name reads Excel Kit everywhere. A formula Excel can't read says what is off and no longer
+                   costs the first try. Saved progress is unchanged.
   v27  2026-12-25  v2.4.4: a long formula in a question wraps inside the screen (12 questions ran off the right edge on a phone).
   v26  2026-12-25  v2.4.3: the question stays at the top of the screen on an iPhone, down to the end of the page, with the keyboard
                    open, closed, or the page zoomed, and below the top bar when the page runs inside an app. Lessons, questions and saved progress are unchanged.
@@ -289,7 +290,7 @@ pre.sample{margin:0;background:var(--code);border:1px solid var(--line);border-r
 .mark.retry{background:var(--pe);color:var(--pf)}
 .mark.miss{border:2px solid var(--todo);color:var(--muted)}
 .gostart{font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;background:var(--fb);color:var(--fink);flex:none}
-.golite{font-size:12px;font-weight:800;color:var(--faint);flex:none}
+.golite{font-size:13px;font-weight:700;color:var(--muted);flex:none}
 /* step bar */
 .steps{flex:1;display:flex;gap:4px}
 .steps span{flex:1;height:6px;border-radius:999px;background:var(--pe)}
@@ -527,6 +528,8 @@ html[data-flavor="matrix"] .palhint button{background:var(--tile);color:var(--td
 .hchips{display:flex;gap:6px;flex-wrap:wrap}
 .hchip{display:inline-flex;align-items:center;height:26px;white-space:nowrap;padding:0 10px;border-radius:999px;font-size:12px;font-weight:800;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink)}
 .hchip.unit{background:var(--tile);color:var(--tdeep)}
+html .hchip:not(.unit){background:var(--tdeep);color:var(--card)}
+.claimbar{margin-top:0}
 .arrow{width:52px;height:52px;flex:none;border-radius:50%;background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px color-mix(in srgb,var(--fb) 40%,transparent)}
 /* icon rows */
 .rowbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;border:0;background:none;padding:12px 16px;cursor:pointer;text-align:left;color:var(--ink);border-radius:18px}
@@ -877,7 +880,7 @@ textarea.editor.formula{min-height:64px;font-size:16px}
   html[data-scr="home"] .storywho p{font-size:15px}
   html[data-scr="home"] .topband>.hero{grid-column:1/7;align-self:stretch;flex-direction:column;align-items:stretch;justify-content:space-between;gap:16px;padding:26px 28px 26px;background:var(--tdeep);color:var(--card);box-shadow:0 10px 28px color-mix(in srgb,var(--tdeep) 35%,transparent)}
   html[data-scr="home"] .hero .htext{flex:1;justify-content:space-between;gap:16px}
-  html[data-scr="home"] .hero .hchip{height:34px;padding:0 14px;font-size:15px;background:var(--card);color:var(--tdeep)}
+  html[data-scr="home"] .hero .hchip:not(.x){height:34px;padding:0 14px;font-size:15px;background:var(--card);color:var(--tdeep)}
   html[data-scr="home"] .hero .hchip.unit{background:color-mix(in srgb,var(--card) 18%,transparent);color:var(--card)}
   html[data-scr="home"] .hero .htitle{font-size:68px;line-height:1.05}
   html[data-scr="home"] .hero .htitle.long{font-size:42px}
@@ -3018,6 +3021,8 @@ function firstHalf(sol) {
 function stepHelpHtml(step, q, r, nudge, what, canSeed) {
   const said = r.redraw ? "" : r.error ? '<div class="err">' + esc(r.error) + "</div>" : "<span>That gives a different result. Your result is below the answer box.</span>";
   const tip = nudge ? "<span>" + esc(nudge) + "</span>" : "";
+  /* step 0: a typing error says what is off and costs nothing; the first half is one tap away */
+  if (step === 0) return said + tip + "<span>Fix it and check again. It doesn't count as a miss.</span>" + '<button type="button" class="textlink" data-own data-more>Show me the first half</button>';
   const help = step === 1
     ? "<span><b>Here is the first half.</b> Finish the rest, then check it again.</span>" + '<pre class="sample">' + esc(firstHalf(q.solution)) + " …</pre>" +
       (canSeed ? '<button type="button" class="textlink" data-own data-seed>Start with this half</button>' : "")
@@ -3026,7 +3031,7 @@ function stepHelpHtml(step, q, r, nudge, what, canSeed) {
   return said + tip + help;
 }
 /* the question's help box sits right above the answer; o.box is the answerBox */
-function stepHelp(host, q, box, what) {
+function stepHelp(host, q, box, what, d) {
   const el = document.createElement("div");
   el.className = "stephelp"; el.setAttribute("role", "status"); el.hidden = true;
   host.appendChild(el);
@@ -3035,6 +3040,8 @@ function stepHelp(host, q, box, what) {
     el.hidden = false;
     const seed = $("[data-seed]", el);
     if (seed) seed.addEventListener("click", () => box().seed(firstHalf(q.solution)));
+    const more = $("[data-more]", el);
+    if (more) more.addEventListener("click", () => { d.misses = 1; helpMiss(1); draw(1, { redraw: true }, ""); });
     setTimeout(() => keepInView(el), 60);
   };
 }
@@ -3506,7 +3513,7 @@ kinds.formula = function (q, host, api) {
   sheetCard(host, q);
   hintSlot(host, q, api.guided);
   let box = null;
-  const help = stepHelp(host, q, () => box, "formula");
+  const help = stepHelp(host, q, () => box, "formula", api.draft);
   const slot = document.createElement("div");
   host.appendChild(slot);
   host.insertAdjacentHTML("beforeend", '<div class="out" aria-live="polite"></div>');
@@ -3522,7 +3529,12 @@ kinds.formula = function (q, host, api) {
       if (gap) { out.innerHTML = '<p class="sqlnote">Fill every blank, then check it.</p>'; gap.focus(); return { pending: true }; }
       const mode = box.mode(), text = box.text(), nudge = box.decoyMsg();
       const r = xlrunner.judge(text, q);
-      if (r.error || !r.ok) {   /* stepped help: the question stays open */
+      if (r.error) {   /* a formula or query that can't run: say why, count nothing, keep the help already showing */
+        out.innerHTML = "";
+        help(Math.min(2, d.misses || 0), r, nudge);
+        return { pending: true };
+      }
+      if (!r.ok) {   /* stepped help: the question stays open */
         d.misses = (d.misses || 0) + 1;
         const step = Math.min(2, d.misses);
         out.innerHTML = r.error ? "" : xlrunner.resultHtml(r.mine, q, "Your result") + (step >= 2 ? xlrunner.resultHtml(r.want, q, "Expected result") : "");
@@ -3589,7 +3601,7 @@ kinds.pivot = function (q, host, api) {
    a formula whose result matches the key formula earns "key evidence". */
 kinds.claim = function (q, host, api) {
   let pick = null, ran = false, evidence = false, box = null, done = false, ranMode = null;
-  host.insertAdjacentHTML("beforeend", '<p class="claimq"><b>Your question</b>' + esc(q.question) + "</p>");
+  host.insertAdjacentHTML("beforeend", '<div class="taskbar claimbar"><p class="claimq"><b>Your question</b>' + esc(q.question) + "</p></div>");
   sheetCard(host, q);
   host.insertAdjacentHTML("beforeend", '<div class="claimhint"></div><div class="stack evid" style="gap:10px"></div>' +
     '<div class="row runrow"><button type="button" class="runbtn" data-own data-run disabled>Check formula</button></div>' +
@@ -4427,6 +4439,7 @@ function drawAsk() {
   const fn = kinds[q.kind];
   if (!fn) { body.innerHTML = '<p class="err">Unknown question kind: ' + esc(q.kind) + "</p>"; ACTIVE = { verb: "Skip", ready: () => true, grade: async () => ({ ok: true }) }; }
   else ACTIVE = fn(q, body, api);
+  if (q.kind === "claim") { const tb = $(".taskbar"); if (tb) document.documentElement.style.setProperty("--taskh", tb.offsetHeight + "px"); if (window.__pinTaskbar) window.__pinTaskbar(); }   /* the claim keeps its question in view too */
   drawAskDock();
   api.changed();
   screenFocus();
