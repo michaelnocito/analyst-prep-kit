@@ -9,6 +9,26 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.68.0] - 2026-12-26
+
+Each page's own job comes first: fixes from a second live look, and things a style rule had taken away are back.
+
+### Added
+- Hub search finds SQL Dry Run, NEXUS SQL Mystery and Tableau Archaeology again.
+- A new 404 page in the site's look, with links home, to the kits and to the guides.
+- Guides page: on a phone the topic buttons fade at the edge while more are waiting to the right.
+
+### Changed
+- Excel kit 2.4.5 and SQL kit release 43: on a phone, more of the answers show when a question opens. A formula or query that can't run says what is off and no longer costs the first try; the first half of the answer is one tap away. Check the Claim keeps its question in view. Lesson labels are darker.
+- About, Privacy and Terms use the width of a computer screen. The wording is the same.
+- Excel IF guide: the error section says which errors can come from the data.
+
+### Fixed
+- Guides: short pieces of code, times and form names stay on one line; section titles keep their full letters above the question bar; the contents list has no scroll bar when every row fits; long source links wrap; review links keep their spaces.
+
+### Kept
+- Lesson ids, question order, saved progress.
+
 ## [4.67.2] - 2026-12-25
 
 ### Fixed

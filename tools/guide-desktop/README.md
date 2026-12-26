@@ -1,4 +1,4 @@
-# Guide desktop layout (v02, 2026-12-25)
+# Guide desktop layout (v03, 2026-12-25)
 
 Desktop layout for the explain-first guides (1024px and wider), plus the reading fixes both widths share: code that wraps, answers that stay in one flow, tables that fit, dates that never split, and bars true to their value.
 

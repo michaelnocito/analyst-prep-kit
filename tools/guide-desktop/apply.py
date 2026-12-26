@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""apply.py v02 (2026-12-25; v01 2026-12-20): add the desktop layout and the reading fixes to an explain-first guide.
+"""apply.py v04 (2026-12-26; v01 2026-12-20): add the desktop layout and the reading fixes to an explain-first guide.
 
 Usage: python3 tools/guide-desktop/apply.py guides/<slug>/index.html [...]
 Safe to run again: it replaces the block between the guide-desktop markers.
@@ -42,11 +42,14 @@ def apply(path):
     inside = sm and 'id="guide-desktop"' in s and s.index('<style id="guide-desktop">') < sm.start()
     block = CSS_BLOCK.replace('\n</style>', '\n' + sm.group(0) + '</style>') if inside else CSS_BLOCK
     s = re.sub(r'\n?<style id="guide-desktop">.*?</style>', '', s, flags=re.S)
-    s = re.sub(r'\n?<script id="guide-desktop-js">.*?</script>', '', s, flags=re.S)
     k = s.rindex('</style>', 0, s.index('</head>')) + len('</style>')
     s = s[:k] + '\n' + block + s[k:]
-    k = s.rindex('</body>')
-    s = s[:k] + JS_BLOCK + '\n' + s[k:]
+    old_js = re.search(r'<script id="guide-desktop-js">.*?</script>', s, re.S)
+    if old_js:  # keep its place, so a run changes only what changed
+        s = s[:old_js.start()] + JS_BLOCK + s[old_js.end():]
+    else:
+        k = s.rindex('</body>')
+        s = s[:k] + JS_BLOCK + '\n' + s[k:]
     open(path, 'w', encoding='utf-8').write(s)
     print('ok', path)
 
