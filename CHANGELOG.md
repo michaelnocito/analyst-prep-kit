@@ -9,6 +9,14 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.68.1] - 2026-12-28
+
+### Fixed
+- Excel kit 2.4.6: the question about checking an AutoSum total names the cells to select and says where to read Sum. "Drag over" now reads "select" in all seven places it appeared.
+
+### Kept
+- Lesson ids, question order, saved progress.
+
 ## [4.68.0] - 2026-12-26
 
 Each page's own job comes first: fixes from a second live look, and things a style rule had taken away are back.
