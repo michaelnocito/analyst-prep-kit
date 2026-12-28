@@ -9,6 +9,14 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.69.0] - 2026-12-28
+
+### Added
+- SQL kit release 44: a "Try SQL Drill" tile on Home, below the More row and above Go further. It matches the card on SQL Sprint.
+
+### Kept
+- Lesson ids, question order, saved progress.
+
 ## [4.68.2] - 2026-12-28
 
 ### Fixed
