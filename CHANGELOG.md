@@ -9,6 +9,14 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.68.2] - 2026-12-28
+
+### Fixed
+- 24 guides retired in earlier trims now redirect to the closest current guide instead of the 404 page. Two Power BI guides with no close match go to the guides index.
+
+### Kept
+- The retired guides stay in 99_Archive/guides. No current page, link or sitemap entry changed.
+
 ## [4.68.1] - 2026-12-28
 
 ### Fixed
