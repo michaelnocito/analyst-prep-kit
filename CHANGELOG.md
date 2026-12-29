@@ -9,6 +9,18 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.70.0] - 2026-12-29
+
+### Changed
+- Excel kit 2.5.0: a lean Home. A first visit opens on one line about the kit and the first question, answered right there. Coming back shows one big button to the question where you stopped.
+- Excel kit: a Menu holds Notes, All lessons, Quick practice, Your progress, colors, sign in, More and About. All lessons opens each unit with the manager's question. Your progress has the stats, flagged questions, goal, claims, achievements and My data on one page.
+
+### Removed
+- Excel kit: Open Lab. Its old address opens Home. The term of the day tile is gone too; its terms are in Notes.
+
+### Kept
+- Lesson ids, questions, saved progress. The SQL kit is unchanged.
+
 ## [4.69.0] - 2026-12-28
 
 ### Added
