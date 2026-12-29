@@ -9,6 +9,11 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.72.1] - 2026-12-29
+
+### Fixed
+- Excel kit 2.6.1: on Lesson done at PC width, opening a unit on the path leaves no gap beside it.
+
 ## [4.72.0] - 2026-12-29
 
 ### Changed
