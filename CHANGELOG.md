@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.71.0] - 2026-12-29
+
+### Changed
+- Excel kit 2.5.1: the unit path is back on Home. Coming back shows one card with the lesson, how far along it is and a button, beside "Your path", where the units are joined by a line and open to their lessons. A first visit shows the path under the first question.
+- Excel kit: the Home button is sized to its words. It replaces the large color panel. Quick practice and All lessons have their own rows.
+
+### Kept
+- Lesson ids, questions, saved progress. The SQL kit is unchanged.
+
 ## [4.70.0] - 2026-12-29
 
 ### Changed
