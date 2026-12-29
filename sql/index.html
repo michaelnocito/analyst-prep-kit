@@ -481,6 +481,20 @@ html[data-flavor="matrix"] .palhint button{background:var(--tile);color:var(--td
 .palette .xbtn:disabled{opacity:.4;cursor:default}
 /* story strip */
 .storycard{padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+/* Path home */
+.pathcard{padding:14px 16px 12px;display:flex;flex-direction:column;gap:2px}
+@media (max-width:559px){.storycard .storygoal{display:none}}
+.pathlist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column}
+.pnode>button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 0;border:0;background:none;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.pdot{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font:800 14px var(--sans);background:var(--chipbg);color:var(--muted);border:3px solid var(--sep)}
+.pnode.cur .pdot{background:linear-gradient(160deg,var(--fa),var(--fb) 60%,var(--fc));color:var(--fink);border-color:var(--fa);box-shadow:0 3px 0 var(--fc)}
+.pnode.done .pdot{background:#4d5d6c;border-color:#4d5d6c;color:#fff}
+.ptext{flex:1;min-width:0}.ptext b{display:block;font-weight:800;line-height:1.2}.ptext small{display:block;color:var(--muted);font:700 13px var(--sans)}
+.pnode:not(.cur):not(.done) .ptext b{color:var(--muted)}
+.pnode+.pnode{border-top:1px solid var(--sep)}
+.pnode .inset{margin:0 0 8px 50px}
+.pathmore{align-self:flex-start;margin-top:8px}
+.pathcard .storyhead .mut{font:700 13px var(--sans);color:var(--muted)}
 .storyhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .storytag{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:var(--tile);color:var(--tdeep);font-size:12px;font-weight:800;white-space:nowrap}
 .storywho{display:flex;gap:12px;align-items:center}
@@ -2536,14 +2550,25 @@ function spot(u, sm) { return '<span class="spot' + (sm ? " sm" : "") + '" data-
 function storyCard() {
   const st = COURSE.story; if (!st) return "";
   const nxt = nextConcept(), u = nxt ? conceptUnit[nxt] : null, total = mainUnits().length;
-  const finished = mainUnits().filter(x => unitDone(x) === x.concepts.length).length;
-  const pct = u ? Math.round(100 * finished / total) : 100;
-  return '<section class="card storycard" aria-label="The story so far"><div class="storyhead"><span class="eyebrow">Part ' + esc(st.part) + " · " + esc(st.tool) + "</span>" + (st.prev ? '<a class="small-pill" href="' + esc(st.prev.href) + '">' + esc(st.prev.label) + " \u2197</a>" : "") + "</div>" +
-    '<div class="storywho">' + pic(u ? "calm" : "happy", 56) + "<p>" + esc(u ? st.intro : st.doneLine) + "</p></div>" +
+  const fresh = !lessonsDone() && !(nxt && lessonBegun(nxt));
+  /* Path home (site-standards, Dec 29, 2026): one line of story. Intro and goal show only before the first lesson; replay link lives in About. */
+  return '<section class="card storycard" aria-label="The story so far"><div class="storyhead"><span class="eyebrow">Part ' + esc(st.part) + " \u00b7 " + esc(st.tool) + "</span></div>" +
+    '<div class="storywho">' + pic(u ? "calm" : "happy", 56) + "<p>" + esc(u ? (fresh ? "Good to meet you. " + st.intro.split(". ")[0] + "." : "Welcome back. " + st.name + " is on unit " + unitIndex(u) + " of " + total + ".") : st.doneLine) + "</p></div>" +
     (u ? '<div class="storyask"><b>' + esc(st.name) + "\u2019s manager asks</b><p>" + esc(st.asks[u.id]) + "</p></div>" : "") +
-    '<p class="storygoal">' + (u ? "<b>Goal:</b> " + esc(st.goal) : "<b>Goal reached.</b>") + "</p>" +
-    '<div class="storybar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
-    '<p class="storyhere">' + (u ? "You are here: unit " + unitIndex(u) + " of " + total + " · " + esc(u.name) : "All " + total + " units done") + "</p></section>";
+    (u && fresh ? '<p class="storygoal"><b>Goal:</b> ' + esc(st.goal) + "</p>" : !u ? '<p class="storygoal"><b>Goal reached.</b></p>' : "") + "</section>";
+}
+function pathCard(nxt) {
+  const units = mainUnits(), cu = nxt ? conceptUnit[nxt] : null, ci = cu ? units.indexOf(cu) : units.length;
+  const start = UI.unitsOpen ? 0 : Math.min(Math.max(0, ci - 1), Math.max(0, units.length - 5));
+  const list = UI.unitsOpen ? units : units.slice(start, start + 5);
+  const node = u => {
+    const done = unitDone(u), all = u.concepts.length, isDone = done === all, cur = u === cu, open = !!UI.openUnit[u.id];
+    const sub = cur ? "Next: " + esc(concept(nxt).name) + " \u00b7 " + lessonMinutes(nxt) + " min" : isDone ? "Done" : done + " of " + all + " lessons";
+    return '<li class="pnode' + (cur ? " cur" : "") + (isDone ? " done" : "") + '"><button type="button" data-open-unit="' + esc(u.id) + '" aria-expanded="' + open + '"><span class="pdot" aria-hidden="true">' + (isDone ? "\u2713" : unitNum(u)) + '</span><span class="ptext"><b>' + esc(u.name) + "</b><small>" + sub + "</small></span>" +
+      ICON.chev.replace('class="chev"', 'class="chev' + (open ? " up" : "") + '"') + "</button>" + (open ? '<div class="inset">' + u.concepts.map(c => lessonRow(c, nxt)).join("") + "</div>" : "") + "</li>";
+  };
+  return '<section class="card pathcard" aria-label="Your path"><div class="storyhead"><span class="eyebrow">Your path</span><span class="mut">' + lessonsDone() + " of " + mainOrder.length + " lessons done</span></div>" +
+    '<ol class="pathlist">' + list.map(node).join("") + "</ol>" + (units.length > 5 ? '<button type="button" class="small-pill pathmore" data-row="units" aria-expanded="' + !!UI.unitsOpen + '">' + (UI.unitsOpen ? "Show fewer units" : "Show all " + units.length + " units") + "</button>" : "") + "</section>";
 }
 
 /* ============ 7b. placement check (v14) ============
@@ -2808,24 +2833,7 @@ const views = {
   home() {
     setTop(siteCrumb() + '<h1 class="brand">' + "SQL Kit" + "</h1>" + palBtn() + '<button type="button" class="pill" data-go="#/notes">' + ICON.search + "Notes</button>" + continueButton().replace(" data-primary", "").replace('class="go gloss"', 'class="go gloss hdcta deskonly"'));   /* desktop: the dock's action sits in the top bar */
     const nxt = nextConcept();
-    let h = resumeCard() + '<div class="topband">' + storyCard() + heroCard() + "</div>";   /* desktop: one top section (display:contents on phones) */
-    if (!lessonsDone() && !PROG.placed) h += '<button type="button" class="tilebtn warm press" data-go="#/place"><span class="t-k">Know some SQL already?</span><span class="t-n">Take the ' + PLACE.length + '-question placement check</span><span class="t-s">Pass a skill and skip its lessons</span></button>';
-    /* All lessons */
-    h += '<section class="card raised">' + rowHead("units", UI.unitsOpen, ART("open_book"), "All lessons", lessonsDone() + " of " + mainOrder.length + " done · " + mainUnits().length + " units" + (extraUnits().length ? " + " + extraUnits().length + " optional" : ""),
-      '<span class="mini" aria-hidden="true"><i style="width:' + kitPct() + '%"></i></span>') + '<div class="rowbody" id="row-units"' + (UI.unitsOpen ? "" : " hidden") + ">" + statTiles() + kitBar() +
-      '<div class="kitlab"><span>Unit 1</span><span>' + kitPct() + "% of the kit</span><span>Unit " + mainUnits().length + "</span></div>";
-    if (UI.unitsOpen) {
-      const urow = u => {
-        const done = unitDone(u), all = u.concepts.length, open = !!UI.openUnit[u.id];
-        return '<div class="urow"><button type="button" data-open-unit="' + esc(u.id) + '" aria-expanded="' + open + '">' + spot(u, true) + '<span class="unum">' + unitNum(u) + '</span><span class="uname">' + esc(u.name) +
-          '</span><span class="mini"><i style="width:' + Math.round(100 * done / all) + '%"></i></span><span class="ucount">' + done + "/" + all + "</span>" +
-          ICON.chev.replace('class="chev"', 'class="chev' + (open ? " up" : "") + '"') + "</button>" +
-          (open ? '<div class="inset">' + u.concepts.map(c => lessonRow(c, nxt)).join("") + "</div>" : "") + "</div>";
-      };
-      h += '<div class="stack" style="gap:6px">' + mainUnits().map(urow).join("") + "</div>";
-      if (extraUnits().length) h += extrasHead() + '<div class="stack" style="gap:6px">' + extraUnits().map(urow).join("") + "</div>";
-    }
-    h += "</div></section>";
+    let h = resumeCard() + '<div class="topband">' + storyCard() + heroCard() + "</div>" + pathCard(nxt);   /* desktop: one top section (display:contents on phones) */
     /* Practice */
     const t = termOfDay();
     let capTile = "";
@@ -2835,17 +2843,13 @@ const views = {
         (open ? '<span class="t-s">' + doneSteps + " of " + CAP.steps.length + " steps done</span>" + '<span class="mini" style="background:var(--card)"><i style="width:' + Math.round(100 * doneSteps / CAP.steps.length) + '%"></i></span>'
               : '<span class="t-s">Opens after ' + need.length + " lessons it uses: " + have + "/" + need.length + " done</span>" + '<span class="mini" style="background:var(--card)"><i style="width:' + Math.round(100 * have / need.length) + '%"></i></span>') + "</button>";
     }
-    h += '<section class="card raised">' + rowHead("practice", UI.practiceOpen, ART("joystick"), "Practice", "Queries, Open Lab, goal, claims") +
+    const achs = achievements();
+    h += '<section class="card raised">' + rowHead("practice", UI.practiceOpen, ART("joystick"), "Practice and more", "Open Lab, goal, claims, progress, my data") +
       '<div class="rowbody" id="row-practice"' + (UI.practiceOpen ? "" : " hidden") + '><div class="grid2">' +
       '<button type="button" class="tilebtn press" data-write><span class="t-k">Quick practice</span><span class="t-n">Write 8 queries</span><span class="t-s">Real SQL on sample tables</span></button>' +
       '<button type="button" class="tilebtn press" data-go="#/lab"><span class="t-k">Open Lab</span><span class="t-n">Write any query</span><span class="t-s">Every sample table listed for you</span></button>' +
       '<button type="button" class="tilebtn press" data-go="#/place"><span class="t-k">Placement check</span><span class="t-n">' + PLACE.length + ' questions</span><span class="t-s">' + (PROG.placed ? 'Taken ' + esc(PROG.placed.taken) + ' · ' + PROG.placed.passed.length + '/' + PLACE.length + ' passed' : 'Skip what you already know') + '</span></button>' + capTile + claimTiles(CAP ? 4 : 3) +
       (t ? '<button type="button" class="tilebtn warm wide press" data-term="' + esc(t.term) + '"><span class="t-k">Term of the day</span><span class="t-n">' + esc(t.term) + '</span><span class="t-s">' + esc(t.def) + "</span></button>" : "") +
-      "</div></div></section>";
-    /* More */
-    const achs = achievements();
-    h += '<section class="card raised">' + rowHead("more", UI.moreOpen, ART("trophy"), "More", "Progress, achievements, flagged, my data") +
-      '<div class="rowbody" id="row-more"' + (UI.moreOpen ? "" : " hidden") + '><div class="grid2">' +
       '<button type="button" class="tilebtn press" data-go="#/progress"><span class="t-k">Progress</span><span class="t-n">' + kitPct() + '% of the kit</span><span class="t-s">Stats and reset</span></button>' +
       '<button type="button" class="tilebtn press" data-go="#/achievements"><span class="t-k">Achievements</span><span class="t-n">' + achs.filter(a => a.ok).length + "/" + achs.length + '</span><span class="t-s">Unlocked so far</span></button>' +
       '<button type="button" class="tilebtn press mdtile" data-go="#/mydata"><span class="t-k">My data</span><span class="t-n">' + PROG.att.length + (PROG.att.length === 1 ? " attempt" : " attempts") + ' logged</span><span class="t-s">Query your own practice with SQL</span></button>' +
@@ -2866,7 +2870,7 @@ const views = {
     if (window.SITE_NAV) window.SITE_NAV.ver = release(); /* site-standards: version in the footer line */
     h += siteFooter();
     view().innerHTML = h;
-    dock(continueButton());
+    dock('<button type="button" class="soft" data-go="#/lab">Open Lab</button>' + continueButton());
     wireCommon();
     const KEY = { units: "unitsOpen", practice: "practiceOpen", more: "moreOpen", about: "aboutOpen" };
     $$("[data-row]").forEach(b => b.addEventListener("click", () => { UI[KEY[b.dataset.row]] = !UI[KEY[b.dataset.row]]; const y = window.scrollY; views.home(); window.scrollTo(0, y); const nb = $('[data-row="' + b.dataset.row + '"]'); if (nb) nb.focus({ preventScroll: true }); }));
