@@ -9,6 +9,12 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.73.1] - 2026-12-29
+
+### Fixed
+- Excel kit 2.6.2 and SQL kit release 46: on a PC, the button at the foot of All lessons, Notes and the other list pages fits its words. Phones keep the wide bottom button.
+- Excel kit: Close in the Menu fits its word, same as the SQL kit.
+
 ## [4.73.0] - 2026-12-29
 
 ### Changed
