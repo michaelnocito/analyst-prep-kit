@@ -9,6 +9,17 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.72.0] - 2026-12-29
+
+### Changed
+- Excel kit 2.6.0: lesson pages match Home. A pick-one question is answered with one tap. The result, Check and Next sit under the answers, sized to their words.
+- Excel kit: the idea above a question shows up to three lines, with "Read more, with an example" for the rest. Show the idea and Flag are links under the answers.
+- Excel kit: on a PC, a wide sheet gets more of the page and keeps its scroll bar in view. Sheets can be scrolled with the keyboard.
+- Excel kit: Lesson done shows what was finished, one Keep going button and the unit path.
+
+### Kept
+- Questions, answers, explanations, lesson ids, saved progress. The SQL kit is unchanged.
+
 ## [4.71.0] - 2026-12-29
 
 ### Changed
