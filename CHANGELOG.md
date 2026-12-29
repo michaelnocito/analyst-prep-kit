@@ -9,6 +9,22 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.73.0] - 2026-12-29
+
+### Changed
+- SQL kit release 45: the lean Home and lesson pages, same as the Excel kit. A first visit opens on the first question. Coming back shows one button to the question where you stopped, beside the unit path.
+- SQL kit: a Menu holds Notes, All lessons, Quick practice, Your progress, colors, sign in, More and About. SQL Drill stays on Home. The placement check is on a first visit and on All lessons.
+- SQL kit: a pick-one question is answered with one tap. The result, Run and Next sit under the answers. On a PC, build and write questions show their tables beside them.
+
+### Fixed
+- SQL kit: the five optional units can be opened again, from All lessons.
+
+### Removed
+- SQL kit: Open Lab, the story card and the term of the day tile. The old Open Lab address opens Home. The manager's questions are on All lessons, and the terms are in Notes.
+
+### Kept
+- Questions, answers, explanations, lesson ids, saved progress. The Excel kit is unchanged.
+
 ## [4.72.1] - 2026-12-29
 
 ### Fixed
