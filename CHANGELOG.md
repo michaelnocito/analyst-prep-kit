@@ -9,6 +9,11 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.73.2] - 2026-12-29
+
+### Fixed
+- Excel kit 2.6.3 and SQL kit release 47: after skipping ahead, Continue on All lessons, Notes and the other list pages opens the same lesson as Home. It opened the first unfinished lesson before.
+
 ## [4.73.1] - 2026-12-29
 
 ### Fixed
