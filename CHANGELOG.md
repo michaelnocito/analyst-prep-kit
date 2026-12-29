@@ -9,6 +9,11 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.73.3] - 2026-12-29
+
+### Changed
+- The 11 SQL guides link the SQL workbook on Leanpub, where readers can look through a sample. They linked to Gumroad before. Other pages keep their Gumroad links.
+
 ## [4.73.2] - 2026-12-29
 
 ### Fixed
