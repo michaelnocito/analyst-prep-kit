@@ -9,6 +9,16 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.75.0] - 2026-12-29
+
+### Changed
+- SQL kit release 48: the same calm white look as Excel kit 2.7. Boxes have a raised gray edge, titles are softer, the main button is small and pale, and the palette is a plain icon in the header.
+- SQL kit: each unit has a soft tint on the path, the idea above a question shows in full, and Lesson done shows its three numbers again.
+- Excel kit 2.7.1: the Start and Resume marks on All lessons are pale, like the main button.
+
+### Kept
+- Questions, answers, explanations, lesson ids, saved progress.
+
 ## [4.74.0] - 2026-12-29
 
 ### Changed
