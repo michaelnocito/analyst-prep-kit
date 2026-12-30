@@ -9,6 +9,18 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.76.1] - 2026-12-29
+
+### Fixed
+- Excel kit 2.7.2 and SQL kit release 49: Fill questions no longer lock. A blank accepts the right answer when the `=`, a parenthesis or the words beside it are typed too, or when the whole formula or query is typed in.
+- After the first half is shown, "Show me the whole formula" (or query) is always there, so errors can't leave anyone stuck.
+- "Start with this half" stays in Fill when that half holds the blank.
+- The gap grows as you type, so the start of a long answer stays in view.
+- Excel kit: a SUMIF with text as its sum range left the Check button gray. It now gives a result.
+
+### Kept
+- Questions, answers, explanations, lesson ids, saved progress. Wrong answers still count as a miss.
+
 ## [4.76.0] - 2026-12-29
 
 ### Changed
