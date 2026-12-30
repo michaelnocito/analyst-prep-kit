@@ -9,6 +9,16 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.76.0] - 2026-12-29
+
+### Changed
+- Skill by Skill home page: the calm white look of the kits. One start box holds the main button and search. Excel, SQL, SQL Drill, Sprint games and Keygarden are on one list beside it.
+- "Say It Out Loud" is now "How every lesson works", and holds the three steps that had their own card.
+- The bottom button bar on phones is gone. Its buttons are in the start box.
+
+### Kept
+- Every link, search, sign-in, saved progress and the progress code.
+
 ## [4.75.0] - 2026-12-29
 
 ### Changed
