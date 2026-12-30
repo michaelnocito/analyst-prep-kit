@@ -9,6 +9,18 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.74.0] - 2026-12-29
+
+### Changed
+- Excel kit 2.7.0: a calm white look with a little color. Boxes have a raised gray edge, titles are softer, and the main button is small and pale.
+- Excel kit: the palette is a plain icon in the header, on Home and in lessons.
+- Excel kit: each unit has a soft tint on the path, and one small object marks the current unit.
+- Excel kit: the idea above a question shows in full, with the line back to the last idea. "Read more" is gone. An example stays one tap away.
+- Excel kit: answers and the result box are white, with color on the right answer. Lesson done shows its three numbers again.
+
+### Kept
+- Questions, answers, explanations, lesson ids, saved progress. The SQL kit is unchanged.
+
 ## [4.73.3] - 2026-12-29
 
 ### Changed
