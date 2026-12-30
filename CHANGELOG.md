@@ -9,6 +9,13 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.77.0] - 2026-12-29
+
+### Changed
+- Excel kit 2.8.0 and SQL kit release 50: on the second miss, the answer fills itself in. It is tinted and tagged "Filled in for you", and the question ends as "Done, with help", which doesn't count as correct and comes back later, as before.
+- It works in Blocks, Fill and Type, and in put-in-order and PivotTable questions the second time around.
+- In Fill, a try that can't run is free once, then counts toward the second miss. In Blocks and Type, those tries stay free.
+
 ## [4.76.1] - 2026-12-29
 
 ### Fixed
