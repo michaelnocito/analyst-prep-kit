@@ -9,6 +9,15 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.78.0] - 2026-12-30
+
+### Added
+- Excel kit 2.9.0 and SQL kit release 51: a "Wellness at Your Desk" box with six pictures that open the wellness pages, and a link to the apps. It sits below the lessons on Home, and below Keep going when a lesson is done.
+- Taps on it are counted as `wellness_click`, with the kit and the place.
+
+### Kept
+- The way into a lesson stays first. Lessons, questions, ids and saved progress are unchanged, and the box never shows inside a lesson.
+
 ## [4.77.0] - 2026-12-29
 
 ### Changed
