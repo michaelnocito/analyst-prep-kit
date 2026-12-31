@@ -9,6 +9,11 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.78.1] - 2026-12-30
+
+### Changed
+- Excel kit 2.9.1 and SQL kit release 52: the "Wellness at Your Desk" box is smaller, with small icons beside the names, and it is always the last box on the page. On Lesson done it moves below the path.
+
 ## [4.78.0] - 2026-12-30
 
 ### Added
