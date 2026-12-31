@@ -9,6 +9,11 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.79.0] - 2026-12-30
+
+### Added
+- Skill by Skill home page: the same small "Wellness at Your Desk" box as the kits, last on the page, with links to the wellness pages and the apps. Taps are counted as `wellness_click`.
+
 ## [4.78.1] - 2026-12-30
 
 ### Changed
