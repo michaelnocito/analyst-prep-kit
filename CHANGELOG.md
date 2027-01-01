@@ -9,6 +9,11 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.83.0] - 2027-01-01
+
+### Added
+- How to Handle Large Datasets 4.1 and How to Set Up a SQL Practice Database 4.1 have a box that points readers to the SQL Kit, and a second mention of the Excel Kit.
+
 ## [4.82.0] - 2027-01-01
 
 ### Changed
