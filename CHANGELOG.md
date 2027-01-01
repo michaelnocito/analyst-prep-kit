@@ -9,6 +9,22 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.81.0] - 2027-01-01
+
+### Changed
+- How to Set Up a SQL Practice Database 4.0 is now a how-to page, in the same shape as the large datasets guide. It names the problem, gives the answer (one app and one file), and goes straight into the setup.
+- New title, "How to Set Up a SQL Practice Database on Your Computer". The address is the same.
+- The ready-made Chinook database comes first, so a reader runs a query before choosing between databases. Seven tasks, each with its steps and results. Extra detail is folded, one tap away.
+- The wording is plain and spoken, in the calm look of the Excel kit.
+- Facts checked at their sources on January 1, 2027, and cited. Every query was run again and matches the result printed under it.
+
+### Added
+- A Listen button on every task, a wellness ad after the setup, and the SQL, Excel and migration books on Leanpub.
+- First queries on one table, and a note that SQLite Online can open the same database in a browser.
+
+### Kept
+- Every old section address, the practice files, the copy buttons, the forwarding to part 2, and six practice questions, closed until opened. Version 3.1 is in `99_Archive`.
+
 ## [4.80.0] - 2027-01-01
 
 ### Changed
