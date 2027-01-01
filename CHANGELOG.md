@@ -12,21 +12,21 @@ conventions; semver where it makes sense for a static-site product:
 ## [4.80.0] - 2027-01-01
 
 ### Changed
-- How to Handle Large Datasets 4.0 opens with its answer: 19 words under the title, then three steps, then the full guide.
-- A gentler climb in four parts (First look, First answer, Full size, Hand it over). Each part says what you have at the end and where you can stop.
-- New section, "Ask your first five questions", with every result shown on six rows. New first steps: Excel's own preview, opening a command window in the right folder, and a PivotTable that reads the whole file on Windows.
+- How to Handle Large Datasets 4.0 is now a how-to page. It names the problem, gives the answer, and goes straight into the first fix.
+- New title, "How to Handle Large Datasets Too Big for Excel". The address is the same.
+- Seven tasks, each with its steps and a way to check the result. Extra detail is folded, one tap away.
+- The wording is plain and spoken. Steps, tables and buttons stay short.
+- The calm look of the Excel kit: raised gray-edged boxes, softer titles, plain header icons.
 - Facts checked at their sources on January 1, 2027, and cited. Corrected: recent Excel versions can show a notice before converting a CSV, connecting to a database from the Get Data menu is for Windows, and query folding after a typed SQL statement stops by default.
 
 ### Added
-- A Listen button on every section, with a voice picker. Nothing plays until it is pressed.
+- `tools/page-pieces`: the opening, the wellness ad, the two product ads and the fold-outs, ready to copy into other pages.
+- A Listen button on every task, with a voice picker. Nothing plays until it is pressed.
+- A wellness ad in the page, after the first fix, with four small tiles. Taps are counted as `wellness_click`.
 - Excel for Everyday Work, SQL and Excel Workbooks and Spreadsheet Cleaner, beside the SQL workbook that was already there.
-- "Wellness at Your Desk", last on the page: one link and four tiles. Taps are counted as `wellness_click`.
-
-### Fixed
-- The question bar's small label was too faint in dark mode on this page.
 
 ### Kept
-- Every old section address, the checks, the copy buttons, the cheat sheet and the related guides.
+- Every old section address, the copy buttons, the quick fixes, the related guides, and six practice questions, closed until opened. Version 3.0 is in `99_Archive`.
 
 ## [4.79.0] - 2026-12-30
 
