@@ -9,6 +9,29 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.87.0] - 2027-01-01
+
+### Changed
+- SQL JOINs 5.0 is now a how-to page, in the same shape as the other guides redone this week. It names the problem, a join that repeats or loses rows, and gives one counting query that shows which of the two it is.
+- New title, "How to Fix a SQL Join That Repeats or Loses Rows". The address is the same.
+- One made-up set of orders and payments runs through the page, in place of games and reviews. Every query was run in SQLite, PostgreSQL, MySQL and DuckDB, and each result on the page is the real output.
+- The wording is plain and spoken, in the calm look of the Excel kit. Extra detail is folded, one tap away.
+- The stand-in for FULL JOIN in MySQL uses UNION ALL. The old text said UNION, which drops real rows that look the same.
+- The retired self join guide now forwards to the note on joining a table to itself.
+
+### Added
+- Why a LEFT JOIN with a WHERE still loses rows, how to keep only the latest row, and how to join a third table without multiplying rows.
+- A short note on where this came up in the Music Hidden Gems project.
+- Sources for how each database joins, checked on January 1, 2027.
+- A Listen button on every task, a wellness ad, a box that points readers to the SQL Kit, and two books at the end.
+
+### Removed
+- The example about true and false stored as words, which isn't about joins. Version 4.1 is in `99_Archive`.
+
+### Kept
+- "Watch it work", the step by step animation of a join, now on the orders and payments.
+- Every old section address, including the ones the five retired guides forward to. The copy buttons, six practice questions and the SQL Drill link.
+
 ## [4.86.0] - 2027-01-01
 
 ### Changed

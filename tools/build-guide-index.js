@@ -102,6 +102,7 @@ const ALIASES = [
   /* Symptom phrases: what people type when they do not know the cause. Query
      stopwords are stripped in the page script, so "why is my total wrong"
      arrives here as "total wrong". */
+  { test: /sql-joins/,                                add: 'join repeats rows loses rows total went up after join left join acts like inner join where on distinct three tables latest row' },
   { test: /sql-joins|pandas-merge/,                   add: 'total wrong doubled double counting numbers too high fan out' },
 
   /* Her words, not ours. A real tester on 2026-08-09 typed all of these and got
