@@ -9,6 +9,23 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.82.0] - 2027-01-01
+
+### Changed
+- Excel Pivot Tables 6.0 is now a how-to page, in the same shape as the large datasets and SQL database guides. It names the problem, gives the answer, and goes straight into the five steps.
+- New title, "How to Make a Pivot Table in Excel and Check the Totals". The address is the same.
+- Ten sections became eight tasks, each with its steps, its result and a way to check it. Extra detail is folded, one tap away.
+- The wording is plain and spoken, in the calm look of the Excel kit.
+- Menu names and version facts checked at Microsoft on January 1, 2027, and cited. Corrected: an empty cell stopped causing Count instead of Sum in 2018.
+
+### Added
+- `orders.xlsx`, the 16 orders from the examples as an Excel table, to follow along with.
+- Show items with no data, as the quick way to bring back a missing month.
+- A Listen button on every task, a wellness ad after the first pivot table, and two products at the end.
+
+### Kept
+- Every old section address, including the ones the retired slicer, percentage and growth guides forward to. The copy buttons and six practice questions, closed until opened. Version 5.0 is in `99_Archive`.
+
 ## [4.81.0] - 2027-01-01
 
 ### Changed
