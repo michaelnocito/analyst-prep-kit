@@ -22,6 +22,7 @@ conventions; semver where it makes sense for a static-site product:
 - `orders.xlsx`, the 16 orders from the examples as an Excel table, to follow along with.
 - Show items with no data, as the quick way to bring back a missing month.
 - A Listen button on every task, a wellness ad after the first pivot table, and two products at the end.
+- A box that points readers to the Excel Kit, and a second mention of the SQL Kit. `tools/page-pieces` has it in an Excel and a SQL version.
 
 ### Kept
 - Every old section address, including the ones the retired slicer, percentage and growth guides forward to. The copy buttons and six practice questions, closed until opened. Version 5.0 is in `99_Archive`.
