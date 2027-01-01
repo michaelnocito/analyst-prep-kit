@@ -91,6 +91,7 @@ const ALIASES = [
   // Shorthand and synonyms people type instead of the real word
   { test: /find-duplicates|remove-duplicates|pandas-duplicates/, add: 'dupes dedupe deduplicate distinct unique repeated' },
   { test: /sql-null|pandas-fillna-dropna/,            add: 'blank empty missing nothing' },
+  { test: /pandas-fillna-dropna/,                     add: 'nan null replace zero fill drop rows column isna inplace not working ffill csv leading zeros join month' },
   { test: /month-over-month|pct-change|time-intelligence/, add: 'mom period over period previous month' },
   { test: /moving-averages/,                          add: 'rolling average smoothing trailing' },
   { test: /p-values/,                                 add: 'pvalue significance significant' },

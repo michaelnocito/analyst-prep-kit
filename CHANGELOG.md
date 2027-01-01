@@ -9,6 +9,25 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.86.0] - 2027-01-01
+
+### Changed
+- pandas Essentials 6.0 is now a how-to page, in the same shape as the other guides redone this week. It names the problem, NaN in a table, and gives the two lines that fix it before anything else.
+- New title, "How to Fill or Drop Missing Values (NaN) in pandas". The address is the same.
+- Ten sections became eight tasks. Filling and dropping come first, and reading a CSV, joining and adding up by month come after, each with its steps, its result and a way to check it.
+- Every example was run again on pandas 3.1.2, and each result on the page is the real output. They were also run on pandas 2.3.3, where only the anti join doesn't exist yet.
+- The wording is plain and spoken, in the calm look of the Excel kit. Extra detail is folded, one tap away.
+- The retired pivot table guide now forwards to a note on pivot tables.
+
+### Added
+- A section on why `fillna()` seems to do nothing: results that weren't saved, `inplace=True` on one column in pandas 3, and gaps that don't look empty to pandas.
+- What changed in pandas 3.0 and 3.1, checked at the pandas documentation on January 1, 2027, and cited.
+- `orders.csv`, the 16 orders with nothing missing, and `new_orders.csv`, a small file with the usual import problems. The examples load them by address, so there is nothing to save first.
+- A Listen button on every task, a wellness ad, a box that points readers to the SQL Kit, and two products at the end.
+
+### Kept
+- Every old section address, including the ones the six retired pandas guides forward to. The practice file, the copy buttons and six practice questions. Version 5.0 is in `99_Archive`.
+
 ## [4.85.0] - 2027-01-01
 
 ### Changed
