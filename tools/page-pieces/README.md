@@ -1,8 +1,8 @@
-# Page pieces (v01, 2027-01-01)
+# Page pieces (v02, 2027-01-01)
 
-Five pieces from the guide "How to Handle Large Datasets Too Big for Excel", ready to copy into any page.
+Six pieces from the redone guides, ready to copy into any page.
 
-- `index.html` shows all five. Each one sits between numbered comments.
+- `index.html` shows all six. Each one sits between numbered comments.
 - `page-pieces.css` holds their styles. It uses the color tokens every Skill by Skill page already has. Copy the parts you need into the page's own style block, after the older styles.
 
 | Piece | Where it goes | What changes on each page |
@@ -12,12 +12,13 @@ Five pieces from the guide "How to Handle Large Datasets Too Big for Excel", rea
 | 3. Product ad | Right after the part it continues | One product, one or two sentences that start from what the reader just did |
 | 4. Product list | Near the end | Two or three products that fit the reader, each with who it helps |
 | 5. Fold-out | Under the main steps | A plain statement as its label, never a question |
+| 6. Kit pointer | Right after something the reader can practice in a kit | The kit that leads (Excel or SQL), a line that starts from what the reader just did, the lesson it opens, and one line for the other kit |
 
 ## Rules
 
 - Ads sit in the page and scroll with it. They never float, cover anything, or need closing.
-- At most one wellness ad and one product ad before the end of a page, with a full section between them.
+- At most one wellness ad, one kit pointer and one product ad before the end of a page, with a full section between any two.
 - Small pictures in the ad tiles only. Nothing sits at the start of a row.
-- Links name the product and the store. Keep the `utm` tags and the `gumroad_click` and `wellness_click` events, and change `kit`, `utm_campaign` and `placement` to match the page.
+- Links name the product and the store. Keep the `utm` tags and the `gumroad_click`, `wellness_click` and `kit_click` events, and change `kit`, `utm_campaign` and `placement` to match the page.
 - Wellness tiles need the small script that counts `[data-well]` taps. Copy it from the guide.
 - Check every product link on the live store before using it.
