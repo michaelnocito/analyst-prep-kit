@@ -9,6 +9,28 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.84.0] - 2027-01-01
+
+### Changed
+- SQL Comments 5.0 is now a how-to page, in the same shape as the large datasets, SQL database and pivot table guides. It names the problem, gives the answer, and shows a query with its comments in gray.
+- New title, "How to Comment in SQL Without Breaking Your Query". The address is the same.
+- Hiding several lines at once moved up to second place, because that is what people look for after the syntax.
+- The wording is plain and spoken, in the calm look of the Excel kit. Extra detail is folded, one tap away.
+- Every query ran again in SQLite, PostgreSQL 16, MySQL 8.0 and DuckDB where it applies. The SQL Server and Oracle commands follow the makers' own pages and were not run.
+- The example queries put a space after the two dashes, so they also run in MySQL.
+- The retired "syntax by database" guide now forwards to that table itself.
+
+### Added
+- Sources for the syntax, the shortcuts and the commands, checked on January 1, 2027.
+- DuckDB in the table description commands, and a script that makes the example tables.
+- A Listen button on every task, a wellness ad, a box that points readers to the SQL Kit, and the Excel book next to the SQL book at the end.
+
+### Removed
+- Snowflake from the syntax table, because its rules could not be confirmed in its documentation.
+
+### Kept
+- Every old section address, including the ones the four retired comment guides forward to. The pictures from three real projects, the copy buttons and six practice questions. Version 4.1 is in `99_Archive`.
+
 ## [4.83.0] - 2027-01-01
 
 ### Added
