@@ -9,6 +9,24 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.85.0] - 2027-01-01
+
+### Changed
+- Excel Dates 5.0 is now a how-to page, in the same shape as the other guides redone this week. It names the problem, dates saved as text, gives the answer, and goes straight into the five steps.
+- New title, "How to Fix Excel Dates That Won't Sort or Change Format". The address is the same.
+- Ten sections became eight tasks, each with its steps, its result and a way to check it. Extra detail is folded, one tap away.
+- A swapped day and month has its own section, with steps that tell Excel which country a file came from.
+- The wording is plain and spoken, in the calm look of the Excel kit.
+- Every formula was run again on the example orders, and menu names were checked at Microsoft on January 1, 2027, and cited.
+
+### Added
+- `dates-practice.xlsx`, the 16 orders with their dates saved as text and as real dates, and `day-first.csv`, four dates written day first.
+- A formula that puts the day and month back when the original file is gone.
+- A Listen button on every task, a wellness ad, a box that points readers to the Excel Kit, and two products at the end.
+
+### Kept
+- Every old section address, including the ones the three retired guides on number formats, CSV imports and garbled letters forward to. The practice files, the copy buttons and six practice questions. Version 4.0 is in `99_Archive`.
+
 ## [4.84.1] - 2027-01-01
 
 ### Fixed

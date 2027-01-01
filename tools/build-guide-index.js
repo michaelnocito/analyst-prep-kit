@@ -82,7 +82,7 @@ const ALIASES = [
   { test: /excel-clean-messy-data/,                   add: 'nbsp non-breaking whitespace invisible character' },
   { test: /excel-power-query/,                        add: 'get and transform m query editor unpivot refresh' },
   { test: /excel-dynamic-arrays/,                     add: '#spill #calc' },
-  { test: /excel-dates/,                              add: 'datevalue dd mm yyyy date format wrong' },
+  { test: /excel-dates/,                              add: 'datevalue dd mm yyyy date format wrong sort text real day month swapped locale serial number 46027 time' },
   { test: /excel-tables/,                             add: 'ctrl t structured reference' },
   { test: /powerbi-measures-vs-columns/,              add: 'measure calculated column dax which one' },
   { test: /powerbi-calculate|powerbi-switch-true/,    add: 'dax formula' },
