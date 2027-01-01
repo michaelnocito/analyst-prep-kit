@@ -9,6 +9,11 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.84.1] - 2027-01-01
+
+### Fixed
+- Opening a note in the large datasets, SQL database and pivot table guides no longer pushes its title to the middle. The guides are now 4.2, 4.2 and 6.1, and `tools/page-pieces` has the same fix for later pages.
+
 ## [4.84.0] - 2027-01-01
 
 ### Changed

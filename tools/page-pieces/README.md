@@ -1,4 +1,4 @@
-# Page pieces (v02, 2027-01-01)
+# Page pieces (v03, 2027-01-01)
 
 Six pieces from the redone guides, ready to copy into any page.
 
