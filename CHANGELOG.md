@@ -9,6 +9,25 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.80.0] - 2027-01-01
+
+### Changed
+- How to Handle Large Datasets 4.0 is now a how-to page. It names the problem, gives the answer, and goes straight into the first fix.
+- New title, "How to Handle Large Datasets Too Big for Excel". The address is the same.
+- Seven tasks, each with its steps and a way to check the result. Extra detail is folded, one tap away.
+- The wording is plain and spoken. Steps, tables and buttons stay short.
+- The calm look of the Excel kit: raised gray-edged boxes, softer titles, plain header icons.
+- Facts checked at their sources on January 1, 2027, and cited. Corrected: recent Excel versions can show a notice before converting a CSV, connecting to a database from the Get Data menu is for Windows, and query folding after a typed SQL statement stops by default.
+
+### Added
+- `tools/page-pieces`: the opening, the wellness ad, the two product ads and the fold-outs, ready to copy into other pages.
+- A Listen button on every task, with a voice picker. Nothing plays until it is pressed.
+- A wellness ad in the page, after the first fix, with four small tiles. Taps are counted as `wellness_click`.
+- Excel for Everyday Work, SQL and Excel Workbooks and Spreadsheet Cleaner, beside the SQL workbook that was already there.
+
+### Kept
+- Every old section address, the copy buttons, the quick fixes, the related guides, and six practice questions, closed until opened. Version 3.0 is in `99_Archive`.
+
 ## [4.79.0] - 2026-12-30
 
 ### Added
