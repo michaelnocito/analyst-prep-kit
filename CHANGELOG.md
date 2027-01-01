@@ -9,6 +9,24 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.80.0] - 2027-01-01
+
+### Changed
+- How to Handle Large Datasets 4.0: a gentler climb in four parts (First look, First answer, Full size, Hand it over). Each part says what you have at the end and where you can stop.
+- New section, "Ask your first five questions", with every result shown on six rows. New first steps: Excel's own preview, opening a command window in the right folder, and a PivotTable that reads the whole file on Windows.
+- Facts checked at their sources on January 1, 2027, and cited. Corrected: recent Excel versions can show a notice before converting a CSV, connecting to a database from the Get Data menu is for Windows, and query folding after a typed SQL statement stops by default.
+
+### Added
+- A Listen button on every section, with a voice picker. Nothing plays until it is pressed.
+- Excel for Everyday Work, SQL and Excel Workbooks and Spreadsheet Cleaner, beside the SQL workbook that was already there.
+- "Wellness at Your Desk", last on the page: one link and four tiles. Taps are counted as `wellness_click`.
+
+### Fixed
+- The question bar's small label was too faint in dark mode on this page.
+
+### Kept
+- Every old section address, the checks, the copy buttons, the cheat sheet and the related guides.
+
 ## [4.79.0] - 2026-12-30
 
 ### Added
