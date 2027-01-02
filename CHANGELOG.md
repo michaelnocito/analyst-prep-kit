@@ -9,6 +9,29 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.90.0] - 2027-01-01
+
+### Changed
+- The Tableau aliases guide 6.0 is now a how-to page, in the same shape as the other guides redone this week. Renaming values comes first, because that is what people look for, and the answer is in the opening.
+- New title, "How to Rename Values in Tableau With Aliases". The address is the same.
+- Eight sections became six tasks: rename the values, rename the field, a missing Aliases option, two spellings, a drill-down, and sorting.
+- The kit box, the top bar and the footer point to the Tableau Kit.
+- The Tableau dashboard guide 6.1 points to the Tableau Kit too, in its kit box, top bar, footer and lesson list.
+
+### Added
+- A practice file with 120 made-up orders, and a picture of each chart before and after.
+- What to do with a column of 0 and 1, with the word Null, with a source that a coworker published, and with a long list of codes.
+- A Listen button on every task, a wellness ad, and three products.
+
+### Fixed
+- Aliases and renaming a field are in the first part of the Tableau Desktop Foundations exam, which is 23% of it. Version 5.0 put them in the second part.
+- A field from a published source can have aliases after all, if you duplicate it first.
+- "Item 10 before Item 2" has a shorter fix. Tableau's help says data source order usually reads 10 as a whole number.
+- Tableau's sort menu has five choices, and not four. Nested is the fifth.
+
+### Kept
+- Every old section address, including the ones the retired hierarchy and sorting guides forward to, and the one the Tableau Kit links to. Version 5.0 is in `99_Archive`.
+
 ## [4.89.0] - 2027-01-01
 
 ### Added

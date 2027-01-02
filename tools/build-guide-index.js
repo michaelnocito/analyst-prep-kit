@@ -191,6 +191,8 @@ const ALIASES = [
     add: 'import directquery storage mode sql server connection gateway composite model' },
   { test: /build-a-tableau-dashboard/,
     add: 'first dashboard step by step combine sheets use as filter entire view scroll bars publish tableau public' },
+  { test: /tableau-aliases/,
+    add: 'rename values in a field change label names edit alias missing greyed out null 0 1 yes no codes convert to dimension group two spellings hierarchy drill down sorting sort order nested' },
   { test: /tableau-filter-order-of-operations/,
     add: 'context filter top n fewer rows fixed lod ignores filter order of operations' },
   { test: /tableau-calculated-fields/,
