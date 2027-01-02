@@ -9,6 +9,26 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.88.0] - 2027-01-01
+
+### Changed
+- The Tableau dashboard guide 6.0 is now a how-to page, in the same shape as the other guides redone this week. It starts where people get stuck, which is that a dashboard comes after the charts, and the first click is in the first section.
+- New title, "How to Build Your First Tableau Dashboard". The address is the same.
+- Ten sections became eight tasks: open a file, one chart, two more, title and color, the dashboard, a filter, the size, and sharing. Joins, formulas, filter order and the exam are folded, one tap away.
+- Three charts in place of four, the same three as in the dashboard Michael published, with a picture of what each one should look like.
+- Checked again at Tableau's help pages on January 1, 2027. New dashboards have a fixed size, downloads from Tableau Public can be turned off, and saving over a published workbook sets its view count back to zero.
+
+### Added
+- A practice file with 7,043 made-up customers, so nobody has to add columns first. It is a changed copy of IBM's sample, and the license is beside it.
+- How to let people filter by clicking a bar, with the numbers they should see.
+- A Listen button on every task, a wellness ad, a box that points readers to the Excel Kit, and three products.
+
+### Removed
+- The fourth chart, with the circles. Version 5.0 is in `99_Archive`.
+
+### Kept
+- Every old section address, including the ones the eleven retired Tableau guides forward to. The exam numbers and six practice questions.
+
 ## [4.87.0] - 2027-01-01
 
 ### Changed

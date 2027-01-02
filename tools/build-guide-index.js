@@ -189,6 +189,8 @@ const ALIASES = [
     add: 'which tool should i learn comparison licence cost tableau power bi excel job adverts' },
   { test: /connect-power-bi-to-a-database/,
     add: 'import directquery storage mode sql server connection gateway composite model' },
+  { test: /build-a-tableau-dashboard/,
+    add: 'first dashboard step by step combine sheets use as filter entire view scroll bars publish tableau public' },
   { test: /tableau-filter-order-of-operations/,
     add: 'context filter top n fewer rows fixed lod ignores filter order of operations' },
   { test: /tableau-calculated-fields/,
