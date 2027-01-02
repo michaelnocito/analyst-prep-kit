@@ -89,6 +89,7 @@ const ALIASES = [
   { test: /excel-conditional-formatting/,             add: 'highlight cells colour color rules' },
 
   // Shorthand and synonyms people type instead of the real word
+  { test: /sql-foundations/,                          add: 'write first query basics start beginner select from limit order error column does not exist syntax error where having group count average sort' },
   { test: /sql-find-duplicates/,                      add: 'duplicate rows keep one delete duplicates row_number partition by having count see whole row twice unique index except compare two tables' },
   { test: /find-duplicates|remove-duplicates|pandas-duplicates/, add: 'dupes dedupe deduplicate distinct unique repeated' },
   { test: /sql-null|pandas-fillna-dropna/,            add: 'blank empty missing nothing' },
