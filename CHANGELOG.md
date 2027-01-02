@@ -16,6 +16,7 @@ conventions; semver where it makes sense for a static-site product:
 - New title, "How to Rename Values in Tableau With Aliases". The address is the same.
 - Eight sections became six tasks: rename the values, rename the field, a missing Aliases option, two spellings, a drill-down, and sorting.
 - The kit box, the top bar and the footer point to the Tableau Kit.
+- The Tableau dashboard guide 6.1 points to the Tableau Kit too, in its kit box, top bar, footer and lesson list.
 
 ### Added
 - A practice file with 120 made-up orders, and a picture of each chart before and after.
