@@ -9,6 +9,23 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.93.0] - 2027-01-02
+
+### Changed
+- The Excel tables guide 3.0 is now a how-to page, in the same shape as the other guides redone this week. It names the problem, totals that miss new rows, gives the answer, Ctrl+T, and goes straight into the steps.
+- New title, "How to Make an Excel Table That Grows as You Add Rows". The address is the same.
+- Ten sections became eight tasks, and all of them use the same 16 orders. Extra detail is folded, one tap away.
+- Two lines were corrected. Dragging a table formula sideways changes its column, but copying and pasting it doesn't. A chart picks up new rows by itself when it shows the whole table, and it may miss them when it shows part of it.
+
+### Added
+- What to do when a table stops growing, starting with the setting that controls it.
+- Why a dropdown needs a named list when the choices are on another sheet.
+- `tables-practice.xlsx`, the 16 orders as an ordinary list, with a commission rate and a sheet of products.
+- Fifteen sources, checked on January 2, 2027, a Listen button on every task, a wellness ad, a box that points readers to the Excel Kit, and products that fit.
+
+### Kept
+- Every old section address, including the ones the four retired guides on named data, the $ sign, dropdowns and Paste Special forward to. The copy buttons and the practice questions. Version 2.0 is in `99_Archive`.
+
 ## [4.92.1] - 2027-01-01
 
 ### Changed

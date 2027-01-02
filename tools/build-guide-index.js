@@ -83,7 +83,7 @@ const ALIASES = [
   { test: /excel-power-query/,                        add: 'get and transform m query editor unpivot refresh' },
   { test: /excel-dynamic-arrays/,                     add: '#spill #calc' },
   { test: /excel-dates/,                              add: 'datevalue dd mm yyyy date format wrong sort text real day month swapped locale serial number 46027 time' },
-  { test: /excel-tables/,                             add: 'ctrl t structured reference' },
+  { test: /excel-tables/,                             add: 'ctrl t structured reference make create insert format as table expand expanding not growing include new rows autocorrect resize total row subtotal calculated column convert to range absolute relative dollar sign f4 dropdown list data validation paste special' },
   { test: /powerbi-measures-vs-columns/,              add: 'measure calculated column dax which one' },
   { test: /powerbi-calculate|powerbi-switch-true/,    add: 'dax formula' },
   { test: /excel-conditional-formatting/,             add: 'highlight cells colour color rules' },
