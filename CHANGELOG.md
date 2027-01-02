@@ -9,6 +9,17 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.94.0] - 2027-01-02
+
+### Added
+- The Excel tables guide 3.1 has a screenshot at each menu step, with a ring around what to click. They're whole windows from Excel for the web, and on a phone each one starts at the ring.
+- A simple drawing of the AutoCorrect box, because that setting is only in Excel on Windows.
+- `tools/page-pieces/helper-screenshot.html`, so other guides can use the same picture frame.
+
+### Changed
+- The steps now say what's different in Excel for the web: Insert and Table instead of Ctrl+T, Name Manager instead of Define Name, Apply instead of OK, and Values only under the Paste arrow.
+- The step for the headings box says to check it yourself, because Excel didn't check it for a list with only text.
+
 ## [4.93.0] - 2027-01-02
 
 ### Changed
