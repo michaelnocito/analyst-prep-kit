@@ -12,9 +12,9 @@
 (function () {
   // Prep-kit localStorage key prefixes (origin is shared with other
   // github.io projects, so we only ever touch our own keys).
-  // xlkit and sqlkit are the kits, sqlDrill is SQL Drill, the three *Sprint keys are the
+  // xlkit, sqlkit and tabkit are the kits, sqlDrill is SQL Drill, the three *Sprint keys are the
   // Sprint games. finalkit and the rest belong to retired apps, so old progress still moves.
-  var PREFIXES = ['apk', 'epk', 'sqlkit', 'xlkit', 'sqlDrill', 'excelSprint', 'sqlSprint', 'tableauSprint',
+  var PREFIXES = ['apk', 'epk', 'sqlkit', 'xlkit', 'tabkit', 'sqlDrill', 'excelSprint', 'sqlSprint', 'tableauSprint',
     'finalkit', 'ppk', 'tpk', 'spk', 'pbikt', 'ipk', 'sim2'];
   function isOurs(k) { return PREFIXES.some(function (p) { return k === p || k.indexOf(p) === 0; }); }
 
