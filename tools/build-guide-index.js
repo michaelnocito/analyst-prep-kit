@@ -89,6 +89,7 @@ const ALIASES = [
   { test: /excel-conditional-formatting/,             add: 'highlight cells colour color rules' },
 
   // Shorthand and synonyms people type instead of the real word
+  { test: /sql-find-duplicates/,                      add: 'duplicate rows keep one delete duplicates row_number partition by having count see whole row twice unique index except compare two tables' },
   { test: /find-duplicates|remove-duplicates|pandas-duplicates/, add: 'dupes dedupe deduplicate distinct unique repeated' },
   { test: /sql-null|pandas-fillna-dropna/,            add: 'blank empty missing nothing' },
   { test: /pandas-fillna-dropna/,                     add: 'nan null replace zero fill drop rows column isna inplace not working ffill csv leading zeros join month' },
