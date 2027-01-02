@@ -13,6 +13,7 @@ Six pieces from the redone guides, ready to copy into any page.
 | 4. Product list | Near the end | Two or three products that fit the reader, each with who it helps |
 | 5. Fold-out | Under the main steps | A plain statement as its label, never a question |
 | 6. Kit pointer | Right after something the reader can practice in a kit | The kit that leads (Excel or SQL), a line that starts from what the reader just did, the lesson it opens, and one line for the other kit |
+| 7. Helper screenshot (`helper-screenshot.html`) | Inside a step that uses a menu, tab, button or box | The whole window from the real app, with a ring the page draws on top, alt text, and one line if the button is named or placed differently somewhere |
 
 ## Rules
 
