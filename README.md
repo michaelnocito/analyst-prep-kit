@@ -1,6 +1,6 @@
 # Skill by Skill
 
-A browser-based learning suite for the Excel and SQL skills you use at work. Two kits, no install, with optional sign-in to sync your progress across devices.
+A browser-based learning suite for the Excel, SQL and Tableau skills you use at work. Three kits, no install, with optional sign-in to sync your progress across devices.
 
 **Live:** https://michaelnocito.github.io/analyst-prep-kit/
 
@@ -10,12 +10,13 @@ A browser-based learning suite for the Excel and SQL skills you use at work. Two
 |---|---|---|
 | [Excel kit](excel/) | 78 short lessons for everyday office work | Formulas checked by the result they give, a PivotTable builder, Free Lab |
 | [SQL kit](sql/) | 78 short lessons, from SELECT to window functions | Queries run in a real SQLite database in the browser |
+| [Tableau kit](tableau/) | 62 short lessons, from reading a dashboard to building one | Charts you build on a practice screen, and formulas checked by the result they give |
 | [SQL Drill](drill/) | 6 tracks, 69 drills, plus Keep going mode | One query at a time, each with one new idea |
 | [Guides](guides/) | 43 how-to guides | Explained first, with a short question per section |
 
 The [Sprint games](https://michaelnocito.github.io/prep-companion-apps/) (Excel, SQL and Tableau, 14 short lessons each) live in [their own repo](https://github.com/michaelnocito/prep-companion-apps).
 
-*Trimmed to Excel and SQL on 2026-12-07. The other kits are in `99_Archive/2026-12_kits/` (see `MANIFEST.md`). The mixed Excel and SQL review page that used to sit at `final/` was retired on 2026-12-24. Old addresses go to the home page.*
+*Trimmed to Excel and SQL on 2026-12-07. The Tableau kit came back, rebuilt, on 2027-01-01. The other kits are in `99_Archive/2026-12_kits/` (see `MANIFEST.md`). The mixed Excel and SQL review page that used to sit at `final/` was retired on 2026-12-24. Old addresses go to the home page.*
 
 ## How a lesson works
 

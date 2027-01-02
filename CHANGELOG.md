@@ -9,6 +9,24 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.89.0] - 2027-01-01
+
+### Added
+- The Tableau Kit is back as the third Skill by Skill kit, release 1.0.0, in the look and lesson flow of the Excel and SQL kits. It has 62 short lessons and 463 questions. All 30 lessons of the December kit are in it, and 32 are new.
+- It starts where work starts: read a dashboard, build a first chart, pick the chart that answers the question, then put a dashboard together. Formulas come after that, and level of detail is optional.
+- Three kinds of question made for a drag-and-drop tool: build the chart on a practice worksheet, find a part on Tableau's own screen, and set up a dashboard. Each one works by tap, by keyboard and by dragging.
+- Formulas can be answered with Blocks, Fill or Type. The first miss shows half the formula and the second shows all of it. An answer after the full reveal doesn't count.
+- A goal called Review the Year, a Check the Claim case and My data practice.
+- A Tableau tile on the home page, in search, on the 404 page, in the sitemap, and under More in the Excel and SQL kits.
+
+### Changed
+- The home page says "Excel, SQL and Tableau for everyday business work".
+- Progress in the Tableau Kit syncs when signed in, and it travels with the export code. It keeps its own saved-data name, so December progress carries over and the other kits are untouched.
+- `tableau/plan/`, `tableau/viz-drill/` and `tableau-cert/` forward to the kit.
+
+### Fixed
+- The December kit counted a level of detail total once for every order. Tableau's help says a total like that is counted once per group, so the formula engine was corrected, and so were the four lessons that taught it.
+
 ## [4.88.0] - 2027-01-01
 
 ### Changed

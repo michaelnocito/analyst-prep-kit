@@ -22,3 +22,9 @@ Retired later:
 | old path | date | where it is | redirect |
 |---|---|---|---|
 | final/ | 2026-12-24 | offline, and in this repo's git history before that date | https://michaelnocito.github.io/analyst-prep-kit/ |
+
+Brought back:
+
+| path | date | what happened |
+|---|---|---|
+| tableau/ | 2027-01-01 | Rebuilt as the Tableau Kit. All 30 old lessons are in it, and version 4.0.0 stays here. tableau/plan/, tableau/viz-drill/ and tableau-cert/ forward to it. |
