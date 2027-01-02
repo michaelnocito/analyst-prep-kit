@@ -9,6 +9,11 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.92.1] - 2027-01-01
+
+### Changed
+- The opening of the SQL query guide (5.1) is shorter and plainer. It says what the first two lines do, then tells you to add a line when you need one.
+
 ## [4.92.0] - 2027-01-01
 
 ### Changed
