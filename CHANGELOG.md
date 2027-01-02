@@ -9,6 +9,23 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.92.0] - 2027-01-01
+
+### Changed
+- The SQL foundations guide 5.0 is now a how-to page, in the same shape as the other guides redone this week. A three-line query to look at a table is at the top, beside a list of what each line is for.
+- New title, "How to Write a SQL Query, One Line at a Time". The address is the same.
+- The eight sections are in the order you'd write a query: look at a few rows, keep the ones you need, empty values, name and sort, count and average, group, keep some groups, and errors.
+- It uses the same 10 help desk tickets with a shorter column name. Every query was run in SQLite, PostgreSQL, MySQL and DuckDB, and each result on the page is the real output.
+
+### Added
+- A list of common error messages with what to do about each one.
+- What happens when AND and OR are used together, when whole numbers are divided, and when empty values come first in a sorted list.
+- Sources for how each database behaves, checked on January 1, 2027.
+- A Listen button on every section, a wellness ad, a box that points readers to the SQL Kit, and three books.
+
+### Kept
+- Every old section address, including the ones the five retired guides, the SQL Kit lessons and SQL Drill use. The three checks for moving data, the copy buttons and the practice questions. Version 4.1 is in `99_Archive`.
+
 ## [4.91.0] - 2027-01-01
 
 ### Changed
