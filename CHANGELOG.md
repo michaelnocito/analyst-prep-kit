@@ -9,6 +9,28 @@ conventions; semver where it makes sense for a static-site product:
 
 ---
 
+## [4.91.0] - 2027-01-01
+
+### Changed
+- The SQL duplicates guide 5.0 is now a how-to page, in the same shape as the other guides redone this week. The query that lists what repeats is at the top, with a picture of the rows it finds.
+- New title, "How to Find Duplicate Rows in SQL and Keep the Right One". The address is the same.
+- Eight sections became seven tasks: find what repeats, see the whole rows, choose the columns, keep one, delete the rest, names spelled differently, and two copies of a table.
+- The tables are smaller, 8 customers, 6 companies and 6 orders. Every query was run in SQLite, PostgreSQL, MySQL and DuckDB, and each result on the page is the real output.
+- Comparing two tables starts with EXCEPT, which needs no list of columns.
+
+### Added
+- How to delete the extra rows in each database, and why the query needs a line about empty values.
+- A unique index, so that the same rows can't come back.
+- A short note on where misspelled names came up in the Music Hidden Gems project.
+- Sources for how each database behaves, checked on January 1, 2027.
+- A Listen button on every task, a wellness ad, a box that points readers to the SQL Kit, and three books.
+
+### Fixed
+- The old page said that rows minus different IDs is always the number of extra rows. That isn't so when some IDs are empty, and the new page says why.
+
+### Kept
+- Every old section address, including the ones the five retired guides and the SQL Kit lessons use. The eight checks before a report, the copy buttons and the practice questions. Version 4.1 is in `99_Archive`.
+
 ## [4.90.0] - 2027-01-01
 
 ### Changed
